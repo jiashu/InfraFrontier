@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="troubleshooting.html" aria-current="page">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/troubleshooting.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#troubleshooting">Troubleshooting</a><a href="#recover-the-board">Recover the board</a><a href="#unblock-a-task">Unblock a task</a><a href="#recover-a-managed-worker">Recover a managed worker</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; 05 — 05</small>
+<h1>Troubleshooting</h1></header>
+<section id="troubleshooting"><h2>Troubleshooting</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Symptom</th>
+  <th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>No work is ready</td>
+  <td>Run <code>status</code>, <code>dependencies</code> and <code>blockers</code>. Check milestone commitment, decisions, resources and overlapping paths.</td>
+</tr>
+<tr>
+  <td>Board shows old progress</td>
+  <td>Run <code>dashboard</code> on the same project root and reload the printed file.</td>
+</tr>
+<tr>
+  <td>Worker stopped unexpectedly</td>
+  <td>Inspect its worktree and logs first. Follow <a href="managed-workflow.html#dispatch-and-recovery">managed recovery</a> for leased work.</td>
+</tr>
+<tr>
+  <td>Evidence is rejected</td>
+  <td>Compare the submitted SHA, requirement revisions, check names, environments, artifact paths and digests with the current trace.</td>
+</tr>
+<tr>
+  <td>Demo directory exists</td>
+  <td>Choose a fresh directory. Keep the previous run for inspection.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="recover-the-board"><h2>Recover the board</h2><p>If a write succeeded but the report failed, inspect state before trying again. Replace PATH with your project root. Open the newly printed dashboard path.</p>
+<pre><code class="language-sh">./infrafrontier --root PATH status
+./infrafrontier --root PATH validate
+./infrafrontier --root PATH dashboard
+</code></pre>
+</section><section id="unblock-a-task"><h2>Unblock a task</h2><p>An ordinary dependency puts work in Backlog. For Blocked work, inspect the exact reason with <code>blockers</code>. Resolve decisions through the appropriate owner. For resource conflicts, wait for the active task to release its slots. The command <code>task unblock ID</code> clears a manual hold only.</p>
+</section><section id="recover-a-managed-worker"><h2>Recover a managed worker</h2><p>Do not redispatch while the original worker might still be writing. Follow <a href="managed-workflow.html#dispatch-and-recovery">dispatch and recovery</a> and keep the original worktree until the handoff has been checked.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

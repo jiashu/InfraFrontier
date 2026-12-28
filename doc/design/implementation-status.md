@@ -8,14 +8,14 @@ This snapshot describes the local implementation accompanying [design guide 1.7]
 
 | Capability | Status | Evidence and limits |
 |---|---|---|
-| Project planning and reporting | Local | Milestones, iteration budgets, priority inheritance, resource checks, Kanban and five reports. [Planning tests](../tests/test_harness.py) |
-| Multi-project view | Local | Portfolio links to local dashboards. Concurrent claims coordinate within one shared project directory. [Adapter tests](../tests/test_adapters.py) |
+| Project planning and reporting | Local | Milestones, iteration budgets, priority inheritance, resource checks, Kanban and five reports. [Planning tests](../../tests/test_harness.py) |
+| Multi-project view | Local | Portfolio links to local dashboards. Concurrent claims coordinate within one shared project directory. [Adapter tests](../../tests/test_adapters.py) |
 | Project setup and skills | Local | Eight subsystem profiles, six workflow outlines and twenty skills. Bootstrap installs reviewed files in a target checkout. Workflow outlines guide the operator. |
-| Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../tests/test_engineering.py) |
+| Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
 | Worker execution and recovery | Local | Explicit programs, isolated Git worktrees, lease expiry, attempt budgets and checkpoints. An owner recovers abandoned work after inspecting side effects. |
-| Architecture policy | Partial | Scope and protected-path checks plus selected Python import rules. Dynamic imports and other languages need project-specific verification. [Checker](../pm/checks.py) |
-| Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../tests/test_controls.py) |
-| Asynchronous transfer | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../tests/test_protocol.py) |
+| Architecture policy | Partial | Scope and protected-path checks plus selected Python import rules. Dynamic imports and other languages need project-specific verification. [Checker](../../pm/checks.py) |
+| Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../../tests/test_controls.py) |
+| Asynchronous transfer | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../../tests/test_protocol.py) |
 | Performance and hardware | Partial | The harness checks submitted metadata and thresholds. Actual device runs, workload selection and calibration belong to the target project. |
 | GitHub and CI | Partial | Issue exports produce task proposals. Issue templates and a repository validation workflow are included. Live bidirectional sync and protected target CI are external. |
 | Rollout and operations | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
@@ -24,7 +24,7 @@ This snapshot describes the local implementation accompanying [design guide 1.7]
 
 The local verification run covered **25 passing unit and integration tests**. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
-Reproduce the checks from the repository root after [installing the CLI dependencies](user-manual.html#install-and-check-the-cli). Choose an unused directory for the demo.
+Reproduce the checks from the repository root after [installing the CLI dependencies](../user/en/quick-start.html#install-and-check-the-cli). Choose an unused directory for the demo.
 
 ```sh
 make test simulator-test
@@ -32,7 +32,7 @@ python3 examples/reference/demo.py /tmp/infrafrontier-status
 ./infrafrontier scorecard evaluations/simulated.yaml
 ```
 
-The [sample scorecard](../evaluations/simulated.yaml) uses invented counts for an example calculation. The [rollout targets](InfraFrontier.html#part20) remain hypotheses until measured on comparable workloads.
+The [sample scorecard](../../evaluations/simulated.yaml) uses invented counts for an example calculation. The [rollout targets](InfraFrontier.html#part20) remain hypotheses until measured on comparable workloads.
 
 ## Before using it for production work
 
@@ -40,4 +40,4 @@ The [sample scorecard](../evaluations/simulated.yaml) uses invented counts for a
 2. Connect independent CI to the target project's tests. Check the evidence against the actual device, driver and workload.
 3. Rehearse recovery, rollback and release authorization. Confirm which system owns each project field before enabling external automation.
 
-See [trust boundaries](user-manual.html#trust-boundary) and [integration and release](user-manual.html#integration-and-release) for operator responsibilities.
+See [trust boundaries](../user/en/managed-workflow.html#trust-boundary) and [integration and release](../user/en/managed-workflow.html#integration-and-release) for operator responsibilities.

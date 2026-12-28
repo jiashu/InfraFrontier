@@ -1,16 +1,8 @@
-# InfraFrontier managed engineering workflow
+# Managed workflow
 
-Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the [pilot walkthrough](user-manual.html#try-the-planning-pilot). Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.
+## Managed engineering
 
-## Reproduce a complete local cycle
-
-From the InfraFrontier checkout with Python 3.10+, Git and PyYAML installed, choose a directory that does not exist.
-
-```sh
-python3 examples/reference/demo.py /tmp/infrafrontier-example
-```
-
-The example creates a new Git repository, installs the runtime profile, approves a change from FR-01@1 to FR-01@2, runs a scoped worker, executes two byte-copy tests, rechecks the integrated revision and records release closure. It leaves the results in `project/.project/reports/index.html` under the chosen directory. Inspect the [baseline](../examples/reference/baseline.yaml), [proposal](../examples/reference/change.yaml) and [executable walkthrough](../examples/reference/demo.py) for concrete command arguments. One process plays all roles in this example. It contacts no external services.
+Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the [pilot walkthrough](quick-start.html#try-the-planning-pilot). Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.
 
 ## Trust boundary
 

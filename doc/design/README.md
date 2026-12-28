@@ -1,0 +1,12 @@
+# InfraFrontier design index
+
+Start with [implementation status](implementation-status.md) to identify what the checkout implements. The following Markdown files describe current behavior and point to code, tests and the relevant sections of the [bilingual design reference](InfraFrontier.html). The reference also includes proposed integrations and research context.
+
+| Question | Read | Verify |
+|---|---|---|
+| Where does state live and which fields are authoritative? | [Architecture](architecture.md) | [CLI](../../infrafrontier), [snapshot model](../../pm/model.py) |
+| What makes work eligible, and how does a worker recover? | [Execution](execution.md) | [Task actions](../../pm/actions.py), [managed controls](../../pm/engineering.py) |
+| What proves acceptance, integration and release? | [Verification](verification.md) | [Evidence tests](../../tests/test_controls.py), [workflow tests](../../tests/test_engineering.py) |
+| Which capabilities still require another system? | [Implementation status](implementation-status.md) | [Test workflow](../../.github/workflows/validate.yml) |
+
+For user-facing procedures see the [English manual](../user/en/user-manual.html) or [中文用户手册](../user/zh-CN/user-manual.html). Keep command syntax and examples in the user documentation.

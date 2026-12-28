@@ -1,48 +1,8 @@
 # User manual
 
-## Choose a workflow
-
-Run commands from the InfraFrontier checkout. Use a new project directory for each walkthrough. The examples assume a POSIX shell on macOS or Linux.
-
-| Goal | Begin with | Expected result |
-|---|---|---|
-| Explore the Kanban without installing anything | [Sample dashboard](../examples/transfer/reports/index.html#kanban) | An offline snapshot with three accepted tasks |
-| Run the project planner | [Planning pilot](user-manual.html#try-the-planning-pilot) | A new 11-task backlog with T01 ready |
-| Run a complete local engineering example | [Reference cycle](user-manual.html#reproduce-a-complete-local-cycle) | A Git change, evidence archive and simulated release |
-| Manage a real Git project | [Managed setup](user-manual.html#start-a-managed-project) | A reviewed baseline, scoped worktrees and role keys |
-
-## Install and check the CLI
-
-Use Python 3.10 or later and Git. Run these commands once per checkout.
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements.txt
-./infrafrontier --help
-```
-
-Use `--root PATH` to choose a coordinator directory. Omitting it selects the current directory. Keep private keys outside the shared workspace. The [managed workflow trust boundary](user-manual.html#trust-boundary) explains what the local controls enforce.
-
 ## Planning pilot
 
 The following commands apply to pilot projects. In a managed project use `dispatch` or `run`, then `attest` and `review`. Keep the two examples in separate directories.
-
-## Try the planning pilot
-
-Use Python 3.10+ on macOS or Linux with Git and PyYAML. From the InfraFrontier directory, run the following in a fresh location.
-
-```sh
-./infrafrontier --root pilot init --demo
-./infrafrontier --root pilot plan
-./infrafrontier --root pilot next
-./infrafrontier --root pilot claim worker-1
-./infrafrontier --root pilot status
-./infrafrontier --root pilot report weekly
-./infrafrontier --root pilot dashboard
-```
-
-Open the printed dashboard path in a browser. Reload after updates. The demo starts at T01 so you can run the entire scenario. Use a separate directory for a real project.
 
 ## Create a pilot project
 
@@ -114,13 +74,3 @@ python3 -m unittest discover -v
 The portfolio writes `portfolio.html` with local links. The issue adapter accepts a JSON array exported with GitHub CLI fields `number,title,state,labels,assignees`. It outputs proposed tasks for owner review, defaults to high risk, and never writes to GitHub. Set owners, estimates, checks and dependencies before adding proposals. There is no automatic synchronization.
 
 Planning procedures live under `skills/project-management/`. Point your agent to the relevant SKILL.md and the selected project root. Keep approval keys outside worker access.
-
-## Troubleshooting
-
-| Symptom | What to check |
-|---|---|
-| No work is ready | Run `status`, `dependencies` and `blockers`. Check milestone commitment, decisions, resources and overlapping paths. |
-| Board shows old progress | Run `dashboard` on the same project root and reload the printed file. |
-| Worker stopped unexpectedly | Inspect its worktree and logs first. Follow [managed recovery](user-manual.html#dispatch-and-recovery) for leased work. |
-| Evidence is rejected | Compare the submitted SHA, requirement revisions, check names, environments, artifact paths and digests with the current trace. |
-| Demo directory exists | Choose a fresh directory. Keep the previous run for inspection. |

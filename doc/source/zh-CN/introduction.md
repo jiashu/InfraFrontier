@@ -1,0 +1,46 @@
+# 产品介绍
+
+## InfraFrontier 能做什么
+
+InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确责任人，并核对变更的验收证据。命令行工具在本地运行，生成可离线浏览的看板和报告。
+
+假设运行时团队正在调整源缓冲区的复用时机。规划工具可以列出哪些任务需要等待这项决策。使用托管工程流程时，团队还可以记录契约版本，在独立的 Git 工作树中执行任务，并要求提交与该版本对应的测试结果。
+
+## 从哪里开始
+
+| 目标 | 推荐入口 |
+|---|---|
+| 查看项目进展 | [示例看板](../../../examples/transfer/reports/index.html#kanban)和[示例周报](../../../examples/transfer/reports/weekly.html)使用模拟数据。 |
+| 安排团队任务 | [运行规划试点](quick-start.html#try-the-planning-pilot)，创建待办列表并查看下一批可并行的任务。 |
+| 体验评审流程 | [运行本地工程示例](quick-start.html#reproduce-a-complete-local-cycle)，查看 Git 变更、检查结果和发布记录。 |
+| 评估系统架构 | 对照[设计方案](../../design/InfraFrontier.html#part15)与[实现状态](../../design/implementation-status.md)。 |
+
+## 两种工作方式
+
+| 能力 | 规划试点 | 托管工程 |
+|---|---|---|
+| 项目初始化 | 直接创建任务或加载异步搬运示例 | 在 Git 项目中导入已审定的基线 |
+| 工作分派 | 为外部执行者预留任务 | 分配限定范围的工作树，也可运行指定命令 |
+| 验收 | 记录版本、证据引用和评审人姓名 | 检查角色密钥、版本关联和归档产物 |
+| 中断恢复 | 检查中断的任务并重新排队 | 检查保存的进度，由负责人确认后回收过期租约 |
+| 交付 | 跟踪已验收工作 | 记录集成、发布和回退决策 |
+
+两种流程分别使用独立的项目根目录。协调端在 `.project/project.yaml` 中保存状态，报告写入 `.project/reports/`。同一项目的执行者须通过同一个协调目录领取任务。
+
+## 读懂示例看板
+
+[异步搬运快照](../../../examples/transfer/reports/index.html)中，**11 项任务已有 3 项通过验收**。T04 等待评审，T05 正在运行，D-07 阻塞 T08 和依赖它的工作。当前没有其他就绪任务，可以先评审 T04 或处理待决的契约问题。
+
+新建示例的初始进度为 **0/11**。T01 验收后，如果有两个可用的智能体名额，调度器将推荐 T02 和 T03。[设计指南第 21 节](../../design/InfraFrontier.html#part21)解释了排序原因。
+
+## 查阅设计文档
+
+双语设计指南包含工程依据、目标架构和案例。请在[用户手册](user-manual.html)中查找实际命令，在[实现状态](../../design/implementation-status.md)中区分现有功能与待接入的系统。
+
+| 设计问题 | 相关章节 |
+|---|---|
+| 如何划分系统边界？ | [架构视图](../../design/InfraFrontier.html#part03)与[基础设施分层](../../design/InfraFrontier.html#part04) |
+| 如何从需求推导验收任务？ | [任务拆解](../../design/InfraFrontier.html#part06A)、[证据追溯](../../design/InfraFrontier.html#part06B)与[变更管理](../../design/InfraFrontier.html#part06D) |
+| 异步传输有哪些约束？ | [异步搬运](../../design/InfraFrontier.html#part07)与[验收测试](../../design/InfraFrontier.html#part19) |
+| 谁可以批准变更？ | [职责划分](../../design/InfraFrontier.html#part15)与[自主权限](../../design/InfraFrontier.html#part17) |
+| 如何衡量试点效果？ | [试点指标](../../design/InfraFrontier.html#part13)与[推广计划](../../design/InfraFrontier.html#part20) |

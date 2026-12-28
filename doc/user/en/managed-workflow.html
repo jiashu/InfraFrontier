@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Managed workflow · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html" aria-current="page">Managed workflow</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/managed-workflow.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#managed-engineering">Managed engineering</a><a href="#trust-boundary">Trust boundary</a><a href="#start-a-managed-project">Start a managed project</a><a href="#baseline-and-planning">Baseline and planning</a><a href="#decisions-and-change-control">Decisions and change control</a><a href="#dispatch-and-recovery">Dispatch and recovery</a><a href="#independent-evidence">Independent evidence</a><a href="#integration-and-release">Integration and release</a><a href="#evaluation">Evaluation</a><a href="#start-the-next-cycle">Start the next cycle</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; 04 — 05</small>
+<h1>Managed workflow</h1></header>
+<section id="managed-engineering"><h2>Managed engineering</h2><p>Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the <a href="quick-start.html#try-the-planning-pilot">pilot walkthrough</a>. Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.</p>
+</section><section id="trust-boundary"><h2>Trust boundary</h2><p>Use a trusted coordinator and filesystem. A Git worktree separates file changes but shares repository metadata, objects, hooks and host privileges. It cannot contain a hostile process. Run only reviewed programs through <code>run</code> and <code>collect</code>. For untrusted changes use a separate sandbox or isolated CI runner without access to coordinator state, keys, private files or publishing credentials. Keep the protected policy and verifier outside worker control. Key checks establish possession of a local capability. People with direct write access to state or the CLI can bypass them.</p>
+<p>GitHub issue exports remain proposals. The bundled CI workflow tests this repository. The target project's CI service must supply independent evidence. InfraFrontier records approval, rollout and rollback decisions. Operating a production environment remains the release operator's responsibility.</p>
+</section><section id="start-a-managed-project"><h2>Start a managed project</h2><p>Choose a fresh coordinator with Git initialized. Keep <code>.project/</code> on durable storage outside worker access, backed up together with its artifact archive. Use one coordinator directory for all CLI calls. Do not commit logs, keys, worktrees or reports. Keep state in a separate administrative revision history if needed. Updating the active source branch with administrative commits changes the baseline.</p>
+<pre><code class="language-sh">IF=&quot;$PWD/infrafrontier&quot;
+ROOT=/path/to/project
+KEYS=/private/path/outside/project
+mkdir -m 700 &quot;$KEYS&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; init &quot;Runtime migration&quot;
+mv &quot;$ROOT/.project/owner.key&quot; &quot;$KEYS/owner&quot;
+manage_project() {
+  &quot;$IF&quot; --root &quot;$ROOT&quot; --owner-key &quot;$KEYS/owner&quot; &quot;$@&quot;
+}
+manage_project bootstrap runtime
+</code></pre>
+<p>Select serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in <code>.engineering/inputs.lock.yaml</code> under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.</p>
+<pre><code class="language-sh">manage_project baseline /path/to/reviewed-baseline.yaml
+manage_project enroll verifier ci &quot;$KEYS/verifier&quot;
+manage_project enroll reviewer review &quot;$KEYS/reviewer&quot;
+manage_project enroll operator release &quot;$KEYS/operator&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; trace
+&quot;$IF&quot; --root &quot;$ROOT&quot; plan
+</code></pre>
+<p>Distribute each role key privately to its assigned custodian. Each key path must be new. Store backups separately. In later command examples, replace the role key path with the private path held by that operator. The example owner function illustrates owner operations only. Workers should have access to their task contracts and checkouts alone.</p>
+</section><section id="baseline-and-planning"><h2>Baseline and planning</h2><p>Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. The reference YAML is the smallest complete example.</p>
+<ul>
+<li>Requirements carry a numeric revision, owner, source, scenario, ADR, contract, acceptance text and a mapping of check IDs to environments. Each required check applies to every task linked to that requirement. Split requirements where scopes differ. Use an approved numeric benchmark contract with workload, samples, unit and maximum for a lower-is-better measurement.</li>
+<li>Tasks link to requirements and a milestone. Optional fields include deps, decisions, component, phase, epic, feature, priority, subtasks, hours, needs, risk, autonomy and budget. Paths are relative to the target checkout. Approval covers the full scope. Commit source changes only inside those paths.</li>
+<li>R3 and R4 require owner approval after independent review. R4 requires a hardware check and device capacity. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.</li>
+<li>L0 prevents dispatch. L1 requires a trusted owner to handle submission. L2 permits local candidate commits. L3 and L4 never trigger automatic merge or deployment. Project policy caps task authority. The default is L2.</li>
+<li>Use <code>workflow greenfield</code>, <code>workflow brownfield</code>, <code>workflow feature</code>, <code>workflow bugfix</code>, <code>workflow optimization</code> or <code>workflow bootstrap</code> to inspect the relevant steps. Check <code>next</code> before dispatch. In managed mode use <code>dispatch</code> or <code>run</code> instead of pilot <code>claim</code>.</li>
+<li>Use owner commands <code>iteration ID JSON</code>, <code>capacity NAME COUNT</code>, <code>task priority ID P0</code>, <code>risk ID TEXT</code> and <code>reschedule M1 YYYY-MM-DD</code> to manage scheduling. The iteration budget is a planning constraint.</li>
+</ul>
+</section><section id="decisions-and-change-control"><h2>Decisions and change control</h2><p>Decisions in the baseline require question, owner and due. Use <code>manage_project decide D1 1 approve &quot;rationale&quot;</code>. For other outcomes replace <code>approve</code> with <code>reject</code> or <code>defer</code>. Rejection leaves the gate closed and increments the decision revision. Reopening invalidates affected results. The free-text pilot resolver is disabled for managed projects.</p>
+<p>Run <code>change propose CR1 proposal.yaml</code> against an existing requirement. The proposal includes the requirement ID, full proposed next revision, reason and rollback plan. A pending proposal blocks affected tasks and descendants. Recover running work first. Use <code>change amend CR1 replacement.yaml</code> to increment the proposal revision. The owner decides with <code>change approve CR1 2</code>, <code>change reject CR1 2</code> or <code>change withdraw CR1 2</code>. Approval rechecks the baseline, resets affected results and derives new checks. Rejection preserves the old requirement. Independent tasks remain available.</p>
+</section><section id="dispatch-and-recovery"><h2>Dispatch and recovery</h2><pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; --json dispatch T01 worker-1
+&quot;$IF&quot; --root &quot;$ROOT&quot; checkpoint T01 LEASE_ID &quot;reproducer and remaining work&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; finish T01 LEASE_ID
+</code></pre>
+<p>Dispatch creates a detached worktree, bringing in accepted dependency commits. Inspect the returned path, base, input commit and expiry. Keep the coordinator HEAD at its original baseline until all candidate reviews are complete. Commit only intended files in the worktree before finishing. A dirty checkout, protected change or stale lease prevents submission. Resolve dependency merge conflicts manually and inspect any retained worktrees before retrying.</p>
+<p>Alternatively, run <code>run T01 worker-1 -- EXECUTABLE ARG...</code> once for a ready task. The selected process receives its assignment through <code>INFRAFRONTIER_TASK</code> as JSON, runs in the worktree and must leave its work committed at L2. Output goes to a local worker log. This launches the explicit command with the current account's privileges. No coding service is selected automatically.</p>
+<p>After failure inspect <code>status</code>, the log and worktree. An expired lease blocks submission and keeps resources reserved until a human confirms the worker stopped. Use <code>recover T01 &quot;observations&quot;</code> and <code>task resume T01</code> with the owner key, then dispatch again. Each attempt uses a fresh worktree. Recover useful edits explicitly from the prior path. The attempt cap stops repeated failures. Reconcile an externally advanced base with <code>reconcile OLD_FULL_SHA</code> only after reviewing the new baseline. This invalidates all current task results. Worktrees and artifacts are retained for inspection.</p>
+</section><section id="independent-evidence"><h2>Independent evidence</h2><p>Use a clean checkout and reviewed check plan outside it. Run <code>collect CHECKOUT PLAN OUTPUT</code> to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.</p>
+<pre><code class="language-yaml">revision: &quot;FULL_GIT_SHA&quot;
+requirements: {FR-01: 1}
+checks:
+  contract:
+    environment: simulator
+    argv: [python3, -m, unittest, tests.test_copy]
+    seconds: 120
+</code></pre>
+<p>Use a fresh output path. For example, run <code>&quot;$IF&quot; collect &quot;$CHECKOUT&quot; plan.yaml candidate.json</code> with CHECKOUT set to the clean candidate directory. For externally generated manifests each check must include environment, run ID, result equal to pass, readable artifact path and SHA-256. Hardware checks require device and driver identifiers. Benchmark checks require workload, unit, sample count and observed result. Independent CI must verify that metadata corresponds to the actual run. The coordinator checks the declared values and archive integrity.</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/verifier&quot; attest T01 candidate.json
+&quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/reviewer&quot; review T01 FULL_GIT_SHA
+</code></pre>
+<p>For R3 and R4 the owner must additionally run <code>task approve T01 FULL_GIT_SHA</code>. Reject with <code>task reject T01 &quot;reason&quot;</code> before acceptance or invalidate with <code>task invalidate T01 &quot;reason&quot;</code> after acceptance.</p>
+</section><section id="integration-and-release"><h2>Integration and release</h2><p>Merge reviewed commits in the target repository while preserving ancestry. Rerun the required checks at the integrated SHA. The integration file contains <code>revision</code> and a <code>tasks</code> mapping from each task ID to its full evidence manifest for that SHA. Keep evidence files available to the coordinator.</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/verifier&quot; integrate integrated.json
+&quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; release v1 rollout.yaml
+&quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; close v1 &quot;observations&quot;
+</code></pre>
+<p>The rollout file contains revision, scenario equal to pass, rollback, monitor and stop. Record <code>rollback v1 &quot;observations&quot;</code> instead of closure after an operator has rolled back. Rollback clears current integration authorization. Reverify the integrated revision before another release. Retain the integrated evidence and review the trace index under <code>.project/reports/trace.json</code>. The dashboard includes Trace, Changes, Workers and Releases for managed projects.</p>
+</section><section id="evaluation"><h2>Evaluation</h2><pre><code class="language-sh">make test simulator-test
+./infrafrontier protocol examples/reference/pull.yaml
+./infrafrontier scorecard evaluations/simulated.yaml
+</code></pre>
+<p>The protocol checker replays a finite event trace. It does not establish hardware ordering or prove unbounded progress. The scorecard compares matched workload and hardware cohorts. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.</p>
+</section><section id="start-the-next-cycle"><h2>Start the next cycle</h2><p>At an integrated HEAD with a closed release, use the owner command <code>cycle RELEASE_ID NEXT_BASELINE.yaml</code>. This archives the previous requirements, tasks, changes, decisions and milestones in project state. It preserves the actor registry, release history and audit events. The next cycle imports a complete reviewed baseline against the current Git revision. An open or rolled-back release cannot start a cycle.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

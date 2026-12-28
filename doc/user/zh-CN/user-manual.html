@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户手册 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="user-manual.html" aria-current="page">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/user-manual.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#planning-pilot">规划试点</a><a href="#create-a-pilot-project">创建试点项目</a><a href="#execute-a-pilot-task">执行试点任务</a><a href="#read-the-plan">阅读计划</a><a href="#portfolio-and-github-issue-imports">多项目视图与 GitHub 议题导入</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; 03 — 05</small>
+<h1>用户手册</h1></header>
+<section id="planning-pilot"><h2>规划试点</h2><p>本页命令适用于规划试点。初次使用请先完成<a href="quick-start.html#install-and-check-the-cli">安装</a>。<a href="managed-workflow.html">托管项目</a>使用 <code>dispatch</code> 或 <code>run</code> 分派任务，再用 <code>attest</code> 和 <code>review</code> 验收。两种流程使用不同目录。</p>
+</section><section id="create-a-pilot-project"><h2>创建试点项目</h2><p>下面创建一个已承诺的里程碑。请使用新项目目录和未被占用的密钥路径，按实际计划替换示例日期。</p>
+<pre><code class="language-sh">./infrafrontier --root work init &quot;Runtime migration&quot;
+mv -i work/.project/owner.key &quot;$HOME/.runtime-project-owner.key&quot;
+owner_project() {
+  ./infrafrontier --root work --owner-key &quot;$HOME/.runtime-project-owner.key&quot; &quot;$@&quot;
+}
+owner_project milestone M1 '{&quot;goal&quot;:&quot;Isolate the runtime&quot;,&quot;criteria&quot;:&quot;Replay passes on both backends&quot;,&quot;due&quot;:&quot;2027-03-31&quot;}'
+owner_project task add T01 '{&quot;title&quot;:&quot;Record a reference trace&quot;,&quot;owner&quot;:&quot;Alex&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;epic&quot;:&quot;Migration&quot;,&quot;feature&quot;:&quot;Replay&quot;,&quot;phase&quot;:&quot;Baseline&quot;,&quot;hours&quot;:3,&quot;checks&quot;:[&quot;trace&quot;],&quot;paths&quot;:[&quot;fixtures/runtime&quot;]}'
+owner_project task add T02 '{&quot;title&quot;:&quot;Compare both backends&quot;,&quot;owner&quot;:&quot;Kai&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;hours&quot;:5,&quot;priority&quot;:&quot;P0&quot;,&quot;deps&quot;:[&quot;T01&quot;],&quot;high&quot;:true,&quot;checks&quot;:[&quot;replay&quot;],&quot;needs&quot;:{&quot;agents&quot;:1,&quot;devices&quot;:1}}'
+owner_project commit M1
+owner_project iteration W1 '{&quot;tasks&quot;:[&quot;T01&quot;,&quot;T02&quot;],&quot;hours&quot;:10}'
+./infrafrontier --root work plan
+</code></pre>
+<p>负责人密钥用于授权受保护的操作。创建项目后立即将其移出工作区，禁止执行者访问。试点依赖可信的本地文件系统。能够直接修改状态文件或工具代码的人可以绕过检查。可借助独立账号、受保护分支和独立 CI 加强控制。试点核对版本和检查项名称，评审人姓名与证据引用由操作者声明。工具不会认证评审人身份、执行硬件测试或核验产物内容。</p>
+</section><section id="execute-a-pilot-task"><h2>执行试点任务</h2><p>下面演示一次成功验收。实际工作中请填写被测版本、真实的通过证据和独立评审人。</p>
+<pre><code class="language-sh">./infrafrontier --root work task start T01
+./infrafrontier --root work task submit T01 abc123
+./infrafrontier --root work task verify T01 '{&quot;revision&quot;:&quot;abc123&quot;,&quot;checks&quot;:{&quot;trace&quot;:&quot;artifacts/trace.log&quot;}}'
+./infrafrontier --root work task review T01 Morgan
+./infrafrontier --root work next
+</code></pre>
+<p>对高风险任务，独立评审后状态仍为 Review。负责人执行 <code>owner_project task approve T02</code> 后才完成验收。发布需要单独授权，InfraFrontier 不执行部署。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>操作</th>
+  <th>命令前缀后的参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>查看就绪情况</td>
+  <td><code>status</code>、<code>prioritize</code>、<code>next</code>、<code>blockers</code>、<code>dependencies</code></td>
+</tr>
+<tr>
+  <td>领取一项可执行的任务</td>
+  <td><code>claim WORKER</code></td>
+</tr>
+<tr>
+  <td>暂停或重新排队</td>
+  <td><code>task pause ID</code>、<code>task resume ID</code></td>
+</tr>
+<tr>
+  <td>设置或解除手动阻塞</td>
+  <td><code>task block ID --reason &quot;waiting for trace&quot;</code>、<code>task unblock ID</code></td>
+</tr>
+<tr>
+  <td>退回修复</td>
+  <td><code>task reject ID &quot;failure details&quot;</code></td>
+</tr>
+<tr>
+  <td>作废当前任务及下游证据</td>
+  <td><code>task invalidate ID &quot;revision changed&quot;</code></td>
+</tr>
+<tr>
+  <td>负责人修改任务</td>
+  <td><code>task priority ID P0</code>、<code>task revise ID '{&quot;hours&quot;:4}'</code>、<code>task cancel ID &quot;reason&quot;</code></td>
+</tr>
+<tr>
+  <td>负责人处理决策</td>
+  <td><code>decision D1 '{&quot;question&quot;:&quot;Approve fallback?&quot;,&quot;owner&quot;:&quot;Kai&quot;,&quot;due&quot;:&quot;Before T02&quot;}'</code>、<code>resolve D1 &quot;approved&quot;</code>、<code>reopen D1 &quot;new input&quot;</code></td>
+</tr>
+<tr>
+  <td>负责人调整计划</td>
+  <td><code>capacity devices 2</code>、<code>risk R1 &quot;device delay&quot;</code>、<code>reschedule M1 2027-04-15</code></td>
+</tr>
+<tr>
+  <td>重新计算与检查</td>
+  <td><code>replan</code>、<code>validate</code>、<code>dashboard</code>、<code>report daily</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>在试点中，任何非空决策结果都会解除对应限制。如果提案被拒绝，应先阻塞相关任务、修订检查条件，再记录拒绝结果。</p>
+<p>全局选项放在子命令之前。使用 <code>--json</code> 获取项目快照。领取成功后，<code>claimed</code> 字段显示任务编号。任务定义还可包含 <code>component</code>、<code>subtasks</code>（检查点标签）及 <code>decisions</code>（已存在的决策编号）。先添加前置任务。修订任务或重开决策会作废受影响的证据，并在历史中保留旧引用。</p>
+</section><section id="read-the-plan"><h2>阅读计划</h2><ul>
+<li>就绪任务依次按继承后的优先级、最早下游截止日期、最长剩余链工时、下游任务数、等待时间和编号排序。P0 最高。未知链长排在已知链长之后。估算按未完成任务的完整工时计算。关键路径仅覆盖本里程碑，不含资源争用。</li>
+<li>下一批任务会检查设备、智能体名额和写入路径冲突。验证通过时预留评审名额，评审后释放。迭代预算用于比较计划和实际进展，调度仍可选择迭代外的工作。所有执行者在同一目录分别领取任务。试点不会自动启动智能体。托管项目可以使用 <code>run</code>。恢复中断任务前先检查现场。</li>
+<li>仅在所有任务均有估算时统计已验收工时。承诺基线记录当时的任务编号。新增与取消项单独列出，取消项仍计入分母。发布前请核对书面验收标准。</li>
+<li>报告类型包括 <code>daily</code>、<code>weekly</code>、<code>management</code>、<code>engineering</code> 和 <code>milestone</code>。日报与周报分别覆盖过去 24 小时和 7 天。刷新时会替换 <code>.project/reports/</code> 下的文件，长期存档请另存。</li>
+<li>在受保护的管理存储中备份 <code>.project/project.yaml</code>。工具使用本地文件锁，将当前记录与事件历史一起原子写入。中断后可用 <code>dashboard</code> 重建视图。文件锁无法协调不同克隆。共享报告前先检查敏感内容。</li>
+</ul>
+</section><section id="portfolio-and-github-issue-imports"><h2>多项目视图与 GitHub 议题导入</h2><pre><code class="language-sh">./infrafrontier portfolio pilot work
+./infrafrontier github-issues issues.json M1
+python3 -m unittest discover -v
+</code></pre>
+<p>前两条命令分别需要已有的 <code>pilot</code> 和 <code>work</code> 项目，以及已导出的 <code>issues.json</code>。多项目视图写入 <code>portfolio.html</code>，其中包含本地链接。议题适配器读取 GitHub CLI 导出的 JSON 数组，字段包括 <code>number,title,state,labels,assignees</code>。输出是供负责人审核的高风险任务提案。添加前请核实负责人、估算、检查和依赖。工具不会回写 GitHub，也不会自动同步。</p>
+<p>规划技能位于 <code>skills/project-management/</code>。向智能体提供相应的 SKILL.md 和项目根目录，确保执行者无法读取审批密钥。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

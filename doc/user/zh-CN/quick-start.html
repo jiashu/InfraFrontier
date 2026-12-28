@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快速入门 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html" aria-current="page">快速入门</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/quick-start.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#choose-a-workflow">选择工作流程</a><a href="#install-and-check-the-cli">安装并检查命令行工具</a><a href="#try-the-planning-pilot">运行规划试点</a><a href="#reproduce-a-complete-local-cycle">运行完整的本地工程示例</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; 02 — 05</small>
+<h1>快速入门</h1></header>
+<section id="choose-a-workflow"><h2>选择工作流程</h2><p>请在 InfraFrontier 仓库根目录下运行命令。每次演练都使用新目录。以下命令适用于 macOS 或 Linux 上的 POSIX 兼容终端。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>目标</th>
+  <th>入口</th>
+  <th>预期结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>直接查看看板</td>
+  <td><a href="../../../examples/transfer/reports/index.html#kanban">示例看板</a></td>
+  <td>离线快照，已有三项任务通过验收</td>
+</tr>
+<tr>
+  <td>体验项目规划</td>
+  <td><a href="quick-start.html#try-the-planning-pilot">规划试点</a></td>
+  <td>11 项任务，T01 就绪</td>
+</tr>
+<tr>
+  <td>运行完整的本地示例</td>
+  <td><a href="quick-start.html#reproduce-a-complete-local-cycle">工程示例</a></td>
+  <td>Git 变更、证据归档和模拟发布</td>
+</tr>
+<tr>
+  <td>管理实际 Git 项目</td>
+  <td><a href="managed-workflow.html#start-a-managed-project">托管项目初始化</a></td>
+  <td>已审定的基线、限定范围的工作树和角色密钥</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="install-and-check-the-cli"><h2>安装并检查命令行工具</h2><p>请准备 Python 3.10 或更高版本和 Git。在每个仓库副本中执行一次以下命令。</p>
+<pre><code class="language-sh">python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+./infrafrontier --help
+</code></pre>
+<p>通过 <code>--root PATH</code> 指定协调目录。省略时使用当前目录。将私密密钥保存在共享工作区之外。有关本地控制的适用范围，请阅读<a href="managed-workflow.html#trust-boundary">信任边界</a>。</p>
+</section><section id="try-the-planning-pilot"><h2>运行规划试点</h2><p>在装有 PyYAML 的环境中，从仓库根目录运行以下命令。请确保 <code>pilot</code> 目录尚未使用。</p>
+<pre><code class="language-sh">./infrafrontier --root pilot init --demo
+./infrafrontier --root pilot plan
+./infrafrontier --root pilot next
+./infrafrontier --root pilot claim worker-1
+./infrafrontier --root pilot status
+./infrafrontier --root pilot report weekly
+./infrafrontier --root pilot dashboard
+</code></pre>
+<p>在浏览器中打开命令输出的看板路径。更新数据后刷新页面。示例从 T01 开始，便于逐步演练。真实项目请使用其他目录。</p>
+</section><section id="reproduce-a-complete-local-cycle"><h2>运行完整的本地工程示例</h2><p>选择一个尚不存在的输出目录。</p>
+<pre><code class="language-sh">python3 examples/reference/demo.py /tmp/infrafrontier-example
+</code></pre>
+<p>示例会新建 Git 仓库，安装运行时配置，批准从 FR-01@1 到 FR-01@2 的变更，启动执行程序，运行两项字节复制测试，复验集成版本并记录发布结束。看板位于输出目录下的 <code>project/.project/reports/index.html</code>。可查看<a href="../../../examples/reference/baseline.yaml">基线</a>、<a href="../../../examples/reference/change.yaml">变更提案</a>和<a href="../../../examples/reference/demo.py">演练脚本</a>。单个进程模拟所有角色，全程无需外部服务。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

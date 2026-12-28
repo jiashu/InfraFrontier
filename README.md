@@ -4,14 +4,17 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 ## Documentation
 
-[Open the documentation set](doc/index.html) in a browser. The HTML pages work offline with the repository checked out.
+[Offline documentation · 文档中心](doc/index.html) · [Document directory](doc/README.md)
 
-| Document | Use it to |
+| English | 简体中文 |
 |---|---|
-| [Introduction](doc/index.html) | Choose between planning and managed engineering. |
-| [Design](doc/InfraFrontier.html) · English / 中文 | Explore architecture, engineering decisions, protocol design and rollout proposals. |
-| [User manual](doc/user-manual.html) | Install the CLI, run examples, manage tasks and recover interrupted work. |
-| [Implementation status](doc/implementation-status.html) | Check local coverage, limitations and external dependencies. |
+| [Introduction](doc/user/en/introduction.html) | [产品介绍](doc/user/zh-CN/introduction.html) |
+| [Quick start](doc/user/en/quick-start.html) | [快速入门](doc/user/zh-CN/quick-start.html) |
+| [User manual](doc/user/en/user-manual.html) | [用户手册](doc/user/zh-CN/user-manual.html) |
+| [Managed workflow](doc/user/en/managed-workflow.html) | [托管工程流程](doc/user/zh-CN/managed-workflow.html) |
+| [Troubleshooting](doc/user/en/troubleshooting.html) | [故障排查](doc/user/zh-CN/troubleshooting.html) |
+
+**Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md)
 
 ## Try it
 

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User manual · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="user-manual.html" aria-current="page">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/user-manual.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#planning-pilot">Planning pilot</a><a href="#create-a-pilot-project">Create a pilot project</a><a href="#execute-a-pilot-task">Execute a pilot task</a><a href="#read-the-plan">Read the plan</a><a href="#portfolio-and-github-issue-imports">Portfolio and GitHub issue imports</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; 03 — 05</small>
+<h1>User manual</h1></header>
+<section id="planning-pilot"><h2>Planning pilot</h2><p>The following commands apply to pilot projects. In a managed project use <code>dispatch</code> or <code>run</code>, then <code>attest</code> and <code>review</code>. Keep the two examples in separate directories.</p>
+</section><section id="create-a-pilot-project"><h2>Create a pilot project</h2><p>The example below creates one committed milestone. Use a fresh project directory and an unused private key path. Replace the example date with your target date.</p>
+<pre><code class="language-sh">./infrafrontier --root work init &quot;Runtime migration&quot;
+mv -i work/.project/owner.key &quot;$HOME/.runtime-project-owner.key&quot;
+owner_project() {
+  ./infrafrontier --root work --owner-key &quot;$HOME/.runtime-project-owner.key&quot; &quot;$@&quot;
+}
+owner_project milestone M1 '{&quot;goal&quot;:&quot;Isolate the runtime&quot;,&quot;criteria&quot;:&quot;Replay passes on both backends&quot;,&quot;due&quot;:&quot;2027-03-31&quot;}'
+owner_project task add T01 '{&quot;title&quot;:&quot;Record a reference trace&quot;,&quot;owner&quot;:&quot;Alex&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;epic&quot;:&quot;Migration&quot;,&quot;feature&quot;:&quot;Replay&quot;,&quot;phase&quot;:&quot;Baseline&quot;,&quot;hours&quot;:3,&quot;checks&quot;:[&quot;trace&quot;],&quot;paths&quot;:[&quot;fixtures/runtime&quot;]}'
+owner_project task add T02 '{&quot;title&quot;:&quot;Compare both backends&quot;,&quot;owner&quot;:&quot;Kai&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;hours&quot;:5,&quot;priority&quot;:&quot;P0&quot;,&quot;deps&quot;:[&quot;T01&quot;],&quot;high&quot;:true,&quot;checks&quot;:[&quot;replay&quot;],&quot;needs&quot;:{&quot;agents&quot;:1,&quot;devices&quot;:1}}'
+owner_project commit M1
+owner_project iteration W1 '{&quot;tasks&quot;:[&quot;T01&quot;,&quot;T02&quot;],&quot;hours&quot;:10}'
+./infrafrontier --root work plan
+</code></pre>
+<p>An owner key authorizes protected CLI changes. Move it out of the project immediately and keep it inaccessible to workers. The pilot assumes a trusted local filesystem. Anyone able to edit the state or InfraFrontier code can bypass these checks. Use separate accounts, protected branches and independent CI for stronger controls. Reviewer names and evidence references are attestations. The CLI checks revision and required check names. It does not authenticate reviewers, run hardware tests or independently verify artifact contents.</p>
+</section><section id="execute-a-pilot-task"><h2>Execute a pilot task</h2><p>The following values illustrate a passing run. Use the actual tested revision, passing artifacts and independent reviewer for project work.</p>
+<pre><code class="language-sh">./infrafrontier --root work task start T01
+./infrafrontier --root work task submit T01 abc123
+./infrafrontier --root work task verify T01 '{&quot;revision&quot;:&quot;abc123&quot;,&quot;checks&quot;:{&quot;trace&quot;:&quot;artifacts/trace.log&quot;}}'
+./infrafrontier --root work task review T01 Morgan
+./infrafrontier --root work next
+</code></pre>
+<p>For a high-risk task, the independent review leaves the task in Review until the owner runs <code>owner_project task approve T02</code>. Acceptance is distinct from release authorization. InfraFrontier never deploys.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>Arguments after the command prefix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Check readiness</td>
+  <td><code>status</code>, <code>prioritize</code>, <code>next</code>, <code>blockers</code>, <code>dependencies</code></td>
+</tr>
+<tr>
+  <td>Pick and reserve a compatible task</td>
+  <td><code>claim WORKER</code></td>
+</tr>
+<tr>
+  <td>Pause or return to the queue</td>
+  <td><code>task pause ID</code>, <code>task resume ID</code></td>
+</tr>
+<tr>
+  <td>Record a manual blocker</td>
+  <td><code>task block ID --reason &quot;waiting for trace&quot;</code>, <code>task unblock ID</code></td>
+</tr>
+<tr>
+  <td>Return for repair</td>
+  <td><code>task reject ID &quot;failure details&quot;</code></td>
+</tr>
+<tr>
+  <td>Reopen stale results and descendants</td>
+  <td><code>task invalidate ID &quot;revision changed&quot;</code></td>
+</tr>
+<tr>
+  <td>Owner edits</td>
+  <td><code>task priority ID P0</code>, <code>task revise ID '{&quot;hours&quot;:4}'</code>, <code>task cancel ID &quot;reason&quot;</code></td>
+</tr>
+<tr>
+  <td>Owner decisions</td>
+  <td><code>decision D1 '{&quot;question&quot;:&quot;Approve fallback?&quot;,&quot;owner&quot;:&quot;Kai&quot;,&quot;due&quot;:&quot;Before T02&quot;}'</code>, <code>resolve D1 &quot;approved&quot;</code>, <code>reopen D1 &quot;new input&quot;</code></td>
+</tr>
+<tr>
+  <td>Owner planning</td>
+  <td><code>capacity devices 2</code>, <code>risk R1 &quot;device delay&quot;</code>, <code>reschedule M1 2027-04-15</code></td>
+</tr>
+<tr>
+  <td>Recompute and inspect</td>
+  <td><code>replan</code>, <code>validate</code>, <code>dashboard</code>, <code>report daily</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the pilot, any nonempty decision resolution clears its gate. If a proposal is rejected, block dependent tasks and revise their checks before recording the rejection.</p>
+<p>Add global options before the command. Use <code>--json</code> on project commands for the full snapshot. The response from <code>claim</code> also includes the <code>claimed</code> task ID. Task definitions also accept <code>component</code>, <code>subtasks</code> (checkpoint labels), and <code>decisions</code> (IDs of existing gates). Add prerequisites first. Revising a task or reopening a decision discards affected current evidence and retains the old references in history.</p>
+</section><section id="read-the-plan"><h2>Read the plan</h2><ul>
+<li>The queue ranks committed ready work by inherited P0–P3 priority, earliest downstream deadline, longest remaining chain, downstream count, waiting timestamp and ID. P0 is most urgent. Unknown chain lengths sort after known lengths. Estimates cover whole unfinished tasks. Critical paths are per milestone and exclude resource contention.</li>
+<li>The next batch checks device and agent capacity plus overlapping write paths. Review slots are allocated on verification and freed after review. A weekly iteration is a budgeted commitment for comparison, not an exclusive queue. Claims reserve work for external workers. Run a separate claim per worker against the same directory. In the pilot, claims do not launch agents. Managed projects can use the explicit run command. Inspect abandoned work before pausing and resuming it.</li>
+<li>Accepted effort uses complete estimates only. The baseline records task IDs at commitment. Added scope and cancellations appear separately. Cancelled tasks remain in the denominator. Check the written acceptance criteria before release.</li>
+<li>Use <code>report</code> with <code>daily</code>, <code>weekly</code>, <code>management</code>, <code>engineering</code> or <code>milestone</code>. Daily and weekly activity cover the preceding 24 hours and seven days. Generated files under <code>.project/reports/</code> are replaced on refresh. Archive dated reports separately if needed.</li>
+<li>Back up <code>.project/project.yaml</code> in protected administrative storage. It combines current records and append-only event history for atomic replacement under a local file lock. Run <code>dashboard</code> to rebuild views after interruption. Use one shared working directory for concurrent claims. Locks do not coordinate independent clones. Review reports for sensitive details before sharing.</li>
+</ul>
+</section><section id="portfolio-and-github-issue-imports"><h2>Portfolio and GitHub issue imports</h2><pre><code class="language-sh">./infrafrontier portfolio pilot work
+./infrafrontier github-issues issues.json M1
+python3 -m unittest discover -v
+</code></pre>
+<p>The portfolio writes <code>portfolio.html</code> with local links. The issue adapter accepts a JSON array exported with GitHub CLI fields <code>number,title,state,labels,assignees</code>. It outputs proposed tasks for owner review, defaults to high risk, and never writes to GitHub. Set owners, estimates, checks and dependencies before adding proposals. There is no automatic synchronization.</p>
+<p>Planning procedures live under <code>skills/project-management/</code>. Point your agent to the relevant SKILL.md and the selected project root. Keep approval keys outside worker access.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

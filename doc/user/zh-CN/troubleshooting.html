@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障排查 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html" aria-current="page">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/troubleshooting.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#troubleshooting">常见问题</a><a href="#recover-the-board">恢复看板</a><a href="#unblock-a-task">解除任务阻塞</a><a href="#recover-a-managed-worker">恢复托管执行者</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; 05 — 05</small>
+<h1>故障排查</h1></header>
+<section id="troubleshooting"><h2>常见问题</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>现象</th>
+  <th>排查方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>没有就绪任务</td>
+  <td>查看 <code>status</code>、<code>dependencies</code> 和 <code>blockers</code>。核对里程碑承诺、决策、资源和写入路径。</td>
+</tr>
+<tr>
+  <td>看板进度过期</td>
+  <td>在同一项目根目录下运行 <code>dashboard</code>，重新打开输出的文件。</td>
+</tr>
+<tr>
+  <td>执行者意外停止</td>
+  <td>先检查工作树和日志。有租约的任务按<a href="managed-workflow.html#dispatch-and-recovery">托管恢复流程</a>处理。</td>
+</tr>
+<tr>
+  <td>证据被拒绝</td>
+  <td>对照当前追溯记录，核对 SHA、需求版本、检查项名称、环境、产物路径和摘要。</td>
+</tr>
+<tr>
+  <td>示例目录已存在</td>
+  <td>保留旧目录供检查，选择一个新目录。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="recover-the-board"><h2>恢复看板</h2><p>如果状态写入成功但报告生成失败，请先核对状态再重试。将 PATH 替换成项目根目录，打开最后输出的路径。</p>
+<pre><code class="language-sh">./infrafrontier --root PATH status
+./infrafrontier --root PATH validate
+./infrafrontier --root PATH dashboard
+</code></pre>
+</section><section id="unblock-a-task"><h2>解除任务阻塞</h2><p>一般的前置依赖等待会使任务停留在 Backlog。若状态为 Blocked，请用 <code>blockers</code> 查看具体原因。决策交由相应负责人处理。发生资源冲突时，等待运行中的任务释放资源。<code>task unblock ID</code> 只能解除手动阻塞。</p>
+</section><section id="recover-a-managed-worker"><h2>恢复托管执行者</h2><p>如果原执行者仍可能写入文件，请勿再次分派。按<a href="managed-workflow.html#dispatch-and-recovery">分派和恢复</a>操作，确认交接无误后再处理原工作树。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>
