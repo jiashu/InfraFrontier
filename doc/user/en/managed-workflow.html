@@ -13,14 +13,14 @@
 ROOT=/path/to/project
 KEYS=/private/path/outside/project
 mkdir -m 700 &quot;$KEYS&quot;
-&quot;$IF&quot; --root &quot;$ROOT&quot; init &quot;Runtime migration&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; init &quot;My AI infrastructure project&quot;
 mv &quot;$ROOT/.project/owner.key&quot; &quot;$KEYS/owner&quot;
 manage_project() {
   &quot;$IF&quot; --root &quot;$ROOT&quot; --owner-key &quot;$KEYS/owner&quot; &quot;$@&quot;
 }
-manage_project bootstrap runtime
+manage_project bootstrap generic
 </code></pre>
-<p>Select serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in <code>.engineering/inputs.lock.yaml</code> under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.</p>
+<p>Omitting the profile selects <code>generic</code>. Choose the profile that fits your project. The other profiles are serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in <code>.engineering/inputs.lock.yaml</code> under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.</p>
 <pre><code class="language-sh">manage_project baseline /path/to/reviewed-baseline.yaml
 manage_project enroll verifier ci &quot;$KEYS/verifier&quot;
 manage_project enroll reviewer review &quot;$KEYS/reviewer&quot;
@@ -29,11 +29,11 @@ manage_project enroll operator release &quot;$KEYS/operator&quot;
 &quot;$IF&quot; --root &quot;$ROOT&quot; plan
 </code></pre>
 <p>Distribute each role key privately to its assigned custodian. Each key path must be new. Store backups separately. In later command examples, replace the role key path with the private path held by that operator. The example owner function illustrates owner operations only. Workers should have access to their task contracts and checkouts alone.</p>
-</section><section id="baseline-and-planning"><h2>Baseline and planning</h2><p>Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. The reference YAML is the smallest complete example.</p>
+</section><section id="baseline-and-planning"><h2>Baseline and planning</h2><p>Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. See the <a href="../../../examples/serving/baseline.yaml">software-only serving example</a> for a project-defined staging pool. The identifiers below are examples. Replace them with those from your baseline.</p>
 <ul>
 <li>Requirements carry a numeric revision, owner, source, scenario, ADR, contract, acceptance text and a mapping of check IDs to environments. Each required check applies to every task linked to that requirement. Split requirements where scopes differ. Use an approved numeric benchmark contract with workload, samples, unit and maximum for a lower-is-better measurement.</li>
 <li>Tasks link to requirements and a milestone. Optional fields include deps, decisions, component, phase, epic, feature, priority, subtasks, hours, needs, risk, autonomy and budget. Paths are relative to the target checkout. Approval covers the full scope. Commit source changes only inside those paths.</li>
-<li>R3 and R4 require owner approval after independent review. R4 requires a hardware check and device capacity. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.</li>
+<li>R3 and R4 require owner approval after independent review. The policy field <code>r4_environments</code> selects additional required environments for R4. Older policies without this field still require hardware. Declare <code>capacity.devices</code> in the baseline and <code>needs.devices</code> on the task if a check targets hardware. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.</li>
 <li>L0 prevents dispatch. L1 requires a trusted owner to handle submission. L2 permits local candidate commits. L3 and L4 never trigger automatic merge or deployment. Project policy caps task authority. The default is L2.</li>
 <li>Use <code>workflow greenfield</code>, <code>workflow brownfield</code>, <code>workflow feature</code>, <code>workflow bugfix</code>, <code>workflow optimization</code> or <code>workflow bootstrap</code> to inspect the relevant steps. Check <code>next</code> before dispatch. In managed mode use <code>dispatch</code> or <code>run</code> instead of pilot <code>claim</code>.</li>
 <li>Use owner commands <code>iteration ID JSON</code>, <code>capacity NAME COUNT</code>, <code>task priority ID P0</code>, <code>risk ID TEXT</code> and <code>reschedule M1 YYYY-MM-DD</code> to manage scheduling. The iteration budget is a planning constraint.</li>
@@ -47,13 +47,13 @@ manage_project enroll operator release &quot;$KEYS/operator&quot;
 <p>Dispatch creates a detached worktree, bringing in accepted dependency commits. Inspect the returned path, base, input commit and expiry. Keep the coordinator HEAD at its original baseline until all candidate reviews are complete. Commit only intended files in the worktree before finishing. A dirty checkout, protected change or stale lease prevents submission. Resolve dependency merge conflicts manually and inspect any retained worktrees before retrying.</p>
 <p>Alternatively, run <code>run T01 worker-1 -- EXECUTABLE ARG...</code> once for a ready task. The selected process receives its assignment through <code>INFRAFRONTIER_TASK</code> as JSON, runs in the worktree and must leave its work committed at L2. Output goes to a local worker log. This launches the explicit command with the current account's privileges. No coding service is selected automatically.</p>
 <p>After failure inspect <code>status</code>, the log and worktree. An expired lease blocks submission and keeps resources reserved until a human confirms the worker stopped. Use <code>recover T01 &quot;observations&quot;</code> and <code>task resume T01</code> with the owner key, then dispatch again. Each attempt uses a fresh worktree. Recover useful edits explicitly from the prior path. The attempt cap stops repeated failures. Reconcile an externally advanced base with <code>reconcile OLD_FULL_SHA</code> only after reviewing the new baseline. This invalidates all current task results. Worktrees and artifacts are retained for inspection.</p>
-</section><section id="independent-evidence"><h2>Independent evidence</h2><p>Use a clean checkout and reviewed check plan outside it. Run <code>collect CHECKOUT PLAN OUTPUT</code> to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.</p>
+</section><section id="independent-evidence"><h2>Independent evidence</h2><p>Use a clean checkout and reviewed check plan outside it. The sample below illustrates a CI contract check. Substitute the check name, environment, revision and command from your project. Run <code>collect CHECKOUT PLAN OUTPUT</code> to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.</p>
 <pre><code class="language-yaml">revision: &quot;FULL_GIT_SHA&quot;
 requirements: {FR-01: 1}
 checks:
   contract:
-    environment: simulator
-    argv: [python3, -m, unittest, tests.test_copy]
+    environment: ci
+    argv: [python3, -m, unittest, tests.test_contract]
     seconds: 120
 </code></pre>
 <p>Use a fresh output path. For example, run <code>&quot;$IF&quot; collect &quot;$CHECKOUT&quot; plan.yaml candidate.json</code> with CHECKOUT set to the clean candidate directory. For externally generated manifests each check must include environment, run ID, result equal to pass, readable artifact path and SHA-256. Hardware checks require device and driver identifiers. Benchmark checks require workload, unit, sample count and observed result. Independent CI must verify that metadata corresponds to the actual run. The coordinator checks the declared values and archive integrity.</p>
@@ -67,11 +67,10 @@ checks:
 &quot;$IF&quot; --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; close v1 &quot;observations&quot;
 </code></pre>
 <p>The rollout file contains revision, scenario equal to pass, rollback, monitor and stop. Record <code>rollback v1 &quot;observations&quot;</code> instead of closure after an operator has rolled back. Rollback clears current integration authorization. Reverify the integrated revision before another release. Retain the integrated evidence and review the trace index under <code>.project/reports/trace.json</code>. The dashboard includes Trace, Changes, Workers and Releases for managed projects.</p>
-</section><section id="evaluation"><h2>Evaluation</h2><pre><code class="language-sh">make test simulator-test
-./infrafrontier protocol examples/reference/pull.yaml
+</section><section id="evaluation"><h2>Evaluation</h2><pre><code class="language-sh">make test
 ./infrafrontier scorecard evaluations/simulated.yaml
 </code></pre>
-<p>The protocol checker replays a finite event trace. It does not establish hardware ordering or prove unbounded progress. The scorecard compares matched workload and hardware cohorts. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.</p>
+<p>Optional example: <code>make example-transfer</code> replays a finite trace for the asynchronous transfer case. It is independent of project verification. The scorecard compares cohorts with matching workloads and execution environments. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.</p>
 </section><section id="start-the-next-cycle"><h2>Start the next cycle</h2><p>At an integrated HEAD with a closed release, use the owner command <code>cycle RELEASE_ID NEXT_BASELINE.yaml</code>. This archives the previous requirements, tasks, changes, decisions and milestones in project state. It preserves the actor registry, release history and audit events. The next cycle imports a complete reviewed baseline against the current Git revision. An open or rolled-back release cannot start a cycle.</p>
 </section>
 <footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>

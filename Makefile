@@ -1,7 +1,8 @@
 PYTHON ?= python3
 ROOT ?= .
+PROFILE ?= generic
 CLI = $(PYTHON) infrafrontier --root "$(ROOT)"
-.PHONY: test engineering-bootstrap specification-check architecture-check contract-test simulator-test hardware-test benchmark verify-change dashboard
+.PHONY: test engineering-bootstrap specification-check architecture-check contract-test simulator-test example-transfer hardware-test benchmark verify-change dashboard
 test:
 	$(PYTHON) -m unittest discover -v
 engineering-bootstrap:
@@ -12,8 +13,10 @@ specification-check:
 architecture-check:
 	$(CLI) architecture
 contract-test:
-	$(PYTHON) -m unittest tests.test_protocol -v
+	$(PYTHON) -m unittest tests.test_generic tests.test_controls tests.test_engineering -v
 simulator-test:
+	$(CLI) collect "$(CHECKOUT)" "$(PLAN)" "$(OUTPUT)" --environment simulator
+example-transfer:
 	$(CLI) protocol examples/reference/pull.yaml
 hardware-test benchmark:
 	$(CLI) collect "$(CHECKOUT)" "$(PLAN)" "$(OUTPUT)" --environment $@

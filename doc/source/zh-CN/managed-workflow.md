@@ -19,15 +19,15 @@ IF="$PWD/infrafrontier"
 ROOT=/path/to/project
 KEYS=/private/path/outside/project
 mkdir -m 700 "$KEYS"
-"$IF" --root "$ROOT" init "Runtime migration"
+"$IF" --root "$ROOT" init "My AI infrastructure project"
 mv "$ROOT/.project/owner.key" "$KEYS/owner"
 manage_project() {
   "$IF" --root "$ROOT" --owner-key "$KEYS/owner" "$@"
 }
-manage_project bootstrap runtime
+manage_project bootstrap generic
 ```
 
-将 ROOT 与 KEYS 替换为实际路径。可选配置包括 serving、framework、compiler、runtime、driver、simulator、kernel 和 collectives。初始化保留已有文件。检查项目配置、策略、模板、技能和输入锁文件。如果有意修改输入，请在负责人审核下更新 `.engineering/inputs.lock.yaml` 中对应的 SHA-256。导入基线前先提交已安装的文件。InfraFrontier 本身应放在独立的仓库副本中。
+将 ROOT 与 KEYS 替换为实际路径。不指定配置时默认使用 `generic`。其他可选配置包括 serving、framework、compiler、runtime、driver、simulator、kernel 和 collectives。初始化保留已有文件。检查项目配置、策略、模板、技能和输入锁文件。如果有意修改输入，请在负责人审核下更新 `.engineering/inputs.lock.yaml` 中对应的 SHA-256。导入基线前先提交已安装的文件。InfraFrontier 本身应放在独立的仓库副本中。
 
 ```sh
 manage_project baseline /path/to/reviewed-baseline.yaml
@@ -42,11 +42,11 @@ manage_project enroll operator release "$KEYS/operator"
 
 ## 基线与计划
 
-使用稳定编号。基线文件包含需求、里程碑和任务，还可包含决策和容量设置。可参阅[最小完整示例](../../../examples/reference/baseline.yaml)。
+使用稳定编号。基线文件包含需求、里程碑和任务，还可包含决策和容量设置。参阅[纯软件推理服务示例](../../../examples/serving/baseline.yaml)，了解如何定义预发布环境资源池。下文的编号仅用于演示，请替换为实际基线中的编号。
 
 - 每项需求包含数字版本、负责人、来源、场景、架构决策记录、契约、验收文本以及检查项与环境的映射。所有关联任务都会继承该需求的全部检查。范围不同的需求应拆开。数值越小越好的基准测试须指定已批准的负载、样本数、单位和上限。
 - 任务关联需求和里程碑。可选字段包括 deps、decisions、component、phase、epic、feature、priority、subtasks、hours、needs、risk、autonomy 和 budget。写入路径相对目标仓库，仅可在批准的范围内提交源码变更。
-- R3、R4 独立评审后还须负责人批准。R4 需要硬件检查和设备容量。策略定义受保护路径和关键路径。Python 架构检查器执行静态导入规则。动态加载和其他语言需要项目专用检查。
+- R3、R4 独立评审后还须负责人批准。策略字段 `r4_environments` 指定 R4 额外必需的验证环境。缺少该字段的旧策略仍要求硬件验证。若检查面向硬件，须在基线中声明 `capacity.devices` 并在任务中声明 `needs.devices`。策略定义受保护路径和关键路径。Python 架构检查器执行静态导入规则。动态加载和其他语言需要项目专用检查。
 - L0 禁止分派，L1 需要可信负责人处理提交，L2 允许本地候选提交。L3、L4 不会自动合并或部署。项目策略限制任务权限，默认上限为 L2。
 - 使用 `workflow greenfield`、`workflow brownfield`、`workflow feature`、`workflow bugfix`、`workflow optimization` 或 `workflow bootstrap` 查看步骤。分派前运行 `next`。托管项目通过 `dispatch` 或 `run` 分派，试点才使用 `claim`。
 - 负责人可用 `iteration ID JSON`、`capacity NAME COUNT`、`task priority ID P0`、`risk ID TEXT` 和 `reschedule M1 YYYY-MM-DD` 安排工作。迭代预算用于约束计划。
@@ -73,15 +73,15 @@ manage_project enroll operator release "$KEYS/operator"
 
 ## 独立验证证据
 
-使用干净的仓库副本，将审核过的检查计划放在副本之外。运行 `collect CHECKOUT PLAN OUTPUT` 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。
+使用干净的仓库副本，将审核过的检查计划放在副本之外。下面以 CI 契约检查为例，请按项目实际情况替换检查名、环境、版本和命令。运行 `collect CHECKOUT PLAN OUTPUT` 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。
 
 ```yaml
 revision: "FULL_GIT_SHA"
 requirements: {FR-01: 1}
 checks:
   contract:
-    environment: simulator
-    argv: [python3, -m, unittest, tests.test_copy]
+    environment: ci
+    argv: [python3, -m, unittest, tests.test_contract]
     seconds: 120
 ```
 
@@ -109,12 +109,11 @@ R3 和 R4 还要求负责人运行 `task approve T01 FULL_GIT_SHA`。验收前�
 ## 评估
 
 ```sh
-make test simulator-test
-./infrafrontier protocol examples/reference/pull.yaml
+make test
 ./infrafrontier scorecard evaluations/simulated.yaml
 ```
 
-协议检查器重放有限事件轨迹，不能据此证明硬件顺序或无限运行下的活性。评分表对比负载和硬件一致的组别。请用实测数据替换模拟计数。评分达标不能授权发布。
+可选示例命令 `make example-transfer` 重放异步搬运轨迹，与项目验证相互独立。评分表对比负载和执行环境一致的组别。请用实测数据替换模拟计数。评分达标不能授权发布。
 
 ## 开始下一周期
 

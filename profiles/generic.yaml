@@ -1,0 +1,4 @@
+component: general
+contracts: [behavior, compatibility, failure-handling]
+checks: [acceptance, regression]
+skills: [architecture-review, component-contract, implement-task, trace-coverage]

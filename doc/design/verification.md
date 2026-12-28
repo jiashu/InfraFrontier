@@ -12,8 +12,12 @@
 
 The [check collector](../../pm/checks.py) trusts the reviewed program and checks its exit code. A zero exit code alone cannot distinguish a skipped test. CI must establish that the metadata describes the actual run. [Managed controls](../../pm/engineering.py) verify supplied values and artifacts. A recorded release decision does not operate a deployment. Rollback clears integration authorization.
 
-## Transfer protocol
+## Environment selection
 
-The [finite trace checker](../../pm/protocol.py) distinguishes source read completion from destination visibility. Only the initiator observes completion after both proofs. Early source release requires independent read evidence. A new overwrite also requires closed reader admission, no outstanding readers, drained old writes, retirement and an exclusive writer.
+All managed changes require evidence for the check set mapped from their approved requirements. R3 and R4 also require owner approval. New policies can require extra environments on R4 tasks. A policy predating `r4_environments` retains its historical R4 hardware requirement. A declared `hardware` check always requires device capacity and device and driver provenance. Configure `capacity.devices` and `needs.devices` explicitly.
+
+## Optional example · asynchronous transfer
+
+The [finite trace checker](../../examples/transfer/protocol.py) distinguishes source read completion from destination visibility. Only the initiator observes completion after both proofs. Early source release requires independent read evidence. A new overwrite also requires closed reader admission, no outstanding readers, drained old writes, retirement and an exclusive writer.
 
 Use the [Pull fixture](../../examples/reference/pull.yaml) and [negative cases](../../tests/test_protocol.py) to review changes. Finite replay cannot establish liveness under arbitrary scheduling or validate a device's physical ordering guarantees. See [protocol rationale](InfraFrontier.html#part07) and [acceptance cases](InfraFrontier.html#part19).

@@ -1,7 +1,7 @@
 name: brownfield
 steps:
-- Inventory callers and device assumptions
+- Inventory callers and deployment assumptions
 - Freeze characterization tests and baselines
-- Isolate backend behind stable API
+- Isolate the affected component behind a stable interface
 - Replay isolated implementations
 - Stage rollout and rehearse rollback

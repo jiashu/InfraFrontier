@@ -4,7 +4,7 @@
 
 InfraFrontier helps a team decide what to work on next, track who owns each task and check which changes have evidence for acceptance. It runs locally from a command line and generates an offline Kanban board and reports.
 
-Consider a runtime team changing when a source buffer can be reused. The planner can identify which tasks depend on that decision. The managed workflow can also record the contract revision, run a worker in a separate Git worktree and require test results for that revision.
+Bring your own component layout, task graph and test environments. For example, a compiler team can validate an optimization against a reference and a serving team can review an admission policy against replayed demand. The managed workflow can also record the contract revision, run a worker in a separate Git worktree and require test results for that revision.
 
 ## Choose your starting point
 
@@ -41,6 +41,6 @@ The bilingual guide combines engineering rationale, proposed architecture and ex
 |---|---|
 | How do we define the system and its boundaries? | [Architecture views](../../design/InfraFrontier.html#part03) and [infrastructure layers](../../design/InfraFrontier.html#part04) |
 | How do requirements become verifiable work? | [Task decomposition](../../design/InfraFrontier.html#part06A), [evidence](../../design/InfraFrontier.html#part06B) and [changes](../../design/InfraFrontier.html#part06D) |
-| What must the transfer protocol guarantee? | [Asynchronous transfer](../../design/InfraFrontier.html#part07) and [acceptance tests](../../design/InfraFrontier.html#part19) |
+| Example: what must the transfer protocol guarantee? | [Asynchronous transfer](../../design/InfraFrontier.html#part07) and [acceptance tests](../../design/InfraFrontier.html#part19) |
 | Who can approve a change? | [Ownership](../../design/InfraFrontier.html#part15) and [autonomy](../../design/InfraFrontier.html#part17) |
 | How do we evaluate adoption? | [Pilot and measurement](../../design/InfraFrontier.html#part13) and [rollout](../../design/InfraFrontier.html#part20) |

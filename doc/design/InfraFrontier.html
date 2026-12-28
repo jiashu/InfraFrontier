@@ -5,8 +5,9 @@
 @media(max-width:600px){header,.part{padding:20px}body{font-size:15px}h2{font-size:25px}.flow,.stack section{flex-direction:column;gap:6px}pre{padding:12px;font-size:12px}table,tbody,tr,td{display:block;min-width:0}thead{display:none}tr{margin-bottom:14px;border:1px solid #dbe4e7;border-radius:6px}td:first-child{background:#e2efed;width:100%}td:before{display:block;content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#0a6762;font-weight:600}}
 @media print{nav{display:none}main{margin:0;padding:0}.part,header{padding:0;border:0;background:white;color:#112c3a}header p,header .eyebrow{color:#223d42}body{background:white;font-size:11pt}table{font-size:10pt;min-width:0}tr,blockquote,.stack,.flow{break-inside:avoid}h2,h3,.eyebrow{break-after:avoid}pre{white-space:pre-wrap;background:white;color:#123;font-size:9pt}.table{overflow:visible}*{print-color-adjust:exact}}
 html,body,#guide{overflow-anchor:none}nav{padding-top:85px}.languages{position:fixed;top:0;left:0;width:258px;display:flex;gap:4px;z-index:5;background:#112c3a;padding:20px 22px 12px}.languages button{font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;flex:1;padding:8px 10px;cursor:pointer;background:#234856;color:#ecf8f8;border:1px solid #46717a;border-radius:6px}.languages button[aria-pressed=true]{background:#9ae8d3;border-color:#9ae8d3;color:#112c3a}.languages button:focus-visible{outline:3px solid #f6ce72;outline-offset:2px}.languages button:hover{border-color:#a9efdb}html:lang(zh-CN) body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.85}html:lang(zh-CN) td{line-height:1.7}html:lang(zh-CN) h1,html:lang(zh-CN) h2{line-height:1.35}html:lang(zh-CN) .eyebrow{font-family:inherit}html:lang(zh-CN) h1{max-width:17em;text-wrap:balance}nav a{scroll-margin-top:76px}@media(max-width:950px){html{scroll-padding-top:72px}.languages{width:100%;position:sticky;padding:9px 14px;justify-content:flex-end}.languages button{flex:0 0 96px}nav{padding-top:4px}}@media print{.languages{display:none!important}}.study{margin:20px 0;padding:16px;background:#f3f8f9;border-radius:8px;break-inside:avoid}.study figcaption{font-weight:600;margin-bottom:14px}.study div{display:grid;grid-template-columns:minmax(110px,29%) 1fr 58px;align-items:center;gap:10px;font-size:14px;margin:9px 0}.study span{background:#d6e4e7;border-radius:4px}.study i{display:block;background:#117970;height:12px;border-radius:4px}.study b{text-align:right;font-variant-numeric:tabular-nums}.study small{display:block;color:#44616a;margin-top:12px}nav i{min-width:28px}nav{scroll-padding-top:80px}@media(max-width:550px){.study{padding:10px}.study div{font-size:12px;grid-template-columns:92px 1fr 43px;gap:6px}}@media print{.study{print-color-adjust:exact}}.decision-demo{min-width:0;margin:24px 0;padding:18px;border:1px solid #a2cdc4;border-radius:8px}.decision-demo legend{font-weight:650;color:#005f57}.decision-demo label{display:block;cursor:pointer;padding:6px 0}.decision-demo input{accent-color:#006b68}.decision-demo output{display:block;background:#edf7f5;padding:12px;margin-top:12px;white-space:pre-line}.doclinks{margin-bottom:20px;font-size:14px;color:#e5f7f6}.doclinks a,header a{color:#a3f0df}@media print{.doclinks{display:none}}</style></head><body><div class="languages" role="group" aria-label="Language / 语言"><button type="button" lang="en" data-lang="en" aria-pressed="true">English</button><button type="button" lang="zh-CN" data-lang="zh-CN" aria-pressed="false">简体中文</button></div><div id="guide">
-<nav aria-label="Contents"><b>InfraFrontier</b><small>ENGINEERING GUIDE / 01</small><a href="#part01"><i>01</i>The engineering decision</a><a href="#part02"><i>02</i>What the evidence supports</a><a href="#part02A"><i>02A</i>How widely is 4+1 used?</a><a href="#part03"><i>03</i>Check coverage with 4+1</a><a href="#part03A"><i>03A</i>Choosing complementary methods</a><a href="#part03B"><i>03B</i>From architecture to agent workflows</a><a href="#part04"><i>04</i>Map the AI infrastructure stack</a><a href="#part05"><i>05</i>Roles, authority and change scope</a><a href="#part05A"><i>05A</i>Requirements before design</a><a href="#part06"><i>06</i>The development loop</a><a href="#part06A"><i>06A</i>Phases, steps and tasks</a><a href="#part06B"><i>06B</i>Trace requirements to evidence</a><a href="#part06C"><i>06C</i>Human decision queue</a><a href="#part06D"><i>06D</i>Change management</a><a href="#part07"><i>07</i>Worked example · asynchronous transfer</a><a href="#part08"><i>08</i>Verification infrastructure</a><a href="#part09"><i>09</i>A harness that survives long runs</a><a href="#part10"><i>10</i>Repository and governance</a><a href="#part11"><i>11</i>Skills and frameworks to evaluate</a><a href="#part12"><i>12</i>Build project-specific skills</a><a href="#part13"><i>13</i>Pilot, measure and scale</a><a href="#part14"><i>14</i>Tool survey and selection</a><a href="#part15"><i>15</i>InfraFrontier architecture and ownership</a><a href="#part16"><i>16</i>Skill packages and evaluations</a><a href="#part17"><i>17</i>Autonomy, review and recovery</a><a href="#part18"><i>18</i>Two project playbooks</a><a href="#part19"><i>19</i>Pilot backlog and acceptance</a><a href="#part20"><i>20</i>Bootstrap and six-week rollout</a><a href="#part21"><i>21</i>InfraFrontier project management and Kanban</a></nav>
+<nav aria-label="Contents"><b>InfraFrontier</b><small>ENGINEERING GUIDE / 01</small><a href="#part01"><i>01</i>The engineering decision</a><a href="#part02"><i>02</i>What the evidence supports</a><a href="#part02A"><i>02A</i>How widely is 4+1 used?</a><a href="#part03"><i>03</i>Check coverage with 4+1</a><a href="#part03A"><i>03A</i>Choosing complementary methods</a><a href="#part03B"><i>03B</i>From architecture to agent workflows</a><a href="#part04"><i>04</i>Map the AI infrastructure stack</a><a href="#part05"><i>05</i>Roles, authority and change scope</a><a href="#part05A"><i>05A</i>Requirements before design</a><a href="#part06"><i>06</i>The development loop</a><a href="#part06A"><i>06A</i>Phases, steps and tasks</a><a href="#part06B"><i>06B</i>Trace requirements to evidence</a><a href="#part06C"><i>06C</i>Human decision queue</a><a href="#part06D"><i>06D</i>Change management</a><a href="#part07"><i>07</i>Worked example · asynchronous transfer</a><a href="#part08"><i>08</i>Verification infrastructure</a><a href="#part09"><i>09</i>A harness that survives long runs</a><a href="#part10"><i>10</i>Repository and governance</a><a href="#part11"><i>11</i>Skills and frameworks to evaluate</a><a href="#part12"><i>12</i>Build project-specific skills</a><a href="#part13"><i>13</i>Pilot, measure and scale</a><a href="#part14"><i>14</i>Tool survey and selection</a><a href="#part15"><i>15</i>InfraFrontier architecture and ownership</a><a href="#part16"><i>16</i>Skill packages and evaluations</a><a href="#part17"><i>17</i>Autonomy, review and recovery</a><a href="#part18"><i>18</i>Two project playbooks</a><a href="#part19"><i>19</i>Example · transfer backlog and acceptance</a><a href="#part20"><i>20</i>Bootstrap and six-week rollout</a><a href="#part21"><i>21</i>InfraFrontier project management and Kanban</a></nav>
 <main><article><header><div class="doclinks"><a href="../user/en/introduction.html">Introduction</a> · <strong>Design</strong> · <a href="../user/en/user-manual.html">User manual</a> · <a href="implementation-status.md">Implementation status</a></div><div class="eyebrow">ARCHITECTURE &amp; ENGINEERING PRACTICE　/　28 DEC 2026</div><h1>InfraFrontier · Agent-driven engineering for AI infrastructure</h1><p>InfraFrontier helps teams plan AI infrastructure projects, prioritize work for agents and track verification evidence. This guide covers architecture, component design, implementation and review. <a href="#part21">Try the local pilot and Kanban board</a>.</p><p><strong>Managed workflow.</strong> Use the <a href="../user/en/managed-workflow.html#managed-engineering">command reference</a> and <a href="../../examples/reference/baseline.yaml">example baseline</a> for scoped Git worktrees, revision-bound changes, evidence archives and role-specific gates. The lightweight planning demo in §21 uses separate controls.</p><pre>python3 examples/reference/demo.py /tmp/infrafrontier-example</pre></header><div class="part" id="part01"><div class="eyebrow">SECTION / 01</div><h2>The engineering decision</h2>
+<p><strong>Scope.</strong> InfraFrontier coordinates agents across AI infrastructure projects. Teams supply their own components, requirements, resource pools, checks and release conditions. Start with <code>init</code> and <code>bootstrap generic</code> for a managed repository. A serving team might replay requests, a compiler team might compare graph rewrites, and a data platform team might check schema compatibility. The asynchronous transfer case illustrates one choice of contract. Its task IDs, protocol and devices belong only to the example.</p>
 <p>Start with <a href="#part05A">requirements analysis</a>. Use the <a href="#part06A">phase and task plan</a> to assign work, <a href="#part06B">trace acceptance evidence</a> and <a href="#part06C">see decisions waiting for a human</a>.</p>
 <p><strong>Keep the responsibilities of architect, component designer, implementer and verifier. Assign them to separate agents only when separation improves the result.</strong> A role defines a decision, a deliverable and an accountability boundary. An agent is one way to perform that role. A long-running project may use hundreds of short-lived sessions while retaining a single versioned architecture.</p>
 <p>For a private refactor, one agent can plan, implement and run existing tests. For a change to device completion semantics, require a cross-layer contract, a design for each affected component, an independent way to detect failure and integration evidence. The architecture owner remains accountable for which behaviors the system promises.</p>
@@ -187,9 +188,9 @@ html,body,#guide{overflow-anchor:none}nav{padding-top:85px}.languages{position:f
 <h3>Four concerns that cross every view</h3>
 <ol>
 <li><strong>Semantics.</strong> Specify ordering, ownership, visibility, progress and error behavior. Identify the observer of every event.</li>
-<li><strong>Quantitative goals.</strong> Record load, hardware, latency percentiles, throughput, bandwidth, memory limits and scaling assumptions. Define how each number will be measured.</li>
-<li><strong>Hardware mapping.</strong> For every high-level operation, identify a supported implementation path and a fallback. Mark missing hardware guarantees as unresolved until documented or validated.</li>
-<li><strong>Verification architecture.</strong> Identify a trusted reference, what the simulator covers, what needs physical hardware and which failures prevent release.</li>
+<li><strong>Quantitative goals.</strong> Select relevant measures such as throughput, latency percentiles, memory use or numerical accuracy. Define how each number will be measured.</li>
+<li><strong>Execution environment.</strong> Map requirements to supported configurations and define fallback behavior. Document any hardware guarantees the project relies on.</li>
+<li><strong>Verification architecture.</strong> Identify a trusted reference, required environments, coverage gaps and release blockers.</li>
 </ol>
 <h3>Architecture decision records</h3>
 <p>Use an architecture decision record (ADR) for a consequential choice. Include the problem, scenarios, alternatives, constraints, accepted trade-offs, validation evidence, owner and explicit triggers for revisiting the choice. Link a superseding ADR when a decision changes.</p>
@@ -415,6 +416,7 @@ html,body,#guide{overflow-anchor:none}nav{padding-top:85px}.languages{position:f
 <h3>A practical change policy</h3>
 <p>For a kernel tuning iteration, use the verification loop in section 8. Compare a candidate with the mathematical reference, measure it, inspect the bottleneck and repeat. For a new completion guarantee, start with the architecture questions in section 3, record the decision and change the contract in section 7. In both cases, store a restartable execution plan only when work must span sessions. Section 11 links to the supporting tools.</p>
 </div><div class="part" id="part04"><div class="eyebrow">SECTION / 04</div><h2>Map the AI infrastructure stack</h2>
+<p><strong>Example stack.</strong> Map only the boundaries that exist in the target project. Set critical paths and forbidden imports in project policy after inspecting the repository. These sample layers and directory names impose no default dependency rules.</p>
 <div class="stack"><div>Applications and model workloads</div><span>↓</span><div>Serving · requests, batching, KV cache and admission</div><span>↓</span><div>Programming framework · semantics, types and graphs</div><span>↓</span><section><div>Compiler and lowering</div><div>Operators and collectives</div></section><span>↓</span><div>Runtime · resources, queues, execution and progress</div><span>↓</span><div>Hardware abstraction interface</div><span>↓</span><section><div>Driver → physical device</div><div>Functional simulator backend</div></section></div>
 
 <p>This diagram shows one possible integration boundary. A simulator replacing the driver can exercise the runtime. Testing driver behavior requires a device model below the actual driver or real hardware. Record which boundary each result covers.</p>
@@ -589,6 +591,7 @@ html,body,#guide{overflow-anchor:none}nav{padding-top:85px}.languages{position:f
 </tbody></table></div>
 <p>A precedent for reserving formal proposals for significant abstractions and nontrivial trade-offs is the <a href="https://github.com/pytorch/rfcs/blob/master/README.md">PyTorch RFC process</a>. Reclassify work when its scope expands. A local bug that exposes a missing hardware guarantee becomes a contract question.</p>
 </div><div class="part" id="part05A"><div class="eyebrow">SECTION / 05A</div><h2>Requirements before design</h2>
+<p><strong>Running example for §§05A–06D.</strong> The Pull scenario and all numbered requirements, decisions and tasks in these sections illustrate how to trace one change. Replace them with the target project’s scenarios and acceptance criteria.</p>
 <p><strong>Every change needs an acceptance condition.</strong> First look for an approved requirement that already covers it. Reuse that requirement when a defect has a clear expected result. Run discovery when the outcome, affected users, operating limits or trade-offs remain unclear. Reopen analysis when a later experiment contradicts an assumption.</p>
 <p>A request to “speed up Pull” leaves three decisions open. Does the caller need earlier source reuse, faster destination visibility or higher throughput? Which devices must support it? What regression in other workloads is acceptable? The answers change the API, hardware evidence and tests. Resolve them before choosing an implementation.</p>
 <h3>Choose the depth of analysis</h3>
@@ -889,6 +892,7 @@ for event in trace:
 </code></pre>
 <p>The checker needs an event history with versions, causal relationships and observation points. A final-state snapshot can miss a premature read. Separate liveness tests must detect operations that never finish under the documented fairness and error-reporting assumptions.</p>
 </div><div class="part" id="part08"><div class="eyebrow">SECTION / 08</div><h2>Verification infrastructure</h2>
+<p>Choose verification environments from the contract. A software change can use a reference implementation, CI or a staging service. Require physical evidence for claims that depend on a device. Unavailable required evidence remains pending.</p>
 <h3>Keep at least one independent path to truth</h3>
 <div class="stack"><div>Approved observable contract and workload</div><span>↓</span><section><div>Implementation<br>Actual output and trace</div><div>Independent reference<br>Expected output and legal orderings</div></section><span>↓</span><div>Differential checks · properties · counterexamples</div><span>↓</span><div>Protected regression suite and integration decision</div></div>
 
@@ -955,7 +959,7 @@ for event in trace:
 </tr>
 <tr>
 <td data-label="Use agents for">Propose algorithms and interpret counterexamples.</td>
-<td data-label="Use deterministic software for">Allocate isolated workspaces, credentials and hardware leases.</td>
+<td data-label="Use deterministic software for">Allocate isolated workspaces, credentials and leases for scarce resources.</td>
 </tr>
 <tr>
 <td data-label="Use agents for">Generate code, tests and benchmark hypotheses.</td>
@@ -972,26 +976,21 @@ for event in trace:
 COMPLETED ← INTEGRATING ← VERIFYING ←─┘
 
 Exceptions: BLOCKED · REQUIRES_ARCHITECTURE_DECISION
-            REQUIRES_HARDWARE_VALIDATION · FAILED · SUPERSEDED
+            REQUIRES_ENVIRONMENT_VALIDATION · FAILED · SUPERSEDED
 </code></pre>
 <p>The scheduler should record each transition with a reason and evidence. Invalidate dependent results when the contract, baseline, toolchain or relevant inputs change. A fresh session should reconcile task state with Git and the test service before resuming.</p>
-<pre><code class="language-yaml">id: runtime-transfer-042
-title: Implement Pull source release
+<pre><code class="language-yaml">id: example-change-042
+title: Preserve output compatibility
 change_class: C2
-contracts: [asynchronous_transfer@1]
-depends_on: [driver-completion-013]
-write_scope: [runtime/transfer/, tests/runtime/transfer/]
-acceptance:
-  - only_destination_owns_pull_handle
-  - no_duplicate_source_release
-  - joint_completion_fallback
-  - device_conformance
-status: REQUIRES_HARDWARE_VALIDATION
+contracts: [component-api@1]
+depends_on: [reference-check-013]
+write_scope: [src/component/]
+acceptance: [reference_agreement, input_validation]
+status: REQUIRES_ENVIRONMENT_VALIDATION
 evidence:
   revision: &quot;&lt;candidate commit&gt;&quot;
   unit: passed
-  simulation: passed
-  hardware: pending
+  integration: pending
 </code></pre>
 <p>This is an example record, not a report of completed tests. In production, link each result to its run identity, source revision, contract hash, environment and retained logs.</p>
 <div class="table"><table>
@@ -1199,30 +1198,30 @@ status: unresolved
 <tbody><tr>
 <td data-label="Skill family">Architecture and design</td>
 <td data-label="Candidate skills">Scenario analysis, 4+1 views, ADRs, hardware capability mapping, programming semantics, interface contracts, component design, concurrency review, performance modeling.</td>
-<td data-label="First deliverable">A contract review that traces every completion guarantee to an implementable hardware path.</td>
+<td data-label="First deliverable">A review linking each requirement to an implementation path and acceptance check.</td>
 </tr>
 <tr>
 <td data-label="Skill family">Implementation</td>
 <td data-label="Candidate skills">Serving, compiler passes, runtime, driver, simulator, collectives, kernels and hardware bring-up.</td>
-<td data-label="First deliverable">A runtime implementation workflow that reproduces a failure and runs targeted tests.</td>
+<td data-label="First deliverable">A workflow that reproduces a failure and runs focused regression tests.</td>
 </tr>
 <tr>
 <td data-label="Skill family">Verification and maintenance</td>
 <td data-label="Candidate skills">Contract and differential testing, concurrency checks, simulator calibration, hardware validation, performance regression, architecture conformance, technical debt and documentation consistency.</td>
-<td data-label="First deliverable">A trace validator that catches premature source overwrite and premature destination consumption.</td>
+<td data-label="First deliverable">A check that catches a seeded contract violation and reports a reproducible failure.</td>
 </tr>
 </tbody></table></div>
-<pre><code class="language-text">runtime-development/
+<pre><code class="language-text">component-development/
 ├── SKILL.md
 ├── references/
 │   ├── execution-model.md
-│   ├── memory-model.md
-│   ├── synchronization.md
+│   ├── data-model.md
+│   ├── interfaces.md
 │   └── error-handling.md
 ├── scripts/
 │   ├── check_dependencies.py
 │   ├── validate_events.py
-│   └── run_runtime_tests.py
+│   └── run_component_tests.py
 └── templates/
     ├── component-design.md
     └── verification-report.md
@@ -1298,7 +1297,7 @@ status: unresolved
 <h3>Rollout order</h3>
 <ol>
 <li><strong>Establish a baseline.</strong> Select representative tasks and capture existing correctness, performance, operating cost and review time.</li>
-<li><strong>Choose one vertical slice.</strong> An asynchronous transfer spanning framework, runtime, driver and simulator exercises the key boundaries without requiring a full-stack rewrite.</li>
+<li><strong>Choose one vertical slice.</strong> Select one observable outcome that crosses a real boundary, such as preserving model outputs after a compiler optimization.</li>
 <li><strong>Make the contract executable.</strong> Document the views and ADR, define the evidence model and verify that negative tests actually fail on broken implementations.</li>
 <li><strong>Demonstrate recovery.</strong> Interrupt a worker, resume from repository state and confirm that it neither loses progress nor duplicates external actions.</li>
 <li><strong>Add independent review.</strong> Measure whether the additional verifier detects failures missed by the baseline.</li>
@@ -1336,12 +1335,13 @@ status: unresolved
 <p>Start with GitHub Issues, Actions and one scheduler. Test Agent Orchestrator against two independent tasks and one conflicting change before enabling concurrency. Adopt durable scheduling only if recovery drills reveal a gap. Use the <a href="https://github.com/openai/symphony/blob/main/SPEC.md">Symphony specification</a> to define recovery behavior and <a href="https://openai.com/index/harness-engineering/">OpenAI’s engineering report</a> to guide repository maintenance.</p>
 </div>
 <div class="part" id="part15"><div class="eyebrow">SECTION / 15</div><h2>InfraFrontier architecture and ownership</h2>
+<p><strong>Project configuration.</strong> The generic profile supplies neutral component and skill defaults. A task can override its component. The baseline defines the task graph, named capacity and check environments. Project policy protects paths and selects additional R4 evidence. The <a href="../../examples/stack/policy.yaml">sample stack policy</a> illustrates stricter hardware requirements for one repository layout.</p>
 <p><strong>Local pilot.</strong> The CLI locks one project directory, updates <code>.project/project.yaml</code> atomically, then generates the board and reports. YAML owns task priorities, assignments, decisions and history. GitHub issue exports provide proposals only.</p>
 <div class="stack"><div>01 · Owners set goals, budgets, protected decisions and release policy</div><span>↓</span><div>02 · Issue tracker and scheduler select a ready task and reserve resources</div><span>↓</span><div>03 · Project profile selects design, implementation and verification skills</div><span>↓</span><div>04 · Planner, worker and independent verifier operate in scoped environments</div><span>↓</span><div>05 · Worktrees, builds, simulator and hardware execute checks</div><span>↓</span><div>06 · Evidence drives acceptance, repair or escalation back to the owner</div></div>
 <p>In the proposed integrated deployment, assign one writer per field before switching to GitHub. The InfraFrontier repository contains reusable procedures. Each target owns its contracts, tests and hardware configuration. The layout below is a proposal. Preserve existing source directories and map their paths through the project profile.</p>
 <pre><code>infrafrontier/
   apm.yml · apm.lock.yaml
-  profiles/{serving,framework,compiler,runtime,driver,simulator}/
+  profiles/{generic,serving,framework,compiler,runtime,driver,simulator}/
   skills/{architecture,design,implementation,verification,performance,migration}/
   templates/{architecture,adr,component,plan,report}/
   workflows/{bootstrap,greenfield,brownfield,feature,bugfix,optimization}/
@@ -1377,7 +1377,7 @@ target-project/
 <tr><td data-label="Package">Runtime · collectives</td><td data-label="Procedures">Model leases, notification ordering, participation, progress and hardware lowering. Measure synchronization cost.</td><td data-label="Starting point">Local contracts · §19</td></tr>
 <tr><td data-label="Package">Driver · simulator</td><td data-label="Procedures">Check ABI, device reset, fault recovery and functional traces. Calibrate timing separately.</td><td data-label="Starting point"><a href="https://docs.kernel.org/dev-tools/testing-overview.html">Linux</a> · <a href="https://github.com/gem5/gem5/blob/stable/TESTING.md">gem5</a></td></tr>
 <tr><td data-label="Package">Kernels</td><td data-label="Procedures">Validate edge cases and numerical error before profiling bandwidth, occupancy and execution time.</td><td data-label="Starting point"><a href="https://github.com/NVlabs/kda">kda</a> · <a href="https://github.com/meta-pytorch/KernelAgent">KernelAgent</a> · <a href="https://github.com/flashinfer-ai/flashinfer-bench">flashinfer-bench</a></td></tr></tbody></table></div>
-<h3>First local skill · verify-async-protocol</h3>
+<h3>Optional example skill · verify-async-protocol</h3>
 <pre><code>---
 name: verify-async-protocol
 description: >
@@ -1410,22 +1410,22 @@ Block acceptance if any required transition lacks a proof or test.</code></pre>
 <tr><td data-label="Risk">R1</td><td data-label="Typical change">Isolated defect</td><td data-label="Minimum route">Reproduce, fix and rerun the regression.</td></tr>
 <tr><td data-label="Risk">R2</td><td data-label="Typical change">Internal component</td><td data-label="Minimum route">Review design, tests, implementation and component effects.</td></tr>
 <tr><td data-label="Risk">R3</td><td data-label="Typical change">Cross-component migration</td><td data-label="Minimum route">Specify behavior, review interfaces, stage migration and test rollback.</td></tr>
-<tr><td data-label="Risk">R4</td><td data-label="Typical change">ABI, ordering or device contract</td><td data-label="Minimum route">Independent design review, protected tests, required hardware evidence and owner approval.</td></tr></tbody></table></div>
+<tr><td data-label="Risk">R4</td><td data-label="Typical change">Critical compatibility, integrity or device contract</td><td data-label="Minimum route">Independent review, protected tests, policy-required evidence and owner approval.</td></tr></tbody></table></div>
 <h3>Authority is separate from change risk</h3>
 <p>L0 permits inspection. L1 adds local edits and tests. L2 allows authorized branch, commit and PR creation. L3 permits policy-approved low-risk merges. L4 coordinates explicitly authorized releases across components. Start at L2 with a separate trusted publishing job. Treat issue and PR text as untrusted. Follow <a href="https://github.com/openai/codex-action/blob/main/docs/security.md">Codex Action security guidance</a> and <a href="https://github.github.com/gh-aw/reference/safe-outputs/">safe outputs</a>.</p>
 <p>The architect supplies alternatives and criteria. Reviewers independently examine correctness, performance, layering, recovery, hardware and maintenance. Resolve disputed claims with traces or experiments. The integration reviewer records trade-offs in an ADR and sends unresolved critical questions to the owner. A majority vote cannot waive a failed invariant.</p>
 <h3>Example work item · proposed schema</h3>
-<pre><code>id: RUNTIME-042
+<pre><code>id: EXAMPLE-042
 risk: R4
 autonomy: L2
 status: ready
-base_revision: "&lt;resolved Git SHA>"
-specification: openspec/specs/transfer/spec.md
-decision: docs/architecture/decisions/0021-transfer.md
-dependencies: [RUNTIME-038, SIM-017]
-writable: [src/runtime/transfer/, tests/runtime/transfer/]
-required_checks: [contract, interleavings, differential, hardware]
-budget: {attempts: 3, minutes: 90, workers: 1, device_slots: 1}
+base_revision: "&lt;resolved Git SHA&gt;"
+specification: docs/contracts/public-api.md
+decision: docs/architecture/decisions/compatibility.md
+dependencies: [REFERENCE-01]
+writable: [src/component/]
+required_checks: [compatibility, regression]
+budget: {attempts: 3, minutes: 90, workers: 1}
 checkpoint: after_each_verified_task
 revalidate_on_base_change: true
 integration: {independent_review: true, owner_approval: true}</code></pre>
@@ -1433,6 +1433,7 @@ integration: {independent_review: true, owner_approval: true}</code></pre>
 <p>On restart, reconcile the tracker, workspace, active leases and last verified commit. Discard stale evidence when inputs change. Retry a transient failure within the remaining budget. Return a bad algorithm to design and a contradictory guarantee to architecture review. If a device is unavailable, release the reservation, continue simulator work and leave the hardware check pending. Stop repeated failed attempts and report the last reproducer, cost and decision needed.</p>
 </div>
 <div class="part" id="part18"><div class="eyebrow">SECTION / 18</div><h2>Two project playbooks</h2>
+<p><strong>Two project examples.</strong> Use the brownfield pattern to preserve existing behavior or the greenfield pattern to establish a new contract. Choose a representative end-to-end operation in your own project. The following runtime and simulator are illustrative.</p>
 <p>Use <a href="#part05A">§05A</a> to identify preserved requirements in A1–A2 or agree on new outcomes in B1. Both routes use the same <a href="#part06B">release evidence</a>.</p>
 <h3>A · Refactor an existing runtime</h3>
 <div class="stack"><div>Read-only inventory → recover architecture → characterize behavior</div><span>↓</span><div>Freeze baselines → define target contracts → isolate one backend</div><span>↓</span><div>Replay → compare → stage rollout → exercise rollback → retire old path</div></div>
@@ -1451,7 +1452,7 @@ integration: {independent_review: true, owner_approval: true}</code></pre>
 <tr><td data-label="Change">B4 · First slice</td><td data-label="Deliverable and acceptance evidence">Allocate a tensor, issue one asynchronous copy, execute on the simulator, observe completion, check bytes and reclaim all resources. Publish a reproducible test command.</td></tr>
 <tr><td data-label="Change">B5 · Extend</td><td data-label="Deliverable and acceptance evidence">Add concurrent readers, real hardware and collective operations against the same contract. Profile only after conformance passes. Revisit the architecture if workload assumptions fail.</td></tr></tbody></table></div>
 </div>
-<div class="part" id="part19"><div class="eyebrow">SECTION / 19</div><h2>Pilot backlog and acceptance</h2>
+<div class="part" id="part19"><div class="eyebrow">SECTION / 19</div><h2>Example · transfer backlog and acceptance</h2>
 <p>Follow FR-01 from the <a href="#part05A">scenario</a> to <a href="#part06B">T08–T10 evidence</a>. Resolve <a href="#part06C">D-07</a> before dispatching T08.</p>
 <p>Apply both playbooks to the <a href="#part07">asynchronous transfer design</a>. The runtime backend is the migration target. The independent simulator is the new project. The example assumes a simulator that can expose separate source-read and destination-visibility events.</p>
 <p>The proposed runtime separates tensor state, access leases, transfer handles, notifications, allocation, backend commands and progress. Assign each responsibility a contract and tests. Use existing components where their boundaries already fit.</p>
@@ -1494,32 +1495,32 @@ with src.acquire_exclusive_write() as writer:
 <p>Run this positive case with old writes drained. In a separate trace, hold an old write outstanding and require the new lease to remain unavailable. Ignore stale or duplicate notifications before emitting a release event. Only the initiator observes transfer completion. A release concerns one reader. Slot reuse also requires all readers to exit and the version to retire. Consumption requires V, acquire ordering and read authority. Repeat with early reuse disabled and with combined evidence only. In both runs the source must remain protected until joint completion.</p>
 </div>
 <div class="part" id="part20"><div class="eyebrow">SECTION / 20</div><h2>Bootstrap and six-week rollout</h2>
-<p>The tools and Make targets below are for the proposed integration trial. To run the local CLI, skip to <a href="#part21">§21</a>.</p>
+<p>The toolchain below is one integration example. Choose the agent, specification store and CI service for your project. To run the local CLI, skip to <a href="#part21">§21</a>.</p>
 <p>In week 4, rehearse the <a href="#part06D">change-management failure cases</a> alongside restart and recovery.</p>
 <p>Add the <a href="#part06C">decision and trace checks</a> to the pilot. Create templates in week 1, baseline requirements in week 2, test missing links in week 3 and rehearse blocked tasks and resumption in week 4.</p>
-<p><strong>Proposed pilot, pending integration tests.</strong> Assume an existing coding agent, CI, one representative codebase and scheduled device access. Start in an isolated checkout. Inspect generated files before merging. The schedule is an estimate.</p>
+<p><strong>Proposed pilot, pending integration tests.</strong> Assume an existing coding agent, CI, one representative codebase and access to its required test environments. Start in an isolated checkout. Inspect generated files before merging. The schedule is an estimate.</p>
 <h3>Initialize and verify dependencies</h3>
 <p>In a disposable Node.js environment, check the <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md">OpenSpec CLI</a> version and initialize once per project. Use the repository’s existing specification system if it already has one.</p>
 <pre><code>npm install -g @fission-ai/openspec@2.4.2
 openspec init --tools codex
-openspec new change async-transfer-runtime
+openspec new change example-feature
 openspec validate --all --json</code></pre>
 <p>After a maintainer reviews the <a href="https://github.com/microsoft/apm">APM</a> manifest, generates the lockfile and reviews the resolved packages, reproduce the installation in CI. Pin external actions to reviewed commits.</p>
 <pre><code>apm install --frozen
 apm audit --ci</code></pre>
 <p>Proposed Make targets below wrap each project’s existing tools. They require local adapters. A missing required check blocks acceptance. Store logs, model and tool versions, workload ID, hardware configuration, warm-up policy, repeat counts and variance with the tested revision.</p>
-<pre><code>make engineering-bootstrap
-make architecture-check specification-check
-make contract-test simulator-test
-make hardware-test benchmark
-make verify-change</code></pre>
+<pre><code>make engineering-bootstrap ROOT="$ROOT" OWNER_KEY="$OWNER_KEY"
+# Import the reviewed baseline before running the following checks.
+make architecture-check specification-check ROOT="$ROOT"
+make contract-test
+make verify-change ROOT="$ROOT" CI_KEY="$CI_KEY" MANIFEST="$MANIFEST"</code></pre>
 <div class="table"><table><thead><tr><th>When</th><th>Owner and priority</th><th>Exit evidence</th></tr></thead><tbody>
 <tr><td data-label="When">Days 1–2</td><td data-label="Owner and priority">Platform · P0</td><td data-label="Exit evidence">Verify licenses, permissions, stable pins and tool interoperability on an isolated checkout.</td></tr>
 <tr><td data-label="When">Week 1</td><td data-label="Owner and priority">Platform · P0</td><td data-label="Exit evidence">Reproduce bootstrap from a clean checkout, including AGENTS.md, skill locks and one specification.</td></tr>
-<tr><td data-label="When">Week 2</td><td data-label="Owner and priority">Architect · P0</td><td data-label="Exit evidence">Publish the recovered runtime architecture, target ADR and hardware assumptions. Demonstrate discovery and mapping skills.</td></tr>
-<tr><td data-label="When">Week 3</td><td data-label="Owner and priority">Verification · P0</td><td data-label="Exit evidence">Run the protocol skill against seeded faults. Protect reference tests and collect evidence independently.</td></tr>
+<tr><td data-label="When">Week 2</td><td data-label="Owner and priority">Architect · P0</td><td data-label="Exit evidence">Publish the current architecture, target ADR and environment assumptions.</td></tr>
+<tr><td data-label="When">Week 3</td><td data-label="Owner and priority">Verification · P0</td><td data-label="Exit evidence">Test the selected verifier against seeded faults. Protect reference tests and collect evidence independently.</td></tr>
 <tr><td data-label="When">Week 4</td><td data-label="Owner and priority">Platform · P0/P1</td><td data-label="Exit evidence">Interrupt a worker, resume its plan, invalidate stale results and exercise independent review.</td></tr>
-<tr><td data-label="When">Week 5</td><td data-label="Owner and priority">Runtime + simulator · P1</td><td data-label="Exit evidence">Complete A1–A5 and B1–B5 for the first slice. Exercise rollback, concurrency conflicts and device checks.</td></tr>
+<tr><td data-label="When">Week 5</td><td data-label="Owner and priority">Component owners · P1</td><td data-label="Exit evidence">Complete one representative change. Exercise rollback, concurrency conflicts and required environment checks.</td></tr>
 <tr><td data-label="When">Week 6</td><td data-label="Owner and priority">Owner · P1/P2</td><td data-label="Exit evidence">Compare cost, defects and lead time. Approve expansion only where evidence supports it. Defer durable scheduling and dashboards until needed.</td></tr></tbody></table></div>
 <h3>Decision to expand</h3>
 <p>Compare matched tasks across the existing process, a single agent with instructions, an agent with specs and skills, and the full workflow. Hold task difficulty, model versions for agent groups and hardware access comparable. Track accepted changes per engineering day, human minutes, rework, escapes, tokens and device hours per accepted change.</p>
@@ -1530,7 +1531,8 @@ make verify-change</code></pre>
 <p>These are proposed thresholds for a limited pilot. A successful pilot supports a wider trial. Reassess the controls after changing the model, hardware, skills or scheduler.</p>
 </div>
 <div class="part" id="part21"><div class="eyebrow">SECTION / 21</div><h2>InfraFrontier project management and Kanban</h2>
-<h3>Run a simulated task</h3>
+<p>For your own project, initialize an empty workspace with <code>./infrafrontier --root PATH init NAME</code>. Define a milestone and tasks or import a managed baseline. The optional <code>--demo</code> walkthrough below loads the transfer example only.</p>
+<h3>Example · run a simulated transfer task</h3>
 <p>From the repository root, use Python 3.10+, Git and PyYAML on macOS or Linux. Install dependencies with <code>python3 -m pip install -r requirements.txt</code> in a virtual environment. Use a fresh <code>pilot</code> directory. Keep this run private and move <code>pilot/.project/owner.key</code> outside worker access before sharing. All evidence below is simulated. This walkthrough leaves D-07 open.</p>
 <pre>./infrafrontier --root pilot init --demo
 ./infrafrontier --root pilot plan
@@ -1561,8 +1563,9 @@ make verify-change</code></pre>
 <li>Governance — Require independent evidence and explicit release authority.</li>
 <li>Usability — Reproduce T01 locally and keep both language examples consistent.</li></ul></details>
 </div>
-<footer>InfraFrontier · Research synthesis and proposed engineering practices · Version 1.7 · The document is self-contained for offline reading. External references require a connection. Keep the repository examples/ directory for the sample board and reports.</footer></article></main>
-</div><template id="chinese"><nav aria-label="目录"><b>InfraFrontier</b><small>工程指南 / 01</small><a href="#part01"><i>01</i>如何分配工程职责</a><a href="#part02"><i>02</i>现有证据支持哪些结论</a><a href="#part02A"><i>02A</i>4+1 在智能体开发中有多普及？</a><a href="#part03"><i>03</i>用 4+1 检查架构覆盖范围</a><a href="#part03A"><i>03A</i>如何组合架构与开发方法</a><a href="#part03B"><i>03B</i>从架构设计到智能体工作流</a><a href="#part04"><i>04</i>AI 基础设施软件栈</a><a href="#part05"><i>05</i>角色、权限与变更范围</a><a href="#part05A"><i>05A</i>设计前的需求分析</a><a href="#part06"><i>06</i>开发与反馈流程</a><a href="#part06A"><i>06A</i>阶段、步骤与任务</a><a href="#part06B"><i>06B</i>从需求追溯到证据</a><a href="#part06C"><i>06C</i>人工决策队列</a><a href="#part06D"><i>06D</i>变更管理</a><a href="#part07"><i>07</i>实例 · 异步数据搬运</a><a href="#part08"><i>08</i>验证基础设施</a><a href="#part09"><i>09</i>支撑长期运行的工程系统</a><a href="#part10"><i>10</i>仓库结构与工程治理</a><a href="#part11"><i>11</i>值得评估的技能与框架</a><a href="#part12"><i>12</i>开发项目专用技能</a><a href="#part13"><i>13</i>试点、衡量与扩展</a><a href="#part14"><i>14</i>工具调研与选型</a><a href="#part15"><i>15</i>InfraFrontier 架构与职责边界</a><a href="#part16"><i>16</i>技能包与评测</a><a href="#part17"><i>17</i>自主权限、评审与恢复</a><a href="#part18"><i>18</i>两类项目的实施流程</a><a href="#part19"><i>19</i>试点任务与验收</a><a href="#part20"><i>20</i>初始化与六周实施计划</a><a href="#part21"><i>21</i>InfraFrontier 项目管理与看板</a></nav><main><article><header><div class="doclinks"><a href="../user/zh-CN/introduction.html">简介</a> · <strong>设计</strong> · <a href="../user/zh-CN/user-manual.html">用户手册</a> · <a href="implementation-status.md">实施状态</a></div><div class="eyebrow">架构与工程实践　/　2026 年 12 月 28 日</div><h1>InfraFrontier · 智能体驱动的 AI 基础设施软件工程</h1><p>InfraFrontier 帮助团队规划 AI 基础设施项目、安排智能体的任务优先级并跟踪验证证据。本指南介绍架构设计、组件设计、实现与评审流程。<a href="#part21">试用本地工具与项目看板</a>。</p><p><strong>托管工程流程。</strong>参阅<a href="../user/zh-CN/managed-workflow.html#managed-engineering">命令指南</a>与<a href="../../examples/reference/baseline.yaml">基线示例</a>，了解 Git 工作树、版本化变更、证据归档和角色权限。第 21 节的轻量规划示例使用独立的控制方式。</p><pre>python3 examples/reference/demo.py /tmp/infrafrontier-example</pre></header><div class="part" id="part01"><div class="eyebrow">第 01 节</div><h2>如何分配工程职责</h2>
+<footer>InfraFrontier · Research synthesis and proposed engineering practices · Version 1.8 · The document is self-contained for offline reading. External references require a connection. Keep the repository examples/ directory for the sample board and reports.</footer></article></main>
+</div><template id="chinese"><nav aria-label="目录"><b>InfraFrontier</b><small>工程指南 / 01</small><a href="#part01"><i>01</i>如何分配工程职责</a><a href="#part02"><i>02</i>现有证据支持哪些结论</a><a href="#part02A"><i>02A</i>4+1 在智能体开发中有多普及？</a><a href="#part03"><i>03</i>用 4+1 检查架构覆盖范围</a><a href="#part03A"><i>03A</i>如何组合架构与开发方法</a><a href="#part03B"><i>03B</i>从架构设计到智能体工作流</a><a href="#part04"><i>04</i>AI 基础设施软件栈</a><a href="#part05"><i>05</i>角色、权限与变更范围</a><a href="#part05A"><i>05A</i>设计前的需求分析</a><a href="#part06"><i>06</i>开发与反馈流程</a><a href="#part06A"><i>06A</i>阶段、步骤与任务</a><a href="#part06B"><i>06B</i>从需求追溯到证据</a><a href="#part06C"><i>06C</i>人工决策队列</a><a href="#part06D"><i>06D</i>变更管理</a><a href="#part07"><i>07</i>实例 · 异步数据搬运</a><a href="#part08"><i>08</i>验证基础设施</a><a href="#part09"><i>09</i>支撑长期运行的工程系统</a><a href="#part10"><i>10</i>仓库结构与工程治理</a><a href="#part11"><i>11</i>值得评估的技能与框架</a><a href="#part12"><i>12</i>开发项目专用技能</a><a href="#part13"><i>13</i>试点、衡量与扩展</a><a href="#part14"><i>14</i>工具调研与选型</a><a href="#part15"><i>15</i>InfraFrontier 架构与职责边界</a><a href="#part16"><i>16</i>技能包与评测</a><a href="#part17"><i>17</i>自主权限、评审与恢复</a><a href="#part18"><i>18</i>两类项目的实施流程</a><a href="#part19"><i>19</i>示例 · 搬运任务与验收</a><a href="#part20"><i>20</i>初始化与六周实施计划</a><a href="#part21"><i>21</i>InfraFrontier 项目管理与看板</a></nav><main><article><header><div class="doclinks"><a href="../user/zh-CN/introduction.html">简介</a> · <strong>设计</strong> · <a href="../user/zh-CN/user-manual.html">用户手册</a> · <a href="implementation-status.md">实施状态</a></div><div class="eyebrow">架构与工程实践　/　2026 年 12 月 28 日</div><h1>InfraFrontier · 智能体驱动的 AI 基础设施软件工程</h1><p>InfraFrontier 帮助团队规划 AI 基础设施项目、安排智能体的任务优先级并跟踪验证证据。本指南介绍架构设计、组件设计、实现与评审流程。<a href="#part21">试用本地工具与项目看板</a>。</p><p><strong>托管工程流程。</strong>参阅<a href="../user/zh-CN/managed-workflow.html#managed-engineering">命令指南</a>与<a href="../../examples/reference/baseline.yaml">基线示例</a>，了解 Git 工作树、版本化变更、证据归档和角色权限。第 21 节的轻量规划示例使用独立的控制方式。</p><pre>python3 examples/reference/demo.py /tmp/infrafrontier-example</pre></header><div class="part" id="part01"><div class="eyebrow">第 01 节</div><h2>如何分配工程职责</h2>
+<p><strong>适用范围。</strong>InfraFrontier 面向各类 AI 基础设施项目，协调智能体开展开发工作。组件、需求、资源池、检查和发布条件由项目定义。托管仓库可从 <code>init</code> 和 <code>bootstrap generic</code> 开始。推理服务可回放请求，编译器可做图改写差分测试，数据平台可检查模式兼容性。异步搬运仅为示例，其中的任务编号、协议和设备要求只适用于该案例。</p>
 <p>从<a href="#part05A">需求分析</a>开始。根据<a href="#part06A">阶段与任务计划</a>分派工作，<a href="#part06B">追溯验收证据</a>并查看<a href="#part06C">待人工决策事项</a>。</p>
 <p><strong>保留架构师、组件设计者、实现者和验证者的职责。是否让不同的智能体（Agent）分担这些职责，取决于分工能否改善结果。</strong> 角色规定谁有权做哪些决定、要交付什么、对什么负责。一个长期项目可以经历数百次短暂的智能体会话，同时维护一套有版本记录的架构。</p>
 <p>对模块内部的重构，一个智能体就可以规划、实现并运行已有测试。若要改变设备的完成语义，则需要跨层契约、相关组件的设计、独立发现错误的手段和集成验证结果。系统对外承诺哪些行为，仍由架构负责人决定并负责。</p>
@@ -1744,8 +1747,8 @@ make verify-change</code></pre>
 <ol>
 <li><strong>语义。</strong> 明确顺序、所有权、可见性、进展条件和错误行为，并指明每个事件由谁观察。</li>
 <li><strong>量化目标。</strong> 记录负载、硬件、延迟分位数、吞吐量、带宽、内存上限和扩展性假设。为每个数字定义测量方法。</li>
-<li><strong>硬件映射。</strong> 为每个上层操作指定受支持的实现路径与回退方案。缺少文档或验证的硬件保证应标记为待确认。</li>
-<li><strong>验证架构。</strong> 明确可信参考、模拟器覆盖范围、必须在实机上验证的行为，以及哪些失败会阻止发布。</li>
+<li><strong>执行环境。</strong> 将需求映射到支持的配置，定义回退行为。若项目依赖硬件保证，记录相应依据。</li>
+<li><strong>验证架构。</strong> 明确可信参考、所需环境、覆盖缺口和阻止发布的条件。</li>
 </ol>
 <h3>架构决策记录</h3>
 <p>对影响重大的选择编写架构决策记录（ADR）。记录问题、场景、备选方案、约束、接受的取舍、验证证据、责任人和触发复审的条件。决策变化时，链接到取代原决策的新 ADR。</p>
@@ -1971,6 +1974,7 @@ make verify-change</code></pre>
 <h3>实际变更如何选择流程</h3>
 <p>对内核调优，使用第 8 节的验证流程。对照数学参考实现检查候选方案，测量性能，分析瓶颈，再进行下一轮实验。若要增加新的完成保证，应先回答第 3 节的架构问题，记录决策，再修改第 7 节的契约。两种情况下，都只在工作需要跨会话执行时保存可恢复的执行计划。第 11 节列出了相关工具。</p>
 </div><div class="part" id="part04"><div class="eyebrow">第 04 节</div><h2>AI 基础设施软件栈</h2>
+<p><strong>示例技术栈。</strong>只描述目标项目实际存在的边界。检查仓库后，在项目策略中声明关键路径和禁止导入的模块。以下示例分层和目录名不会自动成为默认依赖规则。</p>
 <div class="stack"><div>应用与模型负载</div><span>↓</span><div>推理服务框架 · 请求、批处理、KV 缓存与准入</div><span>↓</span><div>编程框架 · 语义、类型与计算图</div><span>↓</span><section><div>编译器与底层代码生成</div><div>算子与集合通信</div></section><span>↓</span><div>运行时 · 资源、队列、执行与进度推进</div><span>↓</span><div>硬件抽象接口</div><span>↓</span><section><div>驱动 → 物理设备</div><div>功能模拟器后端</div></section></div>
 
 <p>图中展示了一种集成边界。用模拟器替换驱动，可以测试运行时。若要验证驱动本身的行为，必须在实际驱动下方接入设备模型或使用真实硬件。每份测试结果都要注明覆盖了哪一层。</p>
@@ -2145,6 +2149,7 @@ make verify-change</code></pre>
 </tbody></table></div>
 <p><a href="https://github.com/pytorch/rfcs/blob/master/README.md">PyTorch 的 RFC 流程</a> 将正式提案用于重大的抽象变更和复杂取舍，值得参考。工作范围扩大时应重新分级。例如，若一个局部缺陷暴露出缺失的硬件保证，就应转入契约评审。</p>
 </div><div class="part" id="part05A"><div class="eyebrow">第 05A 节</div><h2>设计前的需求分析</h2>
+<p><strong>第 05A 至 06D 节的贯穿示例。</strong>Pull 场景以及本组章节中的需求、决策和任务编号用于演示一项变更的追溯过程。实际使用时请替换为目标项目的场景和验收标准。</p>
 <p><strong>每项变更都要有验收条件。</strong>先查找已有的获批需求。缺陷的预期结果明确时直接复用。若目标、受影响用户、运行边界或取舍尚不明确，先开展需求探索。后续实验推翻假设时，重新分析。</p>
 <p>“加快 Pull”留下三个问题。调用方需要更早复用源缓冲区、更快看到目的数据，还是更高吞吐？哪些设备必须支持？其他负载可接受多大的回退？答案会改变 API、硬件证据和测试，应在选定实现前明确。</p>
 <h3>如何确定分析深度</h3>
@@ -2445,6 +2450,7 @@ for event in trace:
 </code></pre>
 <p>校验器需要包含版本、因果关系和观察点的事件历史。只看最终状态快照可能漏掉过早读取。还要单独进行活性测试，检测在约定的公平性与错误上报假设下仍无法完成的操作。</p>
 </div><div class="part" id="part08"><div class="eyebrow">第 08 节</div><h2>验证基础设施</h2>
+<p>根据契约选择验证环境。软件变更可使用参考实现、CI 或预发布服务。只有依赖设备的结论才需要对应的实机证据。缺失的必需证据保持待验证。</p>
 <h3>保留至少一条独立的正确性验证路径</h3>
 <div class="stack"><div>已批准的可观察行为契约与负载</div><span>↓</span><section><div>被测实现<br>实际输出和轨迹</div><div>独立参考<br>预期输出与合法事件顺序</div></section><span>↓</span><div>差分检查 · 性质验证 · 反例</div><span>↓</span><div>受保护的回归测试集与集成决策</div></div>
 
@@ -2511,7 +2517,7 @@ for event in trace:
 </tr>
 <tr>
 <td data-label="适合由智能体完成">提出算法并解释反例。</td>
-<td data-label="适合由确定性软件完成">分配隔离工作区、凭证和硬件租约。</td>
+<td data-label="适合由确定性软件完成">分配隔离工作区、凭证和稀缺资源租约。</td>
 </tr>
 <tr>
 <td data-label="适合由智能体完成">生成代码、测试和基准实验假设。</td>
@@ -2528,26 +2534,21 @@ for event in trace:
 已完成 ← 集成中 ← 验证中 ←───────────┘
 
 异常状态包括阻塞、待架构决策、
-待硬件验证、失败、已被新任务取代。
+待环境验证、失败、已被新任务取代。
 </code></pre>
 <p>调度器应记录每次状态迁移的原因和证据。契约、基线、工具链或相关输入改变后，应使依赖它们的旧结果失效。新会话恢复执行前，先将任务状态与 Git 和测试服务的记录核对。</p>
-<pre><code class="language-yaml">id: runtime-transfer-042
-title: 实现 Pull 的源读权释放
+<pre><code class="language-yaml">id: example-change-042
+title: Preserve output compatibility
 change_class: C2
-contracts: [asynchronous_transfer@1]
-depends_on: [driver-completion-013]
-write_scope: [runtime/transfer/, tests/runtime/transfer/]
-acceptance:
-  - only_destination_owns_pull_handle
-  - no_duplicate_source_release
-  - joint_completion_fallback
-  - device_conformance
-status: REQUIRES_HARDWARE_VALIDATION
+contracts: [component-api@1]
+depends_on: [reference-check-013]
+write_scope: [src/component/]
+acceptance: [reference_agreement, input_validation]
+status: REQUIRES_ENVIRONMENT_VALIDATION
 evidence:
-  revision: &quot;&lt;候选提交&gt;&quot;
+  revision: &quot;&lt;candidate commit&gt;&quot;
   unit: passed
-  simulation: passed
-  hardware: pending
+  integration: pending
 </code></pre>
 <p>这条记录仅作示例，未实际运行其中的测试。在生产环境中，应将每份结果关联到运行标识、源代码版本、契约哈希值、环境和留存日志。</p>
 <div class="table"><table>
@@ -2755,30 +2756,30 @@ status: unresolved
 <tbody><tr>
 <td data-label="技能类别">架构与设计</td>
 <td data-label="候选技能">场景分析、4+1 视图、ADR、硬件能力映射、编程语义、接口契约、组件设计、并发评审和性能建模。</td>
-<td data-label="首项交付物">契约评审流程，将每项完成保证追溯到可实现的硬件路径。</td>
+<td data-label="首项交付物">将每项需求关联到实现路径和验收检查的评审流程。</td>
 </tr>
 <tr>
 <td data-label="技能类别">实现</td>
 <td data-label="候选技能">推理服务、编译优化、运行时、驱动、模拟器、集合通信、内核和硬件调试。</td>
-<td data-label="首项交付物">运行时开发流程，能够复现失败并执行针对性测试。</td>
+<td data-label="首项交付物">能够复现故障并执行针对性回归测试的开发流程。</td>
 </tr>
 <tr>
 <td data-label="技能类别">验证与维护</td>
 <td data-label="候选技能">契约测试、差分测试、并发检查、模拟器校准、硬件验证、性能回归、架构一致性、技术债和文档一致性。</td>
-<td data-label="首项交付物">轨迹校验器，能够发现源被过早覆盖或目的数据被过早消费。</td>
+<td data-label="首项交付物">能捕获预置契约违规并报告可复现故障的检查。</td>
 </tr>
 </tbody></table></div>
-<pre><code class="language-text">runtime-development/
+<pre><code class="language-text">component-development/
 ├── SKILL.md
 ├── references/
 │   ├── execution-model.md
-│   ├── memory-model.md
-│   ├── synchronization.md
+│   ├── data-model.md
+│   ├── interfaces.md
 │   └── error-handling.md
 ├── scripts/
 │   ├── check_dependencies.py
 │   ├── validate_events.py
-│   └── run_runtime_tests.py
+│   └── run_component_tests.py
 └── templates/
     ├── component-design.md
     └── verification-report.md
@@ -2854,7 +2855,7 @@ status: unresolved
 <h3>落地顺序</h3>
 <ol>
 <li><strong>建立基线。</strong> 选取代表性任务，记录现有正确性、性能、运营成本和评审时间。</li>
-<li><strong>选择一个贯穿各层的试点。</strong> 让异步搬运跨越框架、运行时、驱动和模拟器，检验关键边界，同时避免重写整个软件栈。</li>
+<li><strong>选择一个贯穿各层的试点。</strong> 选择一项跨越实际边界且可观察的结果，例如验证编译优化前后模型输出一致。</li>
 <li><strong>让契约可以执行。</strong> 记录视图和 ADR，定义证据模型，用存在缺陷的实现确认负向测试确实能发现错误。</li>
 <li><strong>演练恢复。</strong> 中断执行者，从仓库状态恢复，并确认进度未丢失、外部操作未重复执行。</li>
 <li><strong>加入独立评审。</strong> 测量额外的验证者能否发现基线流程遗漏的故障。</li>
@@ -2891,12 +2892,13 @@ status: unresolved
 <p>从 GitHub Issues、Actions 和一个调度器开始。启用并行前，用两个独立任务和一个冲突变更测试 Agent Orchestrator。恢复演练发现缺口后再引入持久化调度。参考 <a href="https://github.com/openai/symphony/blob/main/SPEC.md">Symphony 规格</a>定义恢复行为，参考 <a href="https://openai.com/index/harness-engineering/">OpenAI 工程报告</a>维护仓库。</p>
 </div>
 <div class="part" id="part15"><div class="eyebrow">第 15 节</div><h2>InfraFrontier 架构与职责边界</h2>
+<p><strong>项目配置。</strong>通用配置提供中性的组件和技能默认值，任务可以覆盖组件名。任务图、资源容量和检查环境由基线定义。项目策略保护写入路径并指定 R4 附加证据。<a href="../../examples/stack/policy.yaml">示例技术栈策略</a>展示了特定仓库布局如何配置更严格的硬件要求。</p>
 <p><strong>本地试点。</strong>命令行工具锁定项目目录，原子更新 <code>.project/project.yaml</code>，再生成看板与报告。优先级、任务归属、决策和历史以该文件为准。导入的 GitHub 议题仅供提案参考。</p>
 <div class="stack"><div>01 · 负责人确定目标、预算、受保护决策与发布政策</div><span>↓</span><div>02 · 议题系统和调度器选出就绪任务并预留资源</div><span>↓</span><div>03 · 项目配置选择设计、实现与验证技能</div><span>↓</span><div>04 · 规划者、执行者与独立验证者在受限环境中工作</div><span>↓</span><div>05 · 工作树、构建系统、模拟器和硬件执行检查</div><span>↓</span><div>06 · 根据证据决定验收、返工或交由负责人裁决</div></div>
 <p>拟议的集成方案在切换到 GitHub 前须为每个字段指定唯一写入方。InfraFrontier 仓库维护可复用流程，目标仓库负责自身契约、测试与硬件配置。以下为建议布局。保留现有源码目录，通过项目配置映射路径。</p>
 <pre><code>infrafrontier/
   apm.yml · apm.lock.yaml
-  profiles/{serving,framework,compiler,runtime,driver,simulator}/
+  profiles/{generic,serving,framework,compiler,runtime,driver,simulator}/
   skills/{architecture,design,implementation,verification,performance,migration}/
   templates/{architecture,adr,component,plan,report}/
   workflows/{bootstrap,greenfield,brownfield,feature,bugfix,optimization}/
@@ -2932,7 +2934,7 @@ target-project/
 <tr><td data-label="技能包">运行时 · 集合通信</td><td data-label="流程">建模租约、通知顺序、参与关系、进度保证和硬件映射，测量同步开销。</td><td data-label="起点">本地契约 · 第 19 节</td></tr>
 <tr><td data-label="技能包">驱动 · 模拟器</td><td data-label="流程">检查 ABI、设备复位、故障恢复和功能轨迹，单独校准时间模型。</td><td data-label="起点"><a href="https://docs.kernel.org/dev-tools/testing-overview.html">Linux</a> · <a href="https://github.com/gem5/gem5/blob/stable/TESTING.md">gem5</a></td></tr>
 <tr><td data-label="技能包">算子内核</td><td data-label="流程">先检查边界情况和数值误差，再分析带宽、占用率与执行时间。</td><td data-label="起点"><a href="https://github.com/NVlabs/kda">kda</a> · <a href="https://github.com/meta-pytorch/KernelAgent">KernelAgent</a> · <a href="https://github.com/flashinfer-ai/flashinfer-bench">flashinfer-bench</a></td></tr></tbody></table></div>
-<h3>首个本地技能 · verify-async-protocol</h3>
+<h3>可选示例技能 · verify-async-protocol</h3>
 <pre><code>---
 name: verify-async-protocol
 description: >
@@ -2965,22 +2967,22 @@ description: >
 <tr><td data-label="风险">R1</td><td data-label="典型变更">局部缺陷</td><td data-label="最小流程">复现、修复并运行回归。</td></tr>
 <tr><td data-label="风险">R2</td><td data-label="典型变更">组件内部</td><td data-label="最小流程">评审设计、测试、实现和组件影响。</td></tr>
 <tr><td data-label="风险">R3</td><td data-label="典型变更">跨组件迁移</td><td data-label="最小流程">定义行为，评审接口，分步迁移并测试回退。</td></tr>
-<tr><td data-label="风险">R4</td><td data-label="典型变更">ABI、内存顺序或设备契约</td><td data-label="最小流程">独立设计评审、受保护测试、必要的硬件证据与负责人批准。</td></tr></tbody></table></div>
+<tr><td data-label="风险">R4</td><td data-label="典型变更">关键兼容性、完整性或设备契约</td><td data-label="最小流程">独立评审、受保护测试、策略要求的证据与负责人批准。</td></tr></tbody></table></div>
 <h3>执行权限与变更风险分别管理</h3>
 <p>L0 允许只读分析。L1 增加本地编辑和测试。L2 允许授权的分支、提交和 PR 创建。L3 允许按策略自动合并低风险变更。L4 协调明确授权的跨组件发布。试点从 L2 开始，由独立的可信任务负责发布。将议题和 PR 文本视为不可信输入。参考 <a href="https://github.com/openai/codex-action/blob/main/docs/security.md">Codex Action 安全指南</a>与<a href="https://github.github.com/gh-aw/reference/safe-outputs/">安全输出机制</a>。</p>
 <p>架构师提供备选方案和标准。评审者独立检查正确性、性能、分层、恢复、硬件及可维护性。用轨迹或实验解决争议。集成评审者在 ADR 中记录权衡，将关键未决问题交给负责人。多数票不能豁免不变量检查失败。</p>
 <h3>工作项示例 · 建议格式</h3>
-<pre><code>id: RUNTIME-042
+<pre><code>id: EXAMPLE-042
 risk: R4
 autonomy: L2
 status: ready
-base_revision: "&lt;resolved Git SHA>"
-specification: openspec/specs/transfer/spec.md
-decision: docs/architecture/decisions/0021-transfer.md
-dependencies: [RUNTIME-038, SIM-017]
-writable: [src/runtime/transfer/, tests/runtime/transfer/]
-required_checks: [contract, interleavings, differential, hardware]
-budget: {attempts: 3, minutes: 90, workers: 1, device_slots: 1}
+base_revision: "&lt;resolved Git SHA&gt;"
+specification: docs/contracts/public-api.md
+decision: docs/architecture/decisions/compatibility.md
+dependencies: [REFERENCE-01]
+writable: [src/component/]
+required_checks: [compatibility, regression]
+budget: {attempts: 3, minutes: 90, workers: 1}
 checkpoint: after_each_verified_task
 revalidate_on_base_change: true
 integration: {independent_review: true, owner_approval: true}</code></pre>
@@ -2988,6 +2990,7 @@ integration: {independent_review: true, owner_approval: true}</code></pre>
 <p>重启后核对议题状态、工作区、有效租约和最后验证过的提交。输入变化后作废过期证据。瞬时故障在剩余预算内重试。算法问题退回组件设计，保证冲突退回架构评审。设备不可用时释放预留资源，继续模拟器工作，保留硬件待验证状态。反复失败后停止，报告最后的复现步骤、成本和待决事项。</p>
 </div>
 <div class="part" id="part18"><div class="eyebrow">第 18 节</div><h2>两类项目的实施流程</h2>
+<p><strong>两个项目示例。</strong>存量项目先确定需要保留的行为，新建项目先定义契约。请根据自己的场景选择一项有代表性的端到端操作。以下运行时和模拟器仅用于说明。</p>
 <p>依据<a href="#part05A">第 05A 节</a>在 A1–A2 明确保留需求，或在 B1 确认新目标。两条路径共用<a href="#part06B">发布证据规则</a>。</p>
 <h3>A · 重构存量运行时</h3>
 <div class="stack"><div>只读盘点 → 还原架构 → 刻画现有行为</div><span>↓</span><div>固定基线 → 定义目标契约 → 隔离一个后端</div><span>↓</span><div>重放 → 比较 → 分批启用 → 演练回退 → 下线旧路径</div></div>
@@ -3006,7 +3009,7 @@ integration: {independent_review: true, owner_approval: true}</code></pre>
 <tr><td data-label="变更">B4 · 首条路径</td><td data-label="交付物与验收证据">分配张量，发起一次异步拷贝，在模拟器上执行，观察完成，核对字节并回收全部资源。提供可复现测试命令。</td></tr>
 <tr><td data-label="变更">B5 · 扩展</td><td data-label="交付物与验收证据">按同一契约增加并发读者、真实硬件和集合通信。一致性通过后再分析性能。负载假设失效时重审架构。</td></tr></tbody></table></div>
 </div>
-<div class="part" id="part19"><div class="eyebrow">第 19 节</div><h2>试点任务与验收</h2>
+<div class="part" id="part19"><div class="eyebrow">第 19 节</div><h2>示例 · 搬运任务与验收</h2>
 <p>从<a href="#part05A">场景</a>追溯 FR-01 至 <a href="#part06B">T08–T10 证据</a>。调度 T08 前须解决 <a href="#part06C">D-07</a>。</p>
 <p>将两套流程用于<a href="#part07">异步搬运设计</a>。运行时后端是迁移对象，独立模拟器是新建项目。示例假设模拟器能够分别暴露源读取结束和目的可见事件。</p>
 <p>建议将运行时职责划分为张量状态、访问租约、搬运句柄、通知、分配、后端命令和进度推进。每项职责都要有契约和测试，边界匹配时复用现有组件。</p>
@@ -3049,32 +3052,32 @@ with src.acquire_exclusive_write() as writer:
 <p>正例假设旧写入均已完成。另测仍有旧写入未完成的轨迹，此时不得授予新写租约。生成释放事件前过滤过期或重复通知。仅发起端观察搬运完成。释放只针对一个读者。槽位复用还要求全部读者退出且版本退役。消费须满足 V、acquire 顺序和读权限。关闭提前复用、仅支持联合证据两种情况分别重测，均须保护源直到联合完成。</p>
 </div>
 <div class="part" id="part20"><div class="eyebrow">第 20 节</div><h2>初始化与六周实施计划</h2>
-<p>下列工具和 Make 目标用于拟议的集成试验。运行本地命令行工具请直接前往<a href="#part21">第 21 节</a>。</p>
+<p>以下工具链仅为集成示例。请按项目选择智能体、规格管理方式和 CI 服务。运行本地命令行工具请直接前往<a href="#part21">第 21 节</a>。</p>
 <p>第 4 周在重启与恢复演练中加入<a href="#part06D">变更管理故障用例</a>。</p>
 <p>试点加入<a href="#part06C">决策与追溯检查</a>。第 1 周建模板，第 2 周确定需求基线，第 3 周检查缺失链接，第 4 周演练阻塞和恢复。</p>
-<p><strong>以下为待集成验证的试点方案。</strong>假设已有编码智能体、CI、代表性代码库和可预约设备。先在隔离副本操作，合并前检查生成文件。工期为估算值。</p>
+<p><strong>以下为待集成验证的试点方案。</strong>假设已有编码智能体、CI、代表性代码库和可用的项目测试环境。先在隔离副本操作，合并前检查生成文件。工期为估算值。</p>
 <h3>初始化与依赖验证</h3>
 <p>在一次性 Node.js 环境中核对 <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md">OpenSpec CLI</a> 版本，每个项目只初始化一次。已有规格管理系统的仓库可沿用原工具。</p>
 <pre><code>npm install -g @fission-ai/openspec@2.4.2
 openspec init --tools codex
-openspec new change async-transfer-runtime
+openspec new change example-feature
 openspec validate --all --json</code></pre>
 <p>维护者审核 <a href="https://github.com/microsoft/apm">APM</a> 清单，生成锁文件并核对依赖后，在 CI 复现安装。外部 Action 固定到审查过的提交。</p>
 <pre><code>apm install --frozen
 apm audit --ci</code></pre>
 <p>下列建议的 Make 目标封装各项目已有工具，需实现本地适配。必要检查缺失时阻止验收。按被测版本保存日志、模型与工具版本、负载标识、硬件配置、预热方式、重复次数和方差。</p>
-<pre><code>make engineering-bootstrap
-make architecture-check specification-check
-make contract-test simulator-test
-make hardware-test benchmark
-make verify-change</code></pre>
+<pre><code>make engineering-bootstrap ROOT="$ROOT" OWNER_KEY="$OWNER_KEY"
+# Import the reviewed baseline before running the following checks.
+make architecture-check specification-check ROOT="$ROOT"
+make contract-test
+make verify-change ROOT="$ROOT" CI_KEY="$CI_KEY" MANIFEST="$MANIFEST"</code></pre>
 <div class="table"><table><thead><tr><th>时间</th><th>负责人及优先级</th><th>完成证据</th></tr></thead><tbody>
 <tr><td data-label="时间">第 1–2 天</td><td data-label="负责人及优先级">平台 · P0</td><td data-label="完成证据">隔离验证许可证、权限、稳定版本锁定与工具互操作性。</td></tr>
 <tr><td data-label="时间">第 1 周</td><td data-label="负责人及优先级">平台 · P0</td><td data-label="完成证据">干净副本可重复初始化，包含 AGENTS.md、技能锁文件和一份规格。</td></tr>
-<tr><td data-label="时间">第 2 周</td><td data-label="负责人及优先级">架构 · P0</td><td data-label="完成证据">交付运行时现状架构、目标 ADR 与硬件假设，演示调研和映射技能。</td></tr>
-<tr><td data-label="时间">第 3 周</td><td data-label="负责人及优先级">验证 · P0</td><td data-label="完成证据">用预置缺陷评测协议技能，保护参考测试并独立收集证据。</td></tr>
+<tr><td data-label="时间">第 2 周</td><td data-label="负责人及优先级">架构 · P0</td><td data-label="完成证据">交付项目现状架构、目标 ADR 和环境假设。</td></tr>
+<tr><td data-label="时间">第 3 周</td><td data-label="负责人及优先级">验证 · P0</td><td data-label="完成证据">用预置缺陷评测所选验证工具，保护参考测试并独立收集证据。</td></tr>
 <tr><td data-label="时间">第 4 周</td><td data-label="负责人及优先级">平台 · P0/P1</td><td data-label="完成证据">中断执行者，恢复计划，作废过期结果并演练独立评审。</td></tr>
-<tr><td data-label="时间">第 5 周</td><td data-label="负责人及优先级">运行时与模拟器 · P1</td><td data-label="完成证据">首条路径完成 A1–A5 与 B1–B5，演练回退、并行冲突与设备检查。</td></tr>
+<tr><td data-label="时间">第 5 周</td><td data-label="负责人及优先级">组件负责人 · P1</td><td data-label="完成证据">完成一项有代表性的变更，演练回退、并行冲突和项目要求的环境检查。</td></tr>
 <tr><td data-label="时间">第 6 周</td><td data-label="负责人及优先级">负责人 · P1/P2</td><td data-label="完成证据">比较成本、缺陷与交付周期，按证据决定扩展范围。持久调度与看板按需引入。</td></tr></tbody></table></div>
 <h3>扩展决策</h3>
 <p>对照现有流程、仅有仓库指引的单智能体、增加规格与技能的智能体、完整流程四组。匹配任务难度、智能体组模型版本和硬件条件。记录每工程人日验收变更数、人工分钟数、返工、漏检、每项验收变更的词元数和设备小时数。</p>
@@ -3085,7 +3088,8 @@ make verify-change</code></pre>
 <p>这些阈值仅用于小规模试点。试点通过可扩大试用范围。更换模型、硬件、技能或调度器后需重新评估控制措施。</p>
 </div>
 <div class="part" id="part21"><div class="eyebrow">第 21 节</div><h2>InfraFrontier 项目管理与看板</h2>
-<h3>模拟执行一项任务</h3>
+<p>实际项目请使用 <code>./infrafrontier --root PATH init NAME</code> 创建空工作区，然后定义里程碑和任务或导入托管基线。以下演练中的 <code>--demo</code> 仅用于加载搬运示例。</p>
+<h3>示例 · 模拟执行搬运任务</h3>
 <p>在 macOS 或 Linux 上准备 Python 3.10 及以上版本、Git 和 PyYAML。从仓库根目录进入虚拟环境，运行 <code>python3 -m pip install -r requirements.txt</code>。使用全新的 <code>pilot</code> 目录。在私有环境中运行，共享前将 <code>pilot/.project/owner.key</code> 移到执行者无法访问的位置。以下证据均为模拟数据，D-07 保持待决。</p>
 <pre>./infrafrontier --root pilot init --demo
 ./infrafrontier --root pilot plan
@@ -3116,7 +3120,7 @@ make verify-change</code></pre>
 <li>治理 · 要求独立证据和明确的发布授权。</li>
 <li>易用性 · 本地复现 T01，确保中英文示例一致。</li></ul></details>
 </div>
-<footer>InfraFrontier · 研究综述与工程实践建议 · 版本 1.7 · 本文可离线阅读。外部资料需要联网访问，示例看板和报告需要保留仓库中的 examples/ 目录。</footer></article></main></template><script>
+<footer>InfraFrontier · 研究综述与工程实践建议 · 版本 1.8 · 本文可离线阅读。外部资料需要联网访问，示例看板和报告需要保留仓库中的 examples/ 目录。</footer></article></main></template><script>
 (()=>{
 const guide=document.getElementById('guide'),choices=[...document.querySelectorAll('.languages button')]
 const versions={en:guide.innerHTML,'zh-CN':document.getElementById('chinese').innerHTML}

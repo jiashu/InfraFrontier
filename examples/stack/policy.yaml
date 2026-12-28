@@ -1,0 +1,10 @@
+autonomy: L2
+attempts: 3
+minutes: 90
+protected: [.project, .engineering, .github, .agents, AGENTS.md, openspec, docs, tests, benchmarks]
+critical: [src/driver/, src/abi/, src/protocol/]
+forbidden_imports:
+  src/driver/: [serving, framework, compiler]
+  src/runtime/: [serving]
+  src/compiler/: [serving]
+r4_environments: [hardware]

@@ -16,7 +16,11 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md)
 
-## Try it
+## Start with your project
+
+Use `init` for a blank planner. For managed engineering, follow the [setup instructions](doc/user/en/managed-workflow.html#start-a-managed-project) and use `bootstrap generic` or a subsystem profile. Define the task graph, resources, check environments and repository policy for your project. See [project configuration](doc/design/architecture.md).
+
+## Optional examples
 
 [Inspect the simulated Kanban](examples/transfer/reports/index.html#kanban) or run a local engineering cycle. Use Python 3.10+, Git and a virtual environment on macOS or Linux. Choose a new output directory.
 
@@ -29,4 +33,4 @@ The example prints a dashboard path. It runs real local checks and simulates the
 
 ## Contribute
 
-Run `make test simulator-test` to verify the harness. See [maintaining the documents](doc/README.md) for the source files and rebuild command.
+Run `make test` to verify the harness. See [maintaining the documents](doc/README.md) for the source files and rebuild command.

@@ -55,7 +55,7 @@ def identifier(value):
     return value
 
 
-def bootstrap(root, profile):
+def bootstrap(root, profile="generic"):
     from shutil import copyfile
     profile = identifier(profile)
     data = load(HOME/"profiles"/(profile+".yaml"))
@@ -116,7 +116,13 @@ def scope(p,i):
     if any(any(str(path).startswith(prefix) for prefix in p["policy"]["critical"]) for path in t["paths"]):
         require(t["risk"]=="R4","Critical paths require R4 at baseline")
     if t["risk"]=="R4":
-        require(t["high"] and "hardware" in expected(p,t).values(),"R4 needs owner approval and hardware evidence")
+        # Policies created before environment selection required hardware for every R4.
+        required=p["policy"].get("r4_environments",["hardware"])
+        require(isinstance(required,list) and all(isinstance(x,str) and x for x in required),
+                "r4_environments must be a list of environment names")
+        missing=set(required)-set(expected(p,t).values())
+        require(t["high"],"R4 needs owner approval")
+        require(not missing,"Missing R4 evidence environments: "+", ".join(sorted(missing)))
     if "hardware" in expected(p,t).values():
         require(t["needs"].get("devices",0)>0,"Hardware work must reserve device capacity")
     for field in ("minutes","attempts"):
@@ -136,6 +142,7 @@ def trace(p):
 
 
 def baseline(root,p,b):
+    root=root.resolve()
     require(not p["tasks"] and not p["milestones"] and not p.get("managed"),"Use a fresh project for a managed baseline")
     require(b["requirements"] and b["tasks"],"Empty baseline")
     locked=load(root/".engineering/inputs.lock.yaml")
@@ -158,6 +165,7 @@ def baseline(root,p,b):
     for i,raw in b["tasks"].items():
         spec=dict(raw)
         require(spec.keys() <= set("milestone title owner priority component hours deps decisions requirements paths risk autonomy budget needs phase epic feature subtasks".split()),"Unknown task fields")
+        spec.setdefault("component",p["profile"].get("component","general"))
         spec.setdefault("risk","R2")
         spec.setdefault("autonomy","L2")
         spec.setdefault("budget",{"attempts":3,"minutes":45})

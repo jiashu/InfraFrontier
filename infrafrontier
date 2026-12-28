@@ -13,9 +13,9 @@ def main():
     parser.add_argument("--json",action="store_true")
     parser.add_argument("--owner-key",type=Path)
     parser.add_argument("--actor-key",type=Path)
-    parser.add_argument("--demo",action="store_true")
+    parser.add_argument("--demo",action="store_true",help="Load the optional asynchronous transfer example at init")
     parser.add_argument("--reason")
-    parser.add_argument("--environment",choices=["hardware-test","benchmark"])
+    parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
     parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
@@ -23,7 +23,7 @@ def main():
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     if cmd in ("scorecard","collect","run","protocol","workflow"):
-        from pm import worker,protocol
+        from pm import worker
         if cmd=="scorecard":
             from pm.scorecard import compare
             result=compare(eng.load(args[0]))
@@ -33,6 +33,7 @@ def main():
         elif cmd=="run":
             result=worker.run(a.root,args)
         elif cmd=="protocol":
+            from examples.transfer import protocol
             result=protocol.replay(eng.load(args[0]))
         else:
             result=eng.load(eng.HOME/"workflows"/(eng.identifier(args[0])+".yaml"))
@@ -65,7 +66,7 @@ def main():
         if cmd in eng.COMMANDS:
             result=eng.control(a.root,p,cmd,args,authorized,a.actor_key)
             if cmd not in ("trace","architecture"):
-                p["events"].append(dict(at=now(),action=cmd,id=args[0],detail=result))
+                p["events"].append(dict(at=now(),action=cmd,id=args[0] if args else "generic",detail=result))
                 changed=True
         if cmd=="claim":
             require(not p.get("managed"),"Use dispatch for managed tasks")

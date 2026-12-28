@@ -13,6 +13,7 @@ owner_project() {
   ./infrafrontier --root work --owner-key &quot;$HOME/.runtime-project-owner.key&quot; &quot;$@&quot;
 }
 owner_project milestone M1 '{&quot;goal&quot;:&quot;Isolate the runtime&quot;,&quot;criteria&quot;:&quot;Replay passes on both backends&quot;,&quot;due&quot;:&quot;2027-03-31&quot;}'
+owner_project capacity devices 1
 owner_project task add T01 '{&quot;title&quot;:&quot;Record a reference trace&quot;,&quot;owner&quot;:&quot;Alex&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;epic&quot;:&quot;Migration&quot;,&quot;feature&quot;:&quot;Replay&quot;,&quot;phase&quot;:&quot;Baseline&quot;,&quot;hours&quot;:3,&quot;checks&quot;:[&quot;trace&quot;],&quot;paths&quot;:[&quot;fixtures/runtime&quot;]}'
 owner_project task add T02 '{&quot;title&quot;:&quot;Compare both backends&quot;,&quot;owner&quot;:&quot;Kai&quot;,&quot;milestone&quot;:&quot;M1&quot;,&quot;hours&quot;:5,&quot;priority&quot;:&quot;P0&quot;,&quot;deps&quot;:[&quot;T01&quot;],&quot;high&quot;:true,&quot;checks&quot;:[&quot;replay&quot;],&quot;needs&quot;:{&quot;agents&quot;:1,&quot;devices&quot;:1}}'
 owner_project commit M1

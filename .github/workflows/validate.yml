@@ -10,4 +10,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m pip install -r requirements.txt
-      - run: make test simulator-test
+      - run: make test

@@ -1,5 +1,22 @@
 # Architecture and data ownership
 
+## Generic core and project configuration
+
+InfraFrontier manages task dependencies, execution scope, approval and evidence for arbitrary AI infrastructure projects. Project-specific algorithms, repositories, toolchains and check programs belong to the target project or an explicit example.
+
+| Input | Default for a new project | Project decision |
+|---|---|---|
+| Task component | `general` for the planner, selected profile component in managed mode | Override `component` per task |
+| Resources | Two agents and one reviewer | Declare other pools in baseline `capacity` and task `needs` |
+| Architecture | Protected control files, no assumed layer graph | Set `critical` and `forbidden_imports` in the reviewed policy |
+| Verification | Every requirement specifies its checks and environments | Add mandatory environments for R4 with `r4_environments` |
+
+The [generic profile](../../profiles/generic.yaml) is the default for bootstrap. Profiles provide component defaults and suggested skills. Requirements determine enforced checks. A compiler can require differential checks on CPU, a serving project can replay load in staging, and a device project can require hardware evidence. See [an optional stack policy](../../examples/stack/policy.yaml). Review project inputs before committing the baseline. Previously imported policies retain their requirements.
+
+The [serving baseline](../../examples/serving/baseline.yaml) demonstrates a software-only R4 change with a project-defined staging pool. Use the serving profile to inherit its component name.
+
+The [transfer example](../../examples/transfer/README.md) is opt-in. Its tasks, decision IDs and protocol checker are outside the scheduler. No project needs to import its skill.
+
 ## Coordinator
 
 The [CLI](../../infrafrontier) resolves the project root, locks the coordinator's local state and loads the YAML snapshot. A successful state mutation is persisted before report generation. A failed report refresh can therefore follow a committed transition. Inspect state before retrying.

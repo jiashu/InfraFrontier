@@ -1,0 +1,23 @@
+# Software-only serving example. Paths and identifiers belong to this project.
+capacity: {agents: 1, reviewers: 1, staging: 1}
+milestones:
+  rollout: {goal: "Preserve request admission rules", criteria: "Replay and compatibility checks pass", due: "2027-06-01"}
+requirements:
+  admission:
+    revision: 1
+    owner: service-lead
+    source: service-slo
+    scenario: Reject requests above the tenant quota
+    adr: quota-policy
+    contract: admission@1
+    acceptance: Bursts over quota are rejected without starving other tenants
+    checks: {replay: staging, compatibility: ci}
+tasks:
+  quota:
+    title: Enforce tenant quota
+    milestone: rollout
+    owner: implementer
+    requirements: [admission]
+    risk: R4
+    paths: [service/admission/]
+    needs: {agents: 1, staging: 1}

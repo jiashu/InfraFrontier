@@ -3,5 +3,5 @@ steps:
 - Choose one scenario and measurable goals
 - Define boundary contracts
 - Build independent reference and negative test
-- Run end-to-end simulator slice
-- Qualify devices and concurrency
+- Exercise a minimal end-to-end scenario in the selected environment
+- Verify the required operating conditions and failure paths

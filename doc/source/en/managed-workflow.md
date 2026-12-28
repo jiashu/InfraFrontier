@@ -19,15 +19,15 @@ IF="$PWD/infrafrontier"
 ROOT=/path/to/project
 KEYS=/private/path/outside/project
 mkdir -m 700 "$KEYS"
-"$IF" --root "$ROOT" init "Runtime migration"
+"$IF" --root "$ROOT" init "My AI infrastructure project"
 mv "$ROOT/.project/owner.key" "$KEYS/owner"
 manage_project() {
   "$IF" --root "$ROOT" --owner-key "$KEYS/owner" "$@"
 }
-manage_project bootstrap runtime
+manage_project bootstrap generic
 ```
 
-Select serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in `.engineering/inputs.lock.yaml` under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.
+Omitting the profile selects `generic`. Choose the profile that fits your project. The other profiles are serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in `.engineering/inputs.lock.yaml` under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.
 
 ```sh
 manage_project baseline /path/to/reviewed-baseline.yaml
@@ -42,11 +42,11 @@ Distribute each role key privately to its assigned custodian. Each key path must
 
 ## Baseline and planning
 
-Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. The reference YAML is the smallest complete example.
+Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. See the [software-only serving example](../../../examples/serving/baseline.yaml) for a project-defined staging pool. The identifiers below are examples. Replace them with those from your baseline.
 
 - Requirements carry a numeric revision, owner, source, scenario, ADR, contract, acceptance text and a mapping of check IDs to environments. Each required check applies to every task linked to that requirement. Split requirements where scopes differ. Use an approved numeric benchmark contract with workload, samples, unit and maximum for a lower-is-better measurement.
 - Tasks link to requirements and a milestone. Optional fields include deps, decisions, component, phase, epic, feature, priority, subtasks, hours, needs, risk, autonomy and budget. Paths are relative to the target checkout. Approval covers the full scope. Commit source changes only inside those paths.
-- R3 and R4 require owner approval after independent review. R4 requires a hardware check and device capacity. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.
+- R3 and R4 require owner approval after independent review. The policy field `r4_environments` selects additional required environments for R4. Older policies without this field still require hardware. Declare `capacity.devices` in the baseline and `needs.devices` on the task if a check targets hardware. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.
 - L0 prevents dispatch. L1 requires a trusted owner to handle submission. L2 permits local candidate commits. L3 and L4 never trigger automatic merge or deployment. Project policy caps task authority. The default is L2.
 - Use `workflow greenfield`, `workflow brownfield`, `workflow feature`, `workflow bugfix`, `workflow optimization` or `workflow bootstrap` to inspect the relevant steps. Check `next` before dispatch. In managed mode use `dispatch` or `run` instead of pilot `claim`.
 - Use owner commands `iteration ID JSON`, `capacity NAME COUNT`, `task priority ID P0`, `risk ID TEXT` and `reschedule M1 YYYY-MM-DD` to manage scheduling. The iteration budget is a planning constraint.
@@ -73,15 +73,15 @@ After failure inspect `status`, the log and worktree. An expired lease blocks su
 
 ## Independent evidence
 
-Use a clean checkout and reviewed check plan outside it. Run `collect CHECKOUT PLAN OUTPUT` to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.
+Use a clean checkout and reviewed check plan outside it. The sample below illustrates a CI contract check. Substitute the check name, environment, revision and command from your project. Run `collect CHECKOUT PLAN OUTPUT` to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.
 
 ```yaml
 revision: "FULL_GIT_SHA"
 requirements: {FR-01: 1}
 checks:
   contract:
-    environment: simulator
-    argv: [python3, -m, unittest, tests.test_copy]
+    environment: ci
+    argv: [python3, -m, unittest, tests.test_contract]
     seconds: 120
 ```
 
@@ -109,12 +109,11 @@ The rollout file contains revision, scenario equal to pass, rollback, monitor an
 ## Evaluation
 
 ```sh
-make test simulator-test
-./infrafrontier protocol examples/reference/pull.yaml
+make test
 ./infrafrontier scorecard evaluations/simulated.yaml
 ```
 
-The protocol checker replays a finite event trace. It does not establish hardware ordering or prove unbounded progress. The scorecard compares matched workload and hardware cohorts. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.
+Optional example: `make example-transfer` replays a finite trace for the asynchronous transfer case. It is independent of project verification. The scorecard compares cohorts with matching workloads and execution environments. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.
 
 ## Start the next cycle
 

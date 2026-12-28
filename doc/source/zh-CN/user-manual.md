@@ -15,6 +15,7 @@ owner_project() {
   ./infrafrontier --root work --owner-key "$HOME/.runtime-project-owner.key" "$@"
 }
 owner_project milestone M1 '{"goal":"Isolate the runtime","criteria":"Replay passes on both backends","due":"2027-03-31"}'
+owner_project capacity devices 1
 owner_project task add T01 '{"title":"Record a reference trace","owner":"Alex","milestone":"M1","epic":"Migration","feature":"Replay","phase":"Baseline","hours":3,"checks":["trace"],"paths":["fixtures/runtime"]}'
 owner_project task add T02 '{"title":"Compare both backends","owner":"Kai","milestone":"M1","hours":5,"priority":"P0","deps":["T01"],"high":true,"checks":["replay"],"needs":{"agents":1,"devices":1}}'
 owner_project commit M1

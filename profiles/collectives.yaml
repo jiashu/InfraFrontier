@@ -11,5 +11,5 @@ contracts:
 skills:
 - architecture-review
 - component-contract
-- verify-async-protocol
+- differential-check
 - performance-review

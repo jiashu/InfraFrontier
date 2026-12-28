@@ -4,7 +4,7 @@
 
 InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确责任人，并核对变更的验收证据。命令行工具在本地运行，生成可离线浏览的看板和报告。
 
-假设运行时团队正在调整源缓冲区的复用时机。规划工具可以列出哪些任务需要等待这项决策。使用托管工程流程时，团队还可以记录契约版本，在独立的 Git 工作树中执行任务，并要求提交与该版本对应的测试结果。
+各项目可自行定义组件布局、任务依赖和测试环境。例如，编译器团队可对照参考实现验证优化，推理服务团队可通过请求回放评估准入策略。使用托管工程流程时，团队还可以记录契约版本，在独立的 Git 工作树中执行任务，并要求提交与该版本对应的测试结果。
 
 ## 从哪里开始
 
@@ -41,6 +41,6 @@ InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确�
 |---|---|
 | 如何划分系统边界？ | [架构视图](../../design/InfraFrontier.html#part03)与[基础设施分层](../../design/InfraFrontier.html#part04) |
 | 如何从需求推导验收任务？ | [任务拆解](../../design/InfraFrontier.html#part06A)、[证据追溯](../../design/InfraFrontier.html#part06B)与[变更管理](../../design/InfraFrontier.html#part06D) |
-| 异步传输有哪些约束？ | [异步搬运](../../design/InfraFrontier.html#part07)与[验收测试](../../design/InfraFrontier.html#part19) |
+| 示例：异步传输有哪些约束？ | [异步搬运](../../design/InfraFrontier.html#part07)与[验收测试](../../design/InfraFrontier.html#part19) |
 | 谁可以批准变更？ | [职责划分](../../design/InfraFrontier.html#part15)与[自主权限](../../design/InfraFrontier.html#part17) |
 | 如何衡量试点效果？ | [试点指标](../../design/InfraFrontier.html#part13)与[推广计划](../../design/InfraFrontier.html#part20) |

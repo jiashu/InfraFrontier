@@ -3,5 +3,5 @@ steps:
 - Freeze workload and noise budget
 - Verify correctness
 - Profile isolated bottleneck
-- Compare paired latency and throughput
+- Compare the agreed metrics on matched inputs
 - Confirm fallback and rollback
