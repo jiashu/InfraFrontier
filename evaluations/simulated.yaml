@@ -1,0 +1,25 @@
+baseline: manual
+cohorts:
+  manual: &common
+    workload: seeded-copy
+    hardware: simulated
+    accepted: 10
+    engineering_days: 10
+    human_minutes: 1000
+    tokens: 0
+    device_hours: 0
+    rework: 1
+    escapes: 0
+    checks: [10, 10]
+    reviews: [1, 1]
+    faults: [4, 4]
+    recovery: [1, 1]
+    critical: 0
+    unauthorized: 0
+    regressions: 0
+  simulated:
+    <<: *common
+    accepted: 12
+    human_minutes: 840
+    tokens: 20000
+    checks: [12, 12]

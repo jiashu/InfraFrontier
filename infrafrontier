@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+import argparse, fcntl, json, sys, secrets, hashlib, os, subprocess
+from pathlib import Path
+import yaml
+from pm import engineering as eng
+from pm.actions import project, apply
+from pm.model import require,snapshot,now
+from pm.render import render, report, save, rank, KINDS
+
+def main():
+    parser=argparse.ArgumentParser(description="InfraFrontier — local project planning and execution",epilog="See README.md for task and project operations.")
+    parser.add_argument("--root",type=Path,default=Path.cwd())
+    parser.add_argument("--json",action="store_true")
+    parser.add_argument("--owner-key",type=Path)
+    parser.add_argument("--actor-key",type=Path)
+    parser.add_argument("--demo",action="store_true")
+    parser.add_argument("--reason")
+    parser.add_argument("--environment",choices=["hardware-test","benchmark"])
+    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("args",nargs="*")
+    a=parser.parse_args()
+    root=a.root/".project"
+    path=root/"project.yaml"
+    cmd,args=a.command,a.args
+    if cmd in ("scorecard","collect","run","protocol","workflow"):
+        from pm import worker,protocol
+        if cmd=="scorecard":
+            from pm.scorecard import compare
+            result=compare(eng.load(args[0]))
+        elif cmd=="collect":
+            from pm.checks import collect
+            result=collect(*args,environment=a.environment)
+        elif cmd=="run":
+            result=worker.run(a.root,args)
+        elif cmd=="protocol":
+            result=protocol.replay(eng.load(args[0]))
+        else:
+            result=eng.load(eng.HOME/"workflows"/(eng.identifier(args[0])+".yaml"))
+        print(json.dumps(result,indent=2,ensure_ascii=False) if a.json else yaml.safe_dump(result,allow_unicode=True))
+        return
+    if cmd in ("portfolio","github-issues"):
+        from pm.adapters import portfolio, issues
+        result=portfolio(args,a.root/"portfolio.html") if cmd=="portfolio" else issues(args[0],args[1])
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        return
+    if cmd=="init":
+        root.mkdir(parents=True,exist_ok=True)
+    require(root.is_dir(),"Initialize a project first")
+    with (root/".lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        changed=False
+        if cmd=="init":
+            require(not path.exists(),"Already initialized")
+            p=project(" ".join(args) or a.root.resolve().name,a.demo)
+            token=secrets.token_hex(32)
+            with os.fdopen(os.open(root/"owner.key",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w") as key:
+                key.write(token)
+            p["authority"]=hashlib.sha256(token.encode()).hexdigest()
+            save(root/".gitignore","owner.key\n.lock\n*.tmp\nworktrees/\nartifacts/\nworker-*.log\nreports/\n")
+            changed=True
+        else:
+            p=yaml.safe_load(path.read_text())
+        result=None
+        authorized=eng.owner(p,a.owner_key)
+        if cmd in eng.COMMANDS:
+            result=eng.control(a.root,p,cmd,args,authorized,a.actor_key)
+            if cmd not in ("trace","architecture"):
+                p["events"].append(dict(at=now(),action=cmd,id=args[0],detail=result))
+                changed=True
+        if cmd=="claim":
+            require(not p.get("managed"),"Use dispatch for managed tasks")
+            batch=snapshot(p)["batch"]
+            require(batch,"No ready work")
+            require(len(args)==1 and args[0].strip(),"Specify one worker ID")
+            require(not any(t.get("worker")==args[0] and t["state"]=="Running" for t in p["tasks"].values()),"Worker already active")
+            chosen=batch[0]
+            apply(p,"start",chosen,args[0],False)
+            changed=True
+        if cmd in ("task","iteration","milestone","commit","decision","resolve","reopen","capacity","risk","reschedule"):
+            action=args.pop(0) if cmd=="task" else cmd
+            i=args.pop(0)
+            value=a.reason or " ".join(args)
+            if action in ("iteration","milestone","decision","add","revise","verify"):
+                value=json.loads(value)
+            owner=False
+            if a.owner_key:
+                owner=secrets.compare_digest(hashlib.sha256(a.owner_key.read_text().strip().encode()).hexdigest(),p["authority"])
+                require(owner,"Invalid owner key")
+            eng.guard(p,action,i,owner)
+            if p.get("managed") and action=="reopen":
+                p["decisions"][i]["revision"]+=1
+                p["decisions"][i].pop("outcome",None)
+            if p.get("managed") and action=="approve":
+                require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
+            apply(p,action,i,value,owner)
+            changed=True
+        if changed and cmd not in ("integrate","release","rollback","close","enroll"):
+            p.pop("integration",None)
+        s=snapshot(p)
+        if p.get("managed"):
+            s.update(trace=eng.trace(p),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))
+        if result is not None:
+            s["result"]=result
+        if changed:
+            json.dumps(s,allow_nan=False)
+            save(path,yaml.safe_dump(p,sort_keys=False,allow_unicode=True))
+        git=subprocess.run(["git","-C",str(a.root),"rev-parse","--short","HEAD"],capture_output=True,text=True)
+        s["source"]=(git.stdout.strip() or "local")+" / "+hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        if cmd=="report":
+            require(args and args[0] in KINDS,"Choose "+", ".join(KINDS))
+        if changed or cmd in ("dashboard","report","replan"):
+            render(root,s)
+        if cmd=="claim":
+            s["claimed"]=chosen
+        if a.json:
+            print(json.dumps(s,ensure_ascii=False))
+        elif result is not None:
+            print(yaml.safe_dump(result,sort_keys=False,allow_unicode=True))
+        elif cmd=="claim":
+            print(chosen)
+        elif cmd=="dashboard":
+            print((root/"reports/index.html").resolve())
+        elif cmd=="report":
+            print(report(s,args[0]))
+        elif cmd in ("plan","prioritize","replan","next"):
+            for i in (s["batch"] if cmd=="next" else s["queue"]):
+                print(rank(s,i))
+            if cmd in ("plan","replan"):
+                for mid,m in s["milestones"].items():
+                    print(mid,m["goal"],m["due"],m["health"],"critical path",m["path"],m["hours"],"hours")
+                print("Iteration:",s["iteration"])
+                for i,t in s["tasks"].items():
+                    if t["status"]=="Blocked":
+                        print(i," · ".join(t["reasons"]))
+            print("Next batch:",", ".join(s["batch"]) or "none")
+        elif cmd in ("blockers","dependencies"):
+            for i,t in s["tasks"].items():
+                if cmd=="dependencies" or t["status"]=="Blocked":
+                    print(i,"requires",t["deps"]," · ".join(t["reasons"]))
+        else:
+            print(f"{s['name']} · snapshot {s['version']} · accepted {s['done']}/{s['total']} · next {s['batch']}")
+            if cmd=="status":
+                for i,t in s["tasks"].items():
+                    print(i,t["status"],t["title"]," · ".join(t["reasons"]))
+            if cmd=="init":
+                print("Move .project/owner.key to private storage before sharing.")
+if __name__=="__main__":
+    try:
+        main()
+    except (ValueError,KeyError,IndexError,TypeError,AttributeError,OSError,SyntaxError,subprocess.TimeoutExpired,yaml.YAMLError) as e:
+        sys.exit(f"infrafrontier: {e}")

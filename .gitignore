@@ -1,0 +1,8 @@
+__pycache__/
+.project/owner.key
+.project/.lock
+.project/*.tmp
+.DS_Store
+.project/worktrees/
+.project/artifacts/
+.project/worker-*.log

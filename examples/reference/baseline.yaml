@@ -1,0 +1,21 @@
+milestones:
+  M1: {goal: "Reference copy", criteria: "Byte equality and no aliasing", due: "2027-06-30"}
+requirements:
+  FR-01:
+    revision: 1
+    owner: runtime-lead
+    source: SC-1
+    scenario: Copy one byte buffer without aliasing it
+    adr: ADR-01
+    contract: copy@1
+    acceptance: Mutating the source preserves copied bytes
+    checks: {contract: simulator}
+tasks:
+  T01:
+    title: Implement independent copy
+    milestone: M1
+    owner: implementer
+    requirements: [FR-01]
+    risk: R2
+    paths: [src/copy.py]
+    hours: 2

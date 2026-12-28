@@ -1,0 +1,129 @@
+# InfraFrontier managed engineering workflow
+
+Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the [pilot walkthrough](user-manual.html#try-the-planning-pilot). Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.
+
+## Reproduce a complete local cycle
+
+From the InfraFrontier checkout with Python 3.10+, Git and PyYAML installed, choose a directory that does not exist.
+
+```sh
+python3 examples/reference/demo.py /tmp/infrafrontier-example
+```
+
+The example creates a new Git repository, installs the runtime profile, approves a change from FR-01@1 to FR-01@2, runs a scoped worker, executes two byte-copy tests, rechecks the integrated revision and records release closure. It leaves the results in `project/.project/reports/index.html` under the chosen directory. Inspect the [baseline](../examples/reference/baseline.yaml), [proposal](../examples/reference/change.yaml) and [executable walkthrough](../examples/reference/demo.py) for concrete command arguments. One process plays all roles in this example. It contacts no external services.
+
+## Trust boundary
+
+Use a trusted coordinator and filesystem. A Git worktree separates file changes but shares repository metadata, objects, hooks and host privileges. It cannot contain a hostile process. Run only reviewed programs through `run` and `collect`. For untrusted changes use a separate sandbox or isolated CI runner without access to coordinator state, keys, private files or publishing credentials. Keep the protected policy and verifier outside worker control. Key checks establish possession of a local capability. People with direct write access to state or the CLI can bypass them.
+
+GitHub issue exports remain proposals. The bundled CI workflow tests this repository. The target project's CI service must supply independent evidence. InfraFrontier records approval, rollout and rollback decisions. Operating a production environment remains the release operator's responsibility.
+
+## Start a managed project
+
+Choose a fresh coordinator with Git initialized. Keep `.project/` on durable storage outside worker access, backed up together with its artifact archive. Use one coordinator directory for all CLI calls. Do not commit logs, keys, worktrees or reports. Keep state in a separate administrative revision history if needed. Updating the active source branch with administrative commits changes the baseline.
+
+```sh
+IF="$PWD/infrafrontier"
+ROOT=/path/to/project
+KEYS=/private/path/outside/project
+mkdir -m 700 "$KEYS"
+"$IF" --root "$ROOT" init "Runtime migration"
+mv "$ROOT/.project/owner.key" "$KEYS/owner"
+manage_project() {
+  "$IF" --root "$ROOT" --owner-key "$KEYS/owner" "$@"
+}
+manage_project bootstrap runtime
+```
+
+Select serving, framework, compiler, runtime, driver, simulator, kernel or collectives. Bootstrap preserves existing files. Inspect the profile, policy, templates, installed skills and input lock. After intentional edits regenerate the corresponding SHA-256 entries in `.engineering/inputs.lock.yaml` under owner review. Commit the installed files before importing the baseline. Keep the harness itself in a separate checkout.
+
+```sh
+manage_project baseline /path/to/reviewed-baseline.yaml
+manage_project enroll verifier ci "$KEYS/verifier"
+manage_project enroll reviewer review "$KEYS/reviewer"
+manage_project enroll operator release "$KEYS/operator"
+"$IF" --root "$ROOT" trace
+"$IF" --root "$ROOT" plan
+```
+
+Distribute each role key privately to its assigned custodian. Each key path must be new. Store backups separately. In later command examples, replace the role key path with the private path held by that operator. The example owner function illustrates owner operations only. Workers should have access to their task contracts and checkouts alone.
+
+## Baseline and planning
+
+Use stable identifiers. The baseline file contains requirements, milestones and tasks, plus optional decisions and capacity. The reference YAML is the smallest complete example.
+
+- Requirements carry a numeric revision, owner, source, scenario, ADR, contract, acceptance text and a mapping of check IDs to environments. Each required check applies to every task linked to that requirement. Split requirements where scopes differ. Use an approved numeric benchmark contract with workload, samples, unit and maximum for a lower-is-better measurement.
+- Tasks link to requirements and a milestone. Optional fields include deps, decisions, component, phase, epic, feature, priority, subtasks, hours, needs, risk, autonomy and budget. Paths are relative to the target checkout. Approval covers the full scope. Commit source changes only inside those paths.
+- R3 and R4 require owner approval after independent review. R4 requires a hardware check and device capacity. Protected paths and a critical path list come from the policy. The Python architecture checker enforces configured static import boundaries. Dynamic loading and non-Python dependencies require target-specific checks.
+- L0 prevents dispatch. L1 requires a trusted owner to handle submission. L2 permits local candidate commits. L3 and L4 never trigger automatic merge or deployment. Project policy caps task authority. The default is L2.
+- Use `workflow greenfield`, `workflow brownfield`, `workflow feature`, `workflow bugfix`, `workflow optimization` or `workflow bootstrap` to inspect the relevant steps. Check `next` before dispatch. In managed mode use `dispatch` or `run` instead of pilot `claim`.
+- Use owner commands `iteration ID JSON`, `capacity NAME COUNT`, `task priority ID P0`, `risk ID TEXT` and `reschedule M1 YYYY-MM-DD` to manage scheduling. The iteration budget is a planning constraint.
+
+## Decisions and change control
+
+Decisions in the baseline require question, owner and due. Use `manage_project decide D1 1 approve "rationale"`. For other outcomes replace `approve` with `reject` or `defer`. Rejection leaves the gate closed and increments the decision revision. Reopening invalidates affected results. The free-text pilot resolver is disabled for managed projects.
+
+Run `change propose CR1 proposal.yaml` against an existing requirement. The proposal includes the requirement ID, full proposed next revision, reason and rollback plan. A pending proposal blocks affected tasks and descendants. Recover running work first. Use `change amend CR1 replacement.yaml` to increment the proposal revision. The owner decides with `change approve CR1 2`, `change reject CR1 2` or `change withdraw CR1 2`. Approval rechecks the baseline, resets affected results and derives new checks. Rejection preserves the old requirement. Independent tasks remain available.
+
+## Dispatch and recovery
+
+```sh
+"$IF" --root "$ROOT" --json dispatch T01 worker-1
+"$IF" --root "$ROOT" checkpoint T01 LEASE_ID "reproducer and remaining work"
+"$IF" --root "$ROOT" finish T01 LEASE_ID
+```
+
+Dispatch creates a detached worktree, bringing in accepted dependency commits. Inspect the returned path, base, input commit and expiry. Keep the coordinator HEAD at its original baseline until all candidate reviews are complete. Commit only intended files in the worktree before finishing. A dirty checkout, protected change or stale lease prevents submission. Resolve dependency merge conflicts manually and inspect any retained worktrees before retrying.
+
+Alternatively, run `run T01 worker-1 -- EXECUTABLE ARG...` once for a ready task. The selected process receives its assignment through `INFRAFRONTIER_TASK` as JSON, runs in the worktree and must leave its work committed at L2. Output goes to a local worker log. This launches the explicit command with the current account's privileges. No coding service is selected automatically.
+
+After failure inspect `status`, the log and worktree. An expired lease blocks submission and keeps resources reserved until a human confirms the worker stopped. Use `recover T01 "observations"` and `task resume T01` with the owner key, then dispatch again. Each attempt uses a fresh worktree. Recover useful edits explicitly from the prior path. The attempt cap stops repeated failures. Reconcile an externally advanced base with `reconcile OLD_FULL_SHA` only after reviewing the new baseline. This invalidates all current task results. Worktrees and artifacts are retained for inspection.
+
+## Independent evidence
+
+Use a clean checkout and reviewed check plan outside it. Run `collect CHECKOUT PLAN OUTPUT` to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.
+
+```yaml
+revision: "FULL_GIT_SHA"
+requirements: {FR-01: 1}
+checks:
+  contract:
+    environment: simulator
+    argv: [python3, -m, unittest, tests.test_copy]
+    seconds: 120
+```
+
+Use a fresh output path. For example, run `"$IF" collect "$CHECKOUT" plan.yaml candidate.json` with CHECKOUT set to the clean candidate directory. For externally generated manifests each check must include environment, run ID, result equal to pass, readable artifact path and SHA-256. Hardware checks require device and driver identifiers. Benchmark checks require workload, unit, sample count and observed result. Independent CI must verify that metadata corresponds to the actual run. The coordinator checks the declared values and archive integrity.
+
+```sh
+"$IF" --root "$ROOT" --actor-key "$KEYS/verifier" attest T01 candidate.json
+"$IF" --root "$ROOT" --actor-key "$KEYS/reviewer" review T01 FULL_GIT_SHA
+```
+
+For R3 and R4 the owner must additionally run `task approve T01 FULL_GIT_SHA`. Reject with `task reject T01 "reason"` before acceptance or invalidate with `task invalidate T01 "reason"` after acceptance.
+
+## Integration and release
+
+Merge reviewed commits in the target repository while preserving ancestry. Rerun the required checks at the integrated SHA. The integration file contains `revision` and a `tasks` mapping from each task ID to its full evidence manifest for that SHA. Keep evidence files available to the coordinator.
+
+```sh
+"$IF" --root "$ROOT" --actor-key "$KEYS/verifier" integrate integrated.json
+"$IF" --root "$ROOT" --actor-key "$KEYS/operator" release v1 rollout.yaml
+"$IF" --root "$ROOT" --actor-key "$KEYS/operator" close v1 "observations"
+```
+
+The rollout file contains revision, scenario equal to pass, rollback, monitor and stop. Record `rollback v1 "observations"` instead of closure after an operator has rolled back. Rollback clears current integration authorization. Reverify the integrated revision before another release. Retain the integrated evidence and review the trace index under `.project/reports/trace.json`. The dashboard includes Trace, Changes, Workers and Releases for managed projects.
+
+## Evaluation
+
+```sh
+make test simulator-test
+./infrafrontier protocol examples/reference/pull.yaml
+./infrafrontier scorecard evaluations/simulated.yaml
+```
+
+The protocol checker replays a finite event trace. It does not establish hardware ordering or prove unbounded progress. The scorecard compares matched workload and hardware cohorts. Replace the simulated counts with measured data. A passing scorecard never authorizes a release.
+
+## Start the next cycle
+
+At an integrated HEAD with a closed release, use the owner command `cycle RELEASE_ID NEXT_BASELINE.yaml`. This archives the previous requirements, tasks, changes, decisions and milestones in project state. It preserves the actor registry, release history and audit events. The next cycle imports a complete reviewed baseline against the current Git revision. An open or rolled-back release cannot start a cycle.

@@ -1,0 +1,21 @@
+name: Decision request
+description: Resolve a revision-bound project decision
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Owner, deadline, question and proposal revision
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Alternatives, recommendation and consequences
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Evidence, affected requirements, blocked work and independent tasks
+    validations:
+      required: true

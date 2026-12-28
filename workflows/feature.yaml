@@ -1,0 +1,6 @@
+name: feature
+steps:
+- Elicit requirements and acceptance pairs
+- Review ADR and contract
+- Implement smallest tested slice
+- Recheck compatibility and integrate

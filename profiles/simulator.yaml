@@ -1,0 +1,14 @@
+checks:
+- negative-traces
+- replay
+- calibration
+component: simulator
+contracts:
+- event-order
+- causality
+- device-model
+skills:
+- architecture-review
+- component-contract
+- verify-async-protocol
+- performance-review

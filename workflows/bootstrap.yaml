@@ -1,0 +1,5 @@
+name: bootstrap
+steps:
+- Inventory build and test commands
+- Select profile and protect verification inputs
+- Create baseline and review task graph

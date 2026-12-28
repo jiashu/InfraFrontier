@@ -1,0 +1,7 @@
+name: optimization
+steps:
+- Freeze workload and noise budget
+- Verify correctness
+- Profile isolated bottleneck
+- Compare paired latency and throughput
+- Confirm fallback and rollback

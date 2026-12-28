@@ -1,0 +1,6 @@
+name: bugfix
+steps:
+- Capture failing seed
+- Add regression oracle
+- Repair within scope
+- Replay and check affected consumers

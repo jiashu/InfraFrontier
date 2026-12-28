@@ -1,0 +1,92 @@
+<!doctype html><meta charset=utf-8><title>InfraFrontier · milestone</title><style>body{max-width:900px;margin:4vw auto;padding:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 system-ui;color:#183449}</style><a href="index.html">Dashboard</a><pre># InfraFrontier · Transfer pilot · Simulated example — milestone
+
+Snapshot 17 · 2026-12-28T07:47:57+00:00 · simulated · no hardware results
+
+Accepted 3/11 committed · hours [13, 55]
+
+## Milestones
+
+- M1 Asynchronous transfer · At risk · 3/11 · due 2027-01-31 · T01–T11 accepted with device and performance evidence
+
+  Remaining critical path 33h · T05 → T07 → T08 → T09 → T10 → T11
+
+## Iteration
+
+Week 1 · 3/5 accepted · 21/24h planned · T01, T02, T03, T04, T05
+
+## Next allocation
+
+No ready work. Check pending reviews and blockers.
+
+## Blockers and decisions
+
+- T08 (runtime lead) · Requires T06, Requires T07, Decision D-07
+
+- T09 (simulator lead) · Requires T08
+
+- T10 (hardware lead) · Requires T09
+
+- T11 (performance lead) · Requires T10, Decision D-08
+
+- D-07 Runtime lead · Before T08 · Approve joint completion fallback?
+
+- D-08 Performance lead · Before T11 · Approve p99 measurement contract?
+
+## Capacity and risks
+
+Available {&#x27;agents&#x27;: 1, &#x27;devices&#x27;: 1, &#x27;reviewers&#x27;: 0} of {&#x27;agents&#x27;: 2, &#x27;devices&#x27;: 1, &#x27;reviewers&#x27;: 1}
+
+- R1 Confirm independent read completion evidence before enabling early reuse.
+
+Baseline T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11
+
+Added 
+
+Cancelled 
+
+## Execution
+
+- T01 Define publication and visibility · Done · architecture lead
+
+  demo-T01 · evidence {&#x27;contract&#x27;: &#x27;simulated/T01/contract&#x27;} · missing [] · reviewer independent verifier
+
+- T02 Reject invalid traces · Done · simulator lead
+
+  demo-T02 · evidence {&#x27;negative&#x27;: &#x27;simulated/T02/negative&#x27;} · missing [] · reviewer independent verifier
+
+- T03 Protect source leases · Done · runtime lead
+
+  demo-T03 · evidence {&#x27;leases&#x27;: &#x27;simulated/T03/leases&#x27;} · missing [] · reviewer independent verifier
+
+- T04 Deduplicate notifications · Review · runtime lead
+
+  demo-T04 · evidence {&#x27;epochs&#x27;: &#x27;simulated/T04/epochs&#x27;} · missing [] · reviewer pending
+
+- T05 Simulate reordered events · Running · simulator lead
+
+   · evidence {} · missing [&#x27;interleavings&#x27;] · reviewer pending
+
+- T06 Push completion · Backlog · runtime lead
+
+   · evidence {} · missing [&#x27;push&#x27;] · reviewer pending
+
+- T07 Pull release · Backlog · runtime lead
+
+   · evidence {} · missing [&#x27;pull&#x27;] · reviewer pending
+
+- T08 Gate early reuse · Blocked · runtime lead
+
+   · evidence {} · missing [&#x27;early&#x27;, &#x27;fallback&#x27;] · reviewer pending
+
+- T09 Randomize interleavings · Blocked · simulator lead
+
+   · evidence {} · missing [&#x27;seeds&#x27;] · reviewer pending
+
+- T10 Qualify device ordering · Blocked · hardware lead
+
+   · evidence {} · missing [&#x27;hardware&#x27;] · reviewer pending
+
+- T11 Compare bandwidth and p99 · Blocked · performance lead
+
+   · evidence {} · missing [&#x27;benchmark&#x27;] · reviewer pending
+</pre>

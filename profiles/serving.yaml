@@ -1,0 +1,15 @@
+checks:
+- replay
+- p99
+- first-token
+component: serving
+contracts:
+- admission
+- fairness
+- KV-capacity
+- cancellation
+skills:
+- architecture-review
+- component-contract
+- differential-check
+- performance-review

@@ -1,0 +1,70 @@
+"""Trusted test runner for pre-reviewed check plans. No evaluation of issue text."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import os
+import uuid
+from .model import require
+from .engineering import git, head, load, identifier
+from .render import save
+
+
+def architecture(root, policy, revision):
+    paths=git(root,"ls-tree","-r","--name-only","-z",revision).split("\0")
+    violations=[]
+    for path in paths:
+        if not path.endswith(".py"):
+            continue
+        banned={module for prefix,modules in policy.get("forbidden_imports",{}).items()
+                if path.startswith(prefix) for module in modules}
+        if not banned:
+            continue
+        module=ast.parse(git(root,"show",revision+":"+path),filename=path)
+        for node in ast.walk(module):
+            if isinstance(node,ast.Import):
+                names=[a.name for a in node.names]
+            elif isinstance(node,ast.ImportFrom):
+                names=[node.module or ""]+[(node.module+"." if node.module else "")+a.name for a in node.names]
+            else:
+                continue
+            if any(m in name.split(".") for name in names for m in banned):
+                violations.append(f"{path}:{node.lineno}")
+    require(not violations,"Architecture violations: "+", ".join(violations))
+
+
+def collect(directory,plan_path,out_path,environment=None):
+    directory=Path(directory).resolve()
+    out=Path(out_path).resolve()
+    require(not out.is_relative_to(directory),"Store evidence outside the tested checkout")
+    require(not out.exists(),"Select a new manifest path")
+    plan=load(plan_path)
+    if environment:
+        expected="hardware" if environment=="hardware-test" else environment
+        require(any(c["environment"]==expected for c in plan["checks"].values()),"Missing "+expected+" check")
+    require(plan["checks"],"Empty check plan")
+    sha=head(directory)
+    require(plan["revision"]==sha and not git(directory,"status","--porcelain"),"Expected clean tested revision")
+    results={}
+    out.parent.mkdir(parents=True,exist_ok=True)
+    env={k:v for k,v in os.environ.items() if k in ("PATH","LANG","TMPDIR","VIRTUAL_ENV")}
+    env["PYTHONDONTWRITEBYTECODE"]="1"
+    for name,info in plan["checks"].items():
+        identifier(name)
+        argv=info["argv"]
+        require(isinstance(argv,list) and argv and all(isinstance(a,str) for a in argv),"Provide an argument array")
+        run=uuid.uuid4().hex
+        path=out.parent/(run+".log")
+        with path.open("xb") as log:
+            log.write((json.dumps(dict(revision=sha,argv=argv))+"\n").encode())
+            log.flush()
+            proc=subprocess.run(argv,cwd=directory,stdout=log,stderr=subprocess.STDOUT,
+                                env=env,timeout=int(info.get("seconds",300)))
+        require(proc.returncode==0,"Check failed: "+str(path))
+        require(head(directory)==sha and not git(directory,"status","--porcelain"),"Check mutated the checkout")
+        results[name]=dict(info,run=run,artifact=str(path),result="pass",sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    data=dict(revision=sha,requirements=plan["requirements"],checks=results)
+    save(out,json.dumps(data,indent=2))
+    return data

@@ -1,0 +1,21 @@
+name: Engineering task
+description: Scope a change and its verification
+body:
+  - type: textarea
+    id: source
+    attributes:
+      label: Parent, requirement revisions, ADR and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Owner, risk, dependencies, writable paths and budget
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Required checks, environments and rollback
+    validations:
+      required: true

@@ -1,0 +1,18 @@
+contract: 3
+events:
+  - {event: publish, id: v1}
+  - {event: read, id: v1, reader: peer}
+  - {event: start, id: tx, mode: pull, source: v1, epoch: 2, grant: true, early: true, independent: true}
+  - {event: release, id: tx, epoch: 1, source: v1}
+  - {event: S, id: tx, epoch: 2}
+  - {event: release, id: tx, epoch: 2, source: v1}
+  - {event: V, id: tx, epoch: 2}
+  - {event: complete, id: tx, epoch: 2, actor: destination}
+  - {event: acquire, id: tx, epoch: 2, read_lease: true}
+  - {event: consume, id: tx, epoch: 2, read_lease: true}
+  - {event: close, id: v1}
+  - {event: exit, id: v1, reader: peer}
+  - {event: retire, id: v1}
+  - {event: drain, id: v1}
+  - {event: write_lease, id: v1, writer: producer}
+  - {event: overwrite, id: v1, writer: producer}

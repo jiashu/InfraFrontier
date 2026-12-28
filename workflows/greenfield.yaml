@@ -1,0 +1,7 @@
+name: greenfield
+steps:
+- Choose one scenario and measurable goals
+- Define boundary contracts
+- Build independent reference and negative test
+- Run end-to-end simulator slice
+- Qualify devices and concurrency

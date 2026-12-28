@@ -1,0 +1,15 @@
+checks:
+- reference
+- numerical
+- edge-cases
+component: framework
+contracts:
+- shape
+- stride
+- alias
+- dtype
+skills:
+- architecture-review
+- component-contract
+- differential-check
+- performance-review

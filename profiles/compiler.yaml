@@ -1,0 +1,15 @@
+checks:
+- differential
+- rewrite
+- compile-time
+component: compiler
+contracts:
+- IR
+- legality
+- layout
+- lowering
+skills:
+- architecture-review
+- component-contract
+- differential-check
+- performance-review

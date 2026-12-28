@@ -1,0 +1,14 @@
+checks:
+- reference
+- bandwidth
+- occupancy
+component: kernel
+contracts:
+- alignment
+- precision
+- memory-bounds
+skills:
+- architecture-review
+- component-contract
+- differential-check
+- performance-review

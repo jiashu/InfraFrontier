@@ -1,0 +1,12 @@
+requirement: FR-01
+reason: Support an empty input
+rollback: Revert both caller and library
+proposed:
+  revision: 2
+  owner: runtime-lead
+  source: SC-1
+  scenario: Copy a byte buffer including empty buffers
+  adr: ADR-02
+  contract: copy@2
+  acceptance: Preserve bytes and length for all inputs including zero bytes
+  checks: {contract: simulator, empty: simulator}

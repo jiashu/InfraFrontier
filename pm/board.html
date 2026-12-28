@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraFrontier · Project execution</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f42;background:#f2f5f7;font:14px/1.5 system-ui,sans-serif}
+header{background:#102f43;color:white;padding:28px 4vw 36px}main{padding:0 4vw 36px}
+h1{font-size:clamp(22px,3vw,36px);margin:8px 0}h2{font-size:21px;margin:24px 0 12px}
+small,label{font-size:12px;color:#53697b}header small{color:#acd9dc}header b{color:#78dfc9;letter-spacing:2px;font-size:11px}
+section,.card,details{border-radius:10px;background:white;border:1px solid #dae3e9;padding:16px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+#stats{margin-top:-18px}strong{display:block;font-size:24px}progress{width:100%;accent-color:#087e79}
+nav,#filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+select,button{font:inherit;padding:8px 12px;border:1px solid #cdd9e0;border-radius:7px;background:white;color:inherit;cursor:pointer}
+select{display:block;max-width:200px}button[aria-pressed=true]{background:#106a6c;color:white}
+#board{display:flex;overflow:auto;gap:12px;padding-bottom:14px}.lane{flex:1 0 220px;background:#e6ecf0;padding:10px;border-radius:10px}
+.lane>b{display:block;margin:0 0 10px}.lane details{margin:8px 0;padding:12px;border-left:3px solid #5489a8}
+.lane.Blocked details{border-left-color:#cf663b}.lane.Done details,.lane.Ready details{border-left-color:#118477}
+summary{cursor:pointer;font-weight:600}em{display:inline-block;font:600 11px system-ui;color:#0c6164;background:#e3f4f2;padding:2px 6px;border-radius:4px}
+p{margin:6px 0}.warning{color:#a64221}a{color:#08736c}article{margin-bottom:10px}details+details{margin-top:8px}
+</style>
+<header><b>InfraFrontier &nbsp; / &nbsp; PROJECT CONTROL</b><h1 id="name"></h1><small id="stamp"></small></header>
+<main><div class="grid" id="stats"></div><nav></nav><div id="view"></div></main>
+<script>
+const p=__SNAPSHOT__;
+const tasks=Object.values(p.tasks), $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list=a=>a.map(esc).join(' · ')||'—';
+const pairs=o=>Object.entries(o).map(([k,v])=>esc(k)+' × '+esc(v)).join(', ')||'—';
+const box=(a,b)=>'<section><small>'+esc(a)+'</small><strong>'+esc(b)+'</strong></section>';
+$('name').textContent=p.name;
+$('stamp').textContent='Snapshot '+p.version+'   /   '+p.generated+'   /   '+p.source;
+const blocked=tasks.filter(t=>t.status==='Blocked'), decisions=Object.entries(p.decisions);
+$('stats').innerHTML=box('Accepted / committed',p.done+' / '+p.total)+box('Accepted hours',p.effort?p.effort.join(' / '):'Unknown')+box('Running',tasks.filter(t=>t.status==='Running').length)+box('Blocked',blocked.length)+box('Open decisions',decisions.filter(([,d])=>!d.resolution).length)+box('Available agents',p.free.agents);
+function card(t){
+ const artifacts=Object.entries(t.evidence).map(([k,v])=>esc(k)+' '+(/^https?:\/\//i.test(v)?'<a rel="noreferrer" href="'+esc(v)+'">'+esc(v)+'</a>':esc(v))).join('<br>');
+ return '<details><summary><em>'+esc(t.priority)+'</em> '+esc(t.id)+'<p>'+esc(t.title)+'</p><small>'+list([t.owner,t.milestone,(t.hours??'?')+'h'])+'</small></summary>'+
+ '<p>'+list([t.epic,t.feature,t.phase,t.component,t.worker||t.owner,t.high?'High risk':'Standard'])+'</p>Requires '+list(t.deps)+'<br>Checks '+list(t.checks)+'<br>Resources '+pairs(t.needs)+'<br>Started '+esc(t.started||'—')+
+ (t.status==='Running'?' · '+Math.floor((Date.parse(p.generated)-Date.parse(t.started))/60000)+' min':'')+
+ '<p>'+list(t.subtasks)+'</p>'+esc(t.revision)+'<br>'+artifacts+'<p>Reviewer '+esc(t.reviewer||'Pending')+'</p></details>'+
+ (t.reasons.length?'<p class="warning">'+list(t.reasons)+'</p>':'');
+}
+const roadmap=()=>'<div class="grid">'+Object.entries(p.milestones).map(([k,m])=>'<section><em>'+esc(m.health)+'</em><h3>'+list([k,m.goal])+'</h3>'+esc(m.due)+' · '+m.done+'/'+m.total+'<progress max="'+(m.total||1)+'" value="'+m.done+'"></progress>'+esc(m.criteria)+'<p>Remaining critical path · '+(m.hours??'?')+'h</p>'+list(m.path)+'</section>').join('')+'</div>';
+const views={
+ Overview:()=>roadmap()+'<h2>Iteration · '+esc(p.iteration.id)+'</h2><section>'+p.iteration.done+'/'+p.iteration.tasks.length+' accepted · '+(p.iteration.planned??'?')+'/'+esc(p.iteration.hours)+'h planned · '+list(p.iteration.tasks)+'</section>'+'<h2>Next allocation</h2><div class="grid">'+(p.batch.map(i=>'<section>'+card(p.tasks[i])+'</section>').join('')||'No ready work')+'</div><h2>Risks and blockers</h2>'+Object.values(p.risks).map(v=>'<p>'+esc(v)+'</p>').join('')+blocked.map(t=>'<p>'+esc(t.id)+' · '+list(t.reasons)+'</p>').join(''),
+ Kanban:()=>'<div id="filters"></div><small id="count"></small><div id="board"></div>',
+ Roadmap:()=>roadmap()+'<h2>Scope</h2>Baseline '+list(p.baseline)+'<p>Added after commitment '+list(tasks.filter(t=>p.milestones[t.milestone].committed&&!p.baseline.includes(t.id)).map(t=>t.id))+'</p>',
+ Dependencies:()=>tasks.map(t=>'<article><b>'+esc(t.id)+'</b> ← '+list(t.deps)+' · '+t.unlocks+' downstream · '+list(t.reasons)+'</article>').join(''),
+ Resources:()=>'<section>Capacity '+pairs(p.capacity)+'<p>Free '+pairs(p.free)+'</p></section>'+tasks.filter(t=>t.status==='Running').map(card).join(''),
+ Decisions:()=>decisions.map(([k,d])=>'<section><b>'+list([k,d.question])+'</b><p>'+list([d.owner,d.due,d.resolution||'Open'])+'</p>Gates '+list(tasks.filter(t=>t.decisions.includes(k)).map(t=>t.id))+'</section>').join(''),
+ Quality:()=>tasks.map(t=>'<article>'+esc(t.id)+' · Missing '+list(t.checks.filter(k=>!t.evidence[k]))+card(t)+'</article>').join(''),
+ History:()=>p.events.slice().reverse().map(e=>'<article><small>'+esc(e.at)+'</small> '+list([e.action,e.id,JSON.stringify(e.detail)])+'</article>').join('')
+};
+if(p.trace){
+ views.Trace=()=>Object.entries(p.trace).map(([k,r])=>'<section><em>'+esc(k)+' @ '+esc(r.revision)+'</em> '+esc(r.owner)+'<h3>'+esc(r.scenario)+'</h3><p>'+list([r.source,r.adr,r.contract])+'</p><p>'+esc(r.acceptance)+'</p>Checks '+pairs(r.checks)+'<p>Tasks '+list(r.tasks)+' · Pending '+list(r.pending)+'</p></section>').join('');
+ views.Changes=()=>Object.entries(p.changes).map(([k,c])=>'<section><em>'+list([k,c.revision,c.state])+'</em><h3>'+esc(c.reason)+'</h3>'+esc(c.requirement)+' · '+esc(c.base.revision)+' → '+esc(c.proposed.revision)+'<p>Affected '+list(c.affected)+'</p>Rollback · '+esc(c.rollback)+'</section>').join('');
+ views.Workers=()=>tasks.filter(t=>t.lease).map(t=>'<section><em>'+list([t.id,t.status,t.risk,t.autonomy])+'</em> '+esc(t.worker)+'<p>Attempt '+esc(t.attempt)+' / '+esc(t.budget.attempts)+' · Lease ends '+esc(t.lease.expires)+'</p><p>'+esc(t.lease.path)+'</p><p>Checkpoint · '+esc(t.checkpoint?.note||'None')+'</p></section>').join('');
+ views.Releases=()=>'<section>Integrated revision · '+esc(p.integration?.revision||'Pending')+'</section>'+Object.entries(p.releases).map(([k,r])=>'<section><em>'+list([k,r.status])+'</em> '+esc(r.plan.revision)+'<p>Monitor · '+esc(r.plan.monitor)+'</p><p>Stop · '+esc(r.plan.stop)+'</p>Rollback · '+esc(r.plan.rollback)+'</section>').join('');
+}
+function board(){
+ const filters=['milestone','epic','component','owner','priority','high','status','blocker'];
+ const field=(t,k)=>k==='blocker'?t.reasons.map(s=>s.split(' ')[0]):[String(t[k])];
+ $('filters').innerHTML=filters.map(k=>'<label>'+k+'<select><option value="">All</option>'+[...new Set(tasks.flatMap(t=>field(t,k)))].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>').join('');
+ function draw(){
+ const subset=tasks.filter(t=>[...document.querySelectorAll('select')].every((s,i)=>!s.value||field(t,filters[i]).includes(s.value)));
+ $('count').textContent=subset.length+' of '+tasks.length+' tasks · Expand a card for evidence';
+ $('board').innerHTML=['Backlog','Ready','Running','Verification','Review','Blocked','Paused','Done','Cancelled'].map(k=>{
+ const items=subset.filter(t=>t.status===k);
+ return items.length?'<div class="lane '+k+'"><b>'+k+' · '+items.length+'</b>'+items.map(card).join('')+'</div>':'';
+ }).join('');
+ }
+ $('filters').onchange=draw; draw();
+}
+function show(k){
+ document.querySelector('nav').innerHTML=Object.keys(views).map(v=>'<button aria-pressed="'+(k===v)+'">'+v+'</button>').join('');
+ $('view').innerHTML=views[k]()||'No records';
+ if(k==='Kanban')board();
+}
+document.querySelector('nav').onclick=e=>{if(e.target.tagName==='BUTTON')show(e.target.textContent)};
+const links=document.createElement('p');
+links.innerHTML=['daily','weekly','milestone','management','engineering'].map(k=>'<a href="'+k+'.html">'+k+' report</a>').join(' &nbsp; / &nbsp; ');
+document.querySelector('main').append(links);
+show(Object.keys(views).find(k=>k.toLowerCase()===location.hash.slice(1))||'Overview');
+</script></html>

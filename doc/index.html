@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction · InfraFrontier</title><link rel="stylesheet" href="reader.css"></head>
+<body><nav aria-label="Document set"><b>InfraFrontier</b><a href="index.html" aria-current="page">Introduction</a><a href="InfraFrontier.html">Design</a><a href="user-manual.html">User manual</a><a href="implementation-status.html">Implementation status</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#what-infrafrontier-does">What InfraFrontier does</a><a href="#choose-your-starting-point">Choose your starting point</a><a href="#two-ways-to-use-the-harness">Two ways to use the harness</a><a href="#read-the-sample-board">Read the sample board</a><a href="#how-to-read-the-design">How to read the design</a></aside>
+<main><header><small>INFRAFRONTIER &nbsp; / &nbsp; DOCUMENTATION</small>
+<h1>Introduction</h1><p>Choose a workflow and explore the transfer example.</p></header>
+<section id="what-infrafrontier-does"><h2>What InfraFrontier does</h2><p>InfraFrontier helps a team decide what to work on next, track who owns each task and check which changes have evidence for acceptance. It runs locally from a command line and generates an offline Kanban board and reports.</p>
+<p>Consider a runtime team changing when a source buffer can be reused. The planner can identify which tasks depend on that decision. The managed workflow can also record the contract revision, run a worker in a separate Git worktree and require test results for that revision.</p>
+</section><section id="choose-your-starting-point"><h2>Choose your starting point</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>If you want to…</th>
+  <th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Explore project progress</td>
+  <td><a href="../examples/transfer/reports/index.html#kanban">Open the sample Kanban</a> or <a href="../examples/transfer/reports/weekly.html">read the weekly report</a>. Both use simulated data.</td>
+</tr>
+<tr>
+  <td>Plan work for an existing team</td>
+  <td><a href="user-manual.html#try-the-planning-pilot">Run the planning pilot</a> to create a backlog and check the next compatible tasks.</td>
+</tr>
+<tr>
+  <td>Follow a change through review</td>
+  <td><a href="user-manual.html#reproduce-a-complete-local-cycle">Run the local reference cycle</a> to see a Git change, checks and a recorded release decision.</td>
+</tr>
+<tr>
+  <td>Evaluate the architecture</td>
+  <td><a href="InfraFrontier.html#part15">Read the design</a> and compare it with <a href="implementation-status.html">implementation status</a>.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="two-ways-to-use-the-harness"><h2>Two ways to use the harness</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Capability</th>
+  <th>Planning pilot</th>
+  <th>Managed engineering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Project setup</td>
+  <td>Create tasks directly or load the transfer demo</td>
+  <td>Import a reviewed baseline in a Git project</td>
+</tr>
+<tr>
+  <td>Work assignment</td>
+  <td>Reserve a task for an external worker</td>
+  <td>Dispatch a scoped worktree or run a selected command</td>
+</tr>
+<tr>
+  <td>Acceptance</td>
+  <td>Record a revision, evidence references and reviewer name</td>
+  <td>Check role keys, revision bindings and archived artifacts</td>
+</tr>
+<tr>
+  <td>Recovery</td>
+  <td>Inspect and return an abandoned task to the queue</td>
+  <td>Inspect checkpoints and reclaim an expired lease with owner approval</td>
+</tr>
+<tr>
+  <td>Delivery</td>
+  <td>Track accepted work</td>
+  <td>Record integration, release and rollback decisions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a separate root for each workflow. The coordinator stores state in <code>.project/project.yaml</code> and generates reports under <code>.project/reports/</code>. Workers sharing a project must coordinate through the same directory.</p>
+</section><section id="read-the-sample-board"><h2>Read the sample board</h2><p>The <a href="../examples/transfer/reports/index.html">transfer snapshot</a> shows <strong>3 of 11 tasks accepted</strong>. T04 awaits review and T05 is running. D-07 blocks T08 and its dependent work. No new task is ready. The next useful action is to review T04 or resolve the open contract question.</p>
+<p>A fresh demo starts at <strong>0 of 11</strong>. After T01 is accepted, the planner recommends T02 and T03 for two available agent slots. The <a href="InfraFrontier.html#part21">design walkthrough</a> explains the ranking.</p>
+</section><section id="how-to-read-the-design"><h2>How to read the design</h2><p>The bilingual guide combines engineering rationale, proposed architecture and examples. For working commands use the <a href="user-manual.html">user manual</a>. For the boundary between available features and proposed integrations see <a href="implementation-status.html">implementation status</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Design question</th>
+  <th>Sections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>How do we define the system and its boundaries?</td>
+  <td><a href="InfraFrontier.html#part03">Architecture views</a> and <a href="InfraFrontier.html#part04">infrastructure layers</a></td>
+</tr>
+<tr>
+  <td>How do requirements become verifiable work?</td>
+  <td><a href="InfraFrontier.html#part06A">Task decomposition</a>, <a href="InfraFrontier.html#part06B">evidence</a> and <a href="InfraFrontier.html#part06D">changes</a></td>
+</tr>
+<tr>
+  <td>What must the transfer protocol guarantee?</td>
+  <td><a href="InfraFrontier.html#part07">Asynchronous transfer</a> and <a href="InfraFrontier.html#part19">acceptance tests</a></td>
+</tr>
+<tr>
+  <td>Who can approve a change?</td>
+  <td><a href="InfraFrontier.html#part15">Ownership</a> and <a href="InfraFrontier.html#part17">autonomy</a></td>
+</tr>
+<tr>
+  <td>How do we evaluate adoption?</td>
+  <td><a href="InfraFrontier.html#part13">Pilot and measurement</a> and <a href="InfraFrontier.html#part20">rollout</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="index.html">Documentation home</a></footer></main></div></body></html>

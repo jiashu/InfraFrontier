@@ -1,0 +1,7 @@
+name: brownfield
+steps:
+- Inventory callers and device assumptions
+- Freeze characterization tests and baselines
+- Isolate backend behind stable API
+- Replay isolated implementations
+- Stage rollout and rehearse rollback
