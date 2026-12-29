@@ -18,7 +18,7 @@ from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "deployment-result guidance-import guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
+COMMANDS = "rotate revoke deployment-result guidance-import guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -488,11 +488,23 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
     if cmd=="change":
         require(head(root)==p["base"],"Stale change base")
         return change(p,args,authorized)
-    if cmd=="enroll":
+    if cmd=="revoke":
         require(authorized,"Owner key required")
-        name,kind,path=args
+        name,reason=args
+        require(name in p["actors"] and reason.strip(),"Choose an active actor and provide a reason")
+        kind=p["actors"].pop(name)["role"]
+        p.setdefault("retired",[]).append(name)
+        return dict(actor=name,role=kind,reason=reason.strip())
+    if cmd in ("enroll","rotate"):
+        require(authorized,"Owner key required")
+        if cmd=="rotate":
+            name,path=args
+            kind=p["actors"][name]["role"]
+        else:
+            name,kind,path=args
+            require(name not in p["actors"] and name not in p.get("retired",[]),"Invalid or duplicate actor")
         identifier(name)
-        require(kind in ("review","ci","release") and name not in p["actors"],"Invalid or duplicate actor")
+        require(kind in ("review","ci","release"),"Invalid or duplicate actor")
         require(not any(t.get("worker")==name or t["owner"]==name for t in p["tasks"].values()),"Actor must be independent")
         target=Path(path).resolve()
         require(not target.is_relative_to(root),"Keep keys outside the project")

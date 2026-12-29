@@ -17,13 +17,18 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd=="restore-check":
+        from pm.archive import drill
+        require(len(args)==2,"Provide the backup directory and expected manifest digest")
+        print(json.dumps(drill(*args),indent=2))
+        return
     if cmd=="advise":
         from pm.advice import advise
         result=advise(a.root,args)
@@ -141,6 +146,11 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="backup":
+            from pm.archive import backup
+            require(authorized and len(args)==1,"Provide the owner key and a new backup directory")
+            print(json.dumps(backup(a.root.resolve(),p,args[0]),indent=2))
+            return
         if cmd=="deployment-export":
             from pm.deployment import export
             eng.role(p,a.actor_key,"release")
@@ -185,7 +195,7 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("integrate","release","rollback","close","deployment-result","enroll","guidance","guidance-import"):
+        if changed and cmd not in ("integrate","release","rollback","close","deployment-result","enroll","rotate","revoke","guidance","guidance-import"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):
