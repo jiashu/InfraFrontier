@@ -14,15 +14,17 @@ def main():
     parser.add_argument("--owner-key",type=Path)
     parser.add_argument("--actor-key",type=Path)
     parser.add_argument("--demo",action="store_true",help="Load the optional asynchronous transfer example at init")
+    parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect runtime run-ready run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
-    if cmd in ("scorecard","collect","run","protocol","workflow"):
+    require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd in ("runtime","run-ready","scorecard","collect","run","protocol","workflow"):
         from pm import worker
         if cmd=="scorecard":
             from pm.scorecard import compare
@@ -31,7 +33,12 @@ def main():
             from pm.checks import collect
             result=collect(*args,environment=a.environment)
         elif cmd=="run":
-            result=worker.run(a.root,args)
+            result=worker.run(a.root,args,a.runtime)
+        elif cmd=="runtime":
+            result=worker.runtime(a.root,args)
+        elif cmd=="run-ready":
+            require(not args,"Unexpected run-ready arguments")
+            result=worker.run_ready(a.root,a.runtime)
         elif cmd=="protocol":
             from examples.transfer import protocol
             result=protocol.replay(eng.load(args[0]))

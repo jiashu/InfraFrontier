@@ -13,6 +13,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Project setup and skills | Local | One generic profile, eight subsystem profiles, six workflow outlines and nineteen shared skills. The transfer skill lives with its example. Bootstrap installs reviewed files in a target checkout. Workflow outlines guide the operator. |
 | Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
 | Worker execution and recovery | Local | Explicit programs, isolated Git worktrees, lease expiry, attempt budgets and checkpoints. An owner recovers abandoned work after inspecting side effects. |
+| Agent runtimes | Partial | Native, DSH and Codex local workers with named selection, batch execution and inspection. [Scripted comparisons](runtimes.md) exercise integration. Live model quality and remote infrastructure remain unverified. |
 | Architecture policy | Partial | Scope and protected-path checks plus selected Python import rules. Dynamic imports and other languages need project-specific verification. [Checker](../../pm/checks.py) |
 | Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../../tests/test_controls.py) |
 | Optional transfer example | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../../tests/test_protocol.py) |
@@ -22,7 +23,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 
 ## Verification record
 
-The local verification run covered **29 passing unit and integration tests**. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The DSH-enabled run passed **42 tests**. The base installation passed 41 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
 Reproduce the checks from the repository root after [installing the CLI dependencies](../user/en/quick-start.html#install-and-check-the-cli). Choose an unused directory for the demo.
 

@@ -229,13 +229,30 @@ def check_diff(root,p,t,sha):
     from .checks import architecture
     architecture(root,p["policy"],sha)
     paths=changed_paths(root,t["lease"]["input_commit"],sha)
+    validate_paths(p,t,paths)
+    return sorted(paths)
+
+
+def validate_paths(p,t,paths):
     require(paths,"No committed changes")
     for name in paths:
         require(any(Path(name).is_relative_to(a) for a in t["paths"]),"Outside task scope: "+name)
         require(Path(name).parts[0] not in p["policy"]["protected"],"Protected change")
         if any(name.startswith(x) for x in p["policy"]["critical"]):
             require(t["risk"]=="R4","Reclassify critical change as R4")
-    return sorted(paths)
+
+
+def commit_scoped(directory,p,t,i):
+    require(head(directory)==t["lease"]["input_commit"],"Unexpected agent commit")
+    paths=set()
+    for args in (("diff","HEAD","--no-renames","--name-only","-z"),
+                 ("ls-files","--others","--exclude-standard","-z")):
+        paths.update(filter(None,git(directory,*args).split("\0")))
+    validate_paths(p,t,paths)
+    git(directory,"--literal-pathspecs","add","-A","--",*sorted(paths))
+    staged=set(filter(None,git(directory,"diff","--cached","--no-renames","--name-only","-z").split("\0")))
+    validate_paths(p,t,staged)
+    git(directory,"commit","-qm","Implement "+i+" via InfraFrontier")
 
 
 def dispatch(root,p,i,worker):
@@ -437,6 +454,10 @@ def control(root,p,cmd,args,authorized,key):
             t["checkpoint"]=dict(at=now(),revision=sha,note=args[2],path=str(directory))
             return t["checkpoint"]
         require(min(t["autonomy"],p["policy"]["autonomy"])>="L2" or authorized,"L1 requires owner handoff for a commit")
+        if args[2:]==["commit-scoped"]:
+            commit_scoped(directory,p,t,i)
+            sha=head(directory)
+            check_lease(p,t,args[1])
         require(not git(directory,"status","--porcelain"),"Commit all intended files before submission")
         t["diff"]=check_diff(root,p,t,sha)
         apply(p,"submit",i,sha,False)

@@ -1,0 +1,24 @@
+# Copy to .project/runtimes.yaml after reviewing. Supply credentials outside this file.
+# default_runtime: native
+execution:
+  max_parallel_tasks: 2
+  max_model_calls: 40
+  max_tool_calls: 100
+  max_tokens: 64000
+runtimes:
+  native:
+    enabled: false
+    provider: openai-compatible
+    base_url: https://api.deepseek.com
+    model: deepseek-v4-flash
+    credential_env: DEEPSEEK_API_KEY
+    checks: {}
+  dsh:
+    enabled: false
+    profile: sdk
+    permission_mode: workspace-write
+    base_url: https://api.deepseek.com
+    model: deepseek-v4-flash
+    credential_env: DEEPSEEK_API_KEY
+  codex:
+    enabled: false

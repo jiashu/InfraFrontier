@@ -71,6 +71,24 @@ manage_project enroll operator release "$KEYS/operator"
 
 失败后检查 `status`、日志和工作树。租约过期后禁止提交，资源仍保持预留，直至人工确认执行者已经停止。负责人依次执行 `recover T01 "observations"` 和 `task resume T01`，然后重新分派。每次尝试都会新建工作树，请从旧路径手动恢复有用改动。尝试次数受预算限制。外部变更推进了基线时，先审核新版本，再用 `reconcile OLD_FULL_SHA` 协调。此操作会使所有当前任务结果失效。工作树和产物会保留供检查。
 
+### 具名运行时
+
+在可信的本地项目中，将 InfraFrontier 仓库的 `examples/runtimes.yaml` 复制到 `$ROOT/.project/runtimes.yaml`。启用前先审核服务地址和检查程序，仅为选定的运行时设置 `enabled: true`。通过父进程环境变量提供凭据。DSH 需要在同一 Python 环境中执行 `python3 -m pip install -r requirements-dsh.txt`。Codex 需要安装并登录 CLI。原生适配器仅使用 Python 标准库。
+
+```sh
+"$IF" runtime list
+"$IF" --root "$ROOT" runtime doctor native
+"$IF" --root "$ROOT" --runtime native run T01 worker-1
+"$IF" --root "$ROOT" runtime inspect T01
+"$IF" --root "$ROOT" --runtime dsh run-ready
+```
+
+以上命令分别演示独立操作。`run-ready` 按配置的并行上限分批执行就绪任务，遇到失败或 L1 移交时在本批结束后停止。可显式指定运行时，也可设置 `default_runtime`。`--` 后的命令仍使用原有的程序执行方式，不能同时指定 `--runtime`。
+
+具名智能体保留未提交的修改。L2 及以上由协调器检查路径、生成本地提交并按既有流程送验。L1 必须由负责人接手。发生失败时，请先检查执行记录和保留的工作树，再由负责人恢复任务。新尝试使用新的租约和会话。
+
+模型服务会收到任务及仓库上下文。工作树共享 Git 元数据，程序使用当前账号权限。请将凭据及独立评审系统与执行环境隔离。SDK 历史可能包含敏感源码和工具输出，请限制对 `.project/artifacts/runtimes/` 的访问。
+
 ## 独立验证证据
 
 使用干净的仓库副本，将审核过的检查计划放在副本之外。下面以 CI 契约检查为例，请按项目实际情况替换检查名、环境、版本和命令。运行 `collect CHECKOUT PLAN OUTPUT` 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。

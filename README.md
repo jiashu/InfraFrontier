@@ -20,6 +20,10 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 Use `init` for a blank planner. For managed engineering, follow the [setup instructions](doc/user/en/managed-workflow.html#start-a-managed-project) and use `bootstrap generic` or a subsystem profile. Define the task graph, resources, check environments and repository policy for your project. See [project configuration](doc/design/architecture.md).
 
+## Agent runtimes
+
+Use [named runtimes](doc/design/runtimes.md) to run native, DeepSeek Harness or Codex workers. Copy the [disabled example](examples/runtimes.yaml) to the managed project's `.project/runtimes.yaml` and enable the desired adapters. Existing explicit workers require no configuration.
+
 ## Optional examples
 
 [Inspect the simulated Kanban](examples/transfer/reports/index.html#kanban) or run a local engineering cycle. Use Python 3.10+, Git and a virtual environment on macOS or Linux. Choose a new output directory.

@@ -1,0 +1,32 @@
+# Runtime integration decision
+
+Keep scheduling, scope, leases, Git submission and evidence in InfraFrontier. Run one adapter process per attempt. This lets the coordinator survive provider changes and use the same acceptance rules with shell workers, native model calls, DeepSeek Harness and Codex. See the [comparative survey](harness-survey.md) and [example configuration](../../examples/runtimes.yaml).
+
+## Worker contract
+
+The existing executable path receives the original task and requirements JSON in `INFRAFRONTIER_TASK` and owns its commits. Named runtimes receive a task context and ephemeral options through a pipe. The controller supplies the worktree input commit including prerequisites. The named runtime leaves edits against that commit. The coordinator rechecks its lease, autonomy, write scope, staged paths, clean revision and architecture before submission. A submitted revision still needs independent evidence and review.
+
+Inspect per-lease JSONL in `.project/artifacts/runtimes/` with `runtime inspect TASK`. Events record starts, usage where reported, session IDs, execution outcomes and handoffs. They omit prompts, tool content and API keys. DSH stores separate private SDK state alongside events. Native model messages live in memory for the attempt. Inspection does not resume work. A failed worker may have left external side effects. Follow [owner recovery](execution.md) and explicitly transfer useful edits to a new worktree.
+
+| Backend | Setup and limits |
+|---|---|
+| subprocess | Explicit argv, existing log and commit contract. Only the lease bounds execution. |
+| native | OpenAI-compatible non-streaming chat completions. Requires tool calling and total token usage. Exact text patches, tracked-file search, reads and configured checks. Calls and tools are bounded before execution. Usage is charged after each response. |
+| dsh | Optional pinned Python SDK and bundled runtime. Standard SDK profile, per-attempt home, workspace-write, explicit approval denial. Budgets use observed session events. |
+| codex | Installed signed-in Codex CLI with JSON events, workspace-write and no interactive approvals. Tool and token limits are checked from reported events. Its CLI does not expose individual model request counts. |
+
+Token and event limits cannot guarantee a provider spend cap. Set quotas at the provider. Native `checks` maps names to reviewed argument arrays. Their outputs can be sent to the model. These checks carry no CI authority. Worktrees provide no host isolation. Run only trusted programs in a dedicated account with a restricted home and no reviewer secrets. Keep local configuration, model endpoints and executable search paths under operator control.
+
+## Reproducing the comparison
+
+Run from the repository root in a fresh environment with the optional SDK. Add `--include-codex` only with an installed Codex CLI. The scripted run uses loopback API fixtures, an isolated Codex home and simulated reviewer roles. It exercises real adapters and Git submissions. Its reference responses deliberately supply the correct solution. Success measures integration and says nothing about model quality.
+
+```sh
+python3 -m pip install -r requirements.txt -r requirements-dsh.txt
+python3 -m unittest discover -v
+python3 -m evaluations.pilot /tmp/infrafrontier-scripted --jobs 4 --include-codex
+```
+
+Choose a new private directory per run. The twelve CPU exercises cover indexing, layout, integer operations, ordering and buffer calculations. The default runs three repetitions in seeded random order. Each trial records the input, candidate, usage and elapsed time including setup. Inspect `trials.jsonl`, `summary.json` and individual manifests. This pilot does not measure GPU performance or exercise a real release.
+
+For an opt-in live comparison, enable two or more providers in a private configuration copied from the example. Use `--live-config PATH` instead of `--include-codex`. This sends prompts to configured services, can incur charges and **executes generated code locally**. Use a disposable, isolated machine. Keep fixture settings out of live configurations. Run one case first with `--case alignment --repeats 1`. For engineering outcomes use the separate `scorecard` command with measured reviewer time, costs, attempt counts and recovery coverage. Keep failure counts even when accepted changes are zero.

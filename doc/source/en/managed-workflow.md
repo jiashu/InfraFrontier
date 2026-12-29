@@ -71,6 +71,24 @@ Alternatively, run `run T01 worker-1 -- EXECUTABLE ARG...` once for a ready task
 
 After failure inspect `status`, the log and worktree. An expired lease blocks submission and keeps resources reserved until a human confirms the worker stopped. Use `recover T01 "observations"` and `task resume T01` with the owner key, then dispatch again. Each attempt uses a fresh worktree. Recover useful edits explicitly from the prior path. The attempt cap stops repeated failures. Reconcile an externally advanced base with `reconcile OLD_FULL_SHA` only after reviewing the new baseline. This invalidates all current task results. Worktrees and artifacts are retained for inspection.
 
+### Named runtimes
+
+For trusted local projects, copy `examples/runtimes.yaml` from the InfraFrontier checkout to `$ROOT/.project/runtimes.yaml`. Review endpoints and check programs before enabling them. Set `enabled: true` only on the selected runtime. Supply the named credential through the parent process environment. DSH requires `python3 -m pip install -r requirements-dsh.txt` in the same environment. Codex requires an installed, signed-in CLI. The native adapter uses Python's standard library.
+
+```sh
+"$IF" runtime list
+"$IF" --root "$ROOT" runtime doctor native
+"$IF" --root "$ROOT" --runtime native run T01 worker-1
+"$IF" --root "$ROOT" runtime inspect T01
+"$IF" --root "$ROOT" --runtime dsh run-ready
+```
+
+These commands illustrate separate operations. `run-ready` repeatedly launches independent eligible tasks up to the configured batch limit. It stops after a failed batch or L1 handoff. Choose a named runtime explicitly or set `default_runtime`. A command after `--` selects the original executable worker. Do not combine it with `--runtime`.
+
+Named agents leave uncommitted edits. At L2 and above the coordinator checks the paths, creates a local commit and submits it through the normal gates. L1 always leaves the edits to the owner. On failure inspect the recorded attempt and retained worktree before owner recovery. A fresh attempt has a new lease and session.
+
+The provider receives task and repository context. Worktrees share Git metadata and run with local user privileges. Keep credentials and independent review infrastructure outside the worker's reach. Restrict access to `.project/artifacts/runtimes/` because SDK history may contain sensitive source and tool output.
+
 ## Independent evidence
 
 Use a clean checkout and reviewed check plan outside it. The sample below illustrates a CI contract check. Substitute the check name, environment, revision and command from your project. Run `collect CHECKOUT PLAN OUTPUT` to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.

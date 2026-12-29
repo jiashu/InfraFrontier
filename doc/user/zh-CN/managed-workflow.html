@@ -47,6 +47,17 @@ manage_project enroll operator release &quot;$KEYS/operator&quot;
 <p>分派会创建分离 HEAD 的 Git 工作树，并合入已验收的依赖提交。查看返回的路径、基线、输入提交和过期时间。将 LEASE_ID 替换为实际租约编号。在全部候选评审完成前，保持协调端 HEAD 位于原基线。结束任务前，在工作树中仅提交预期文件。工作树未清理、修改受保护文件或租约过期都会阻止提交。依赖合并冲突须手动解决，重试前请检查保留的工作树。</p>
 <p>也可以对就绪任务运行一次 <code>run T01 worker-1 -- EXECUTABLE ARG...</code>。进程从 <code>INFRAFRONTIER_TASK</code> 读取 JSON 格式的任务，在分配的工作树中运行，L2 下应自行提交工作。输出写入本地执行日志。命令使用当前账号权限，工具不会自动选择编码服务。</p>
 <p>失败后检查 <code>status</code>、日志和工作树。租约过期后禁止提交，资源仍保持预留，直至人工确认执行者已经停止。负责人依次执行 <code>recover T01 &quot;observations&quot;</code> 和 <code>task resume T01</code>，然后重新分派。每次尝试都会新建工作树，请从旧路径手动恢复有用改动。尝试次数受预算限制。外部变更推进了基线时，先审核新版本，再用 <code>reconcile OLD_FULL_SHA</code> 协调。此操作会使所有当前任务结果失效。工作树和产物会保留供检查。</p>
+<h3>具名运行时</h3>
+<p>在可信的本地项目中，将 InfraFrontier 仓库的 <code>examples/runtimes.yaml</code> 复制到 <code>$ROOT/.project/runtimes.yaml</code>。启用前先审核服务地址和检查程序，仅为选定的运行时设置 <code>enabled: true</code>。通过父进程环境变量提供凭据。DSH 需要在同一 Python 环境中执行 <code>python3 -m pip install -r requirements-dsh.txt</code>。Codex 需要安装并登录 CLI。原生适配器仅使用 Python 标准库。</p>
+<pre><code class="language-sh">&quot;$IF&quot; runtime list
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime doctor native
+&quot;$IF&quot; --root &quot;$ROOT&quot; --runtime native run T01 worker-1
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime inspect T01
+&quot;$IF&quot; --root &quot;$ROOT&quot; --runtime dsh run-ready
+</code></pre>
+<p>以上命令分别演示独立操作。<code>run-ready</code> 按配置的并行上限分批执行就绪任务，遇到失败或 L1 移交时在本批结束后停止。可显式指定运行时，也可设置 <code>default_runtime</code>。<code>--</code> 后的命令仍使用原有的程序执行方式，不能同时指定 <code>--runtime</code>。</p>
+<p>具名智能体保留未提交的修改。L2 及以上由协调器检查路径、生成本地提交并按既有流程送验。L1 必须由负责人接手。发生失败时，请先检查执行记录和保留的工作树，再由负责人恢复任务。新尝试使用新的租约和会话。</p>
+<p>模型服务会收到任务及仓库上下文。工作树共享 Git 元数据，程序使用当前账号权限。请将凭据及独立评审系统与执行环境隔离。SDK 历史可能包含敏感源码和工具输出，请限制对 <code>.project/artifacts/runtimes/</code> 的访问。</p>
 </section><section id="independent-evidence"><h2>独立验证证据</h2><p>使用干净的仓库副本，将审核过的检查计划放在副本之外。下面以 CI 契约检查为例，请按项目实际情况替换检查名、环境、版本和命令。运行 <code>collect CHECKOUT PLAN OUTPUT</code> 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。</p>
 <pre><code class="language-yaml">revision: &quot;FULL_GIT_SHA&quot;
 requirements: {FR-01: 1}

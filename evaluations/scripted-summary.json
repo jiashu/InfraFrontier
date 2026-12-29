@@ -1,0 +1,34 @@
+{
+  "scripted": true,
+  "simulated_review": true,
+  "cohorts": {
+    "native": {
+      "attempts": 36,
+      "accepted": 36,
+      "acceptance_rate": 1.0,
+      "failures": {},
+      "total_seconds": 42.798
+    },
+    "dsh": {
+      "attempts": 36,
+      "accepted": 36,
+      "acceptance_rate": 1.0,
+      "failures": {},
+      "total_seconds": 84.714
+    },
+    "codex": {
+      "attempts": 36,
+      "accepted": 36,
+      "acceptance_rate": 1.0,
+      "failures": {},
+      "total_seconds": 76.518
+    }
+  },
+  "tasks": 12,
+  "repeats": 3,
+  "parallelism": 4,
+  "dsh_sdk": "0.3.0rc2",
+  "codex_cli": "0.180.0",
+  "date": "2026-12-29",
+  "description": "Loopback scripted integration checks. Timing includes local setup. No live model measurements."
+}
