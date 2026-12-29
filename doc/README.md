@@ -40,3 +40,22 @@ python3 doc/build.py --check
 Commit the generated portal, user pages and redirects with their sources. The [validation workflow](../.github/workflows/validate.yml) runs the check. It compares generated output, bilingual examples and CLI signatures, parses YAML and shell examples, checks command names against the executable and validates local document links. It cannot verify remote sites or the meaning of translations.
 
 For a manual smoke test, open the portal from disk, search for `deployment-result`, filter to Chinese, open a result and switch languages. Verify that the corresponding section remains selected. Follow the first two exercises in [Practical tutorials](source/en/tutorials.md) using a fresh temporary directory.
+
+## Publish to GitHub Pages
+
+The [online portal](https://jiashu.github.io/InfraFrontier/) serves the same guides and search as the offline edition. [Publish documentation](https://github.com/jiashu/InfraFrontier/actions/workflows/pages.yml) runs on pushes to main and accepts manual dispatch from main. The repository administrator selects **GitHub Actions** under [Settings → Pages → Build and deployment](https://github.com/jiashu/InfraFrontier/settings/pages) once.
+
+To preview the artifact from a clean checkout at the intended commit, run these commands after installing the dependencies above.
+
+```sh
+python3 doc/build.py --check
+SITE="$(mktemp -d)/site"
+python3 doc/publish.py "$SITE"
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$SITE"
+```
+
+Open [the local preview](http://127.0.0.1:8000/). The publisher requires a new directory. It stages the guides, historical design study, redirects, search assets and simulated dashboard. Markdown and source references open on GitHub at the deployed commit. Keep real project reports and private material out of the tracked example directory.
+
+The build checks local links, search targets and repository paths before uploading. The deployment job compares the public [revision marker](https://jiashu.github.io/InfraFrontier/revision.txt) with the workflow commit and requests the portal and both introductions. If deployment fails, inspect the workflow run, Pages source and environment protection rules. After correcting settings, rerun the workflow on main. To roll back a documentation regression, revert the affected changes through review and publish the corrected main revision.
+
+在线文档随 main 分支推送自动发布。首次启用时，管理员在仓库的 Pages 设置中选择 GitHub Actions。可在工作流页面查看构建、部署与线上验证结果。线上版本标识应与发布提交一致。

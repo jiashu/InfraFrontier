@@ -8,7 +8,7 @@ Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. P
 
 ## Documentation
 
-[Offline documentation · 文档中心](doc/index.html) · [Document directory](doc/README.md)
+[Online documentation · 在线文档](https://jiashu.github.io/InfraFrontier/) · [Offline documentation · 文档中心](doc/index.html) · [Document directory](doc/README.md)
 
 Read the Markdown guides on GitHub or open `doc/index.html` locally to search both languages offline.
 
