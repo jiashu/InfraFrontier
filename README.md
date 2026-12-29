@@ -2,7 +2,9 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
-[Release guide for v3.5 through v4.0](doc/design/releases.md)
+**v4.0** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+
+Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. Production qualification remains pending.
 
 ## Documentation
 

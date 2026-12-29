@@ -247,3 +247,14 @@ make test
 ## 开始下一周期
 
 协调端 HEAD 处于已集成版本且发布已关闭后，负责人可执行 `cycle RELEASE_ID NEXT_BASELINE.yaml`。系统归档上一周期的需求、任务、变更、决策和里程碑，保留角色注册表、发布历史与审计事件。新周期针对当前 Git 版本导入完整且已审核的基线。尚未关闭或已回退的发布不能用于启动新周期。
+
+## 生产环境资格检查
+
+请分别执行以下命令。初次检查会列出缺失的证据。完成集成并关闭预发布环境的发布记录后，在项目外选择新的私有备份目录。独立保存返回的清单摘要。最终评审时提供实测数据。退出码 2 表示证据不足，报告不能授权部署。详见[版本指南](../../design/releases.md)。
+
+```sh
+"$IF" --root "$ROOT" qualify
+manage_project backup "$ARCHIVE"
+"$IF" restore-check "$ARCHIVE" "$MANIFEST_SHA256"
+"$IF" --root "$ROOT" qualify "$ARCHIVE" "$MANIFEST_SHA256" "$MEASURED_PILOT"
+```

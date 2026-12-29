@@ -33,3 +33,21 @@ The release role records deployment-result TAG FILE using a mapping with request
 The owner can rotate an active actor's capability with rotate NAME NEW_KEY_FILE or retire an actor with revoke NAME REASON. Enroll a replacement first when continuity matters. Retired names cannot be reused. Historical approvals retain their original actor names. Securely retire obsolete files separately. Protect the owner key and account through external identity controls.
 
 After integration and outside an active rollout, use backup NEW_DIRECTORY with the owner key. Retain the returned manifest_sha256 independently on trusted storage. Run restore-check DIRECTORY DIGEST to rebuild a temporary bare repository, validate Git objects, and repeat the integrated tree and evidence checks. Never use untrusted backup files. Treat the archive as sensitive because it contains project state, Git history and current evidence. Backups are local and unencrypted. Preserve credentials, other branches, work in progress, worker logs and prior cycles' evidence separately. This drill does not overwrite the original project or bring a service online.
+
+## v4.0 Production qualification
+
+This release provides the qualification workflow. Operational sign-off remains external. Run `./infrafrontier --root PROJECT qualify` for a JSON gap report. Exit 2 indicates missing evidence, 1 indicates an invalid command or input, and 0 indicates readiness for human review. No command in this workflow deploys code.
+
+### Collect evidence
+
+1. Establish a managed baseline with the project's GitHub workflow policy, an upstream-build check, and hardware and benchmark checks with approved validators. Require the target project's independent CI to run the full build. A check name cannot establish build coverage on its own.
+2. Record attestations and reviews, integrate the accepted revision, authorize a staging deployment and import the controller's closed staging receipt. Protect operator keys and authenticate controller traffic externally.
+3. In an isolated environment collect a matched live native and DSH comparison on the same model. Keep the raw trial records and summary. The check requires non-scripted paired runs, at least one acceptance per adapter and complete usage coverage. Pilot review remains simulated. Review live outputs independently.
+4. Measure a baseline and a candidate on the same hardware and workload using the scorecard format. Set the top-level revision to the integrated Git commit, measured to true, candidate to the candidate cohort name, and live_comparison to the comparison summary mapping. Each cohort needs positive engineering_days, human_minutes, accepted and attempts values, plus coverage and incident counts. The candidate counts must match this project's current cycle. Measure real time and outcomes. Do not reuse the invented sample data. The existing targets require 30% less human time per acceptance and 20% higher throughput with complete recorded coverage and clean incident gates.
+5. After all state changes, create a private backup and store the digest separately. Run `make qualify ROOT=PROJECT ARCHIVE=DIRECTORY MANIFEST_SHA256=DIGEST PILOT=MEASURED_FILE`. The drill must reproduce the current revision and state file. A later state change requires a fresh backup.
+
+The report checks local evidence and declared measurements. It cannot independently confirm physical hardware execution, provider identity, staging behavior or operator assertions. It never grants release authority. Inspect build provenance, protected CI logs, provider records, deployment authentication, runner isolation and disaster recovery before any production decision.
+
+### Current validation limits
+
+The reference release passed local health, integration and isolated archive restoration. It lacks independent GitHub workflow evidence, hardware, benchmark, full upstream build, live runtime comparison, measured pilot targets and staging receipt. The two existing real-repository rehearsals still cover limited CPU contracts. No production environment has been certified.

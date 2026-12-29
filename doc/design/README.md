@@ -4,6 +4,7 @@ Start with [implementation status](implementation-status.md) to identify what th
 
 | Question | Read | Verify |
 |---|---|---|
+| How do I coordinate projects and qualify a revision? | [v3.5–v4.0 release guide](releases.md) | [Qualification tests](../../tests/test_qualification.py) |
 | Where does state live and which fields are authoritative? | [Architecture](architecture.md) | [CLI](../../infrafrontier), [snapshot model](../../pm/model.py) |
 | What makes work eligible, and how does a worker recover? | [Execution](execution.md) | [Task actions](../../pm/actions.py), [managed controls](../../pm/engineering.py) |
 | How are remote devices reserved? | [SSH workers](remote.md) | [Protocol tests](../../tests/test_remote.py) |

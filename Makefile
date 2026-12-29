@@ -1,4 +1,6 @@
 PYTHON ?= python3
+.PHONY: qualify
+
 ROOT ?= .
 PROFILE ?= generic
 CLI = $(PYTHON) infrafrontier --root "$(ROOT)"
@@ -24,3 +26,5 @@ verify-change: specification-check architecture-check
 	$(CLI) --actor-key "$(CI_KEY)" integrate "$(MANIFEST)"
 dashboard:
 	$(CLI) dashboard
+qualify:
+	$(CLI) qualify "$(ARCHIVE)" "$(MANIFEST_SHA256)" "$(PILOT)"

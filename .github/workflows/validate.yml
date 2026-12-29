@@ -22,6 +22,13 @@ jobs:
           python3 examples/reference/demo.py "$RUNNER_TEMP/rehearsal"
           ./infrafrontier --root "$RUNNER_TEMP/rehearsal/project" health
           ./infrafrontier --root "$RUNNER_TEMP/rehearsal/project" release-check
+      - name: Confirm the simulator lacks production evidence
+        run: |
+          project="$RUNNER_TEMP/rehearsal/project"
+          rc=0
+          ./infrafrontier --root "$project" qualify > "$RUNNER_TEMP/readiness.json" || rc=$?
+          test "$rc" = 2
+          python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); assert not data["ready_for_review"] and "hardware" in data["missing"]' "$RUNNER_TEMP/readiness.json"
   runtime-pair:
     runs-on: ubuntu-latest
     timeout-minutes: 15

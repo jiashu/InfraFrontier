@@ -247,3 +247,14 @@ Optional example: `make example-transfer` replays a finite trace for the asynchr
 ## Start the next cycle
 
 At an integrated HEAD with a closed release, use the owner command `cycle RELEASE_ID NEXT_BASELINE.yaml`. This archives the previous requirements, tasks, changes, decisions and milestones in project state. It preserves the actor registry, release history and audit events. The next cycle imports a complete reviewed baseline against the current Git revision. An open or rolled-back release cannot start a cycle.
+
+## Production qualification
+
+Use these commands separately. The initial report lists evidence gaps. After integration and staging closure, choose a new private backup directory outside the project. Save the returned manifest digest independently. Supply measured pilot data for the final review. Exit code 2 signals missing evidence. The report cannot authorize deployment. See the [release guide](../../design/releases.md).
+
+```sh
+"$IF" --root "$ROOT" qualify
+manage_project backup "$ARCHIVE"
+"$IF" restore-check "$ARCHIVE" "$MANIFEST_SHA256"
+"$IF" --root "$ROOT" qualify "$ARCHIVE" "$MANIFEST_SHA256" "$MEASURED_PILOT"
+```

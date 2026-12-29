@@ -10,7 +10,9 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 |---|---|---|
 | Project planning and reporting | Local | Milestones, iteration budgets, priority inheritance, resource checks, Kanban and five reports. [Planning tests](../../tests/test_harness.py) |
 | Offline dashboard | Local | [Graph navigation, runtime comparisons and owner-reviewed recovery](operations.md). Browser and coordinator tests cover request preparation and stale lease rejection. |
-| Multi-project view | Local | Portfolio links to local dashboards. Concurrent claims coordinate within one shared project directory. [Adapter tests](../../tests/test_adapters.py) |
+| Portfolio scheduling | Partial | [Bounded cross-project runs](releases.md) share limits and locks within a portfolio. Direct project commands are outside the shared scheduler. [Portfolio tests](../../tests/test_portfolio.py) |
+| Planning advice | Local | Static Python dependency inference, contract-matched note lookup and optional price-aware routing. [Tests](../../tests/test_advice.py) |
+| Release qualification | Partial | [Deployment receipts, key maintenance and restore drills](releases.md) are implemented. Live operational approval remains outstanding. |
 | Project setup and skills | Local | One generic profile, eight subsystem profiles, six workflow outlines and nineteen shared skills. The transfer skill lives with its example. Bootstrap installs reviewed files in a target checkout. Workflow outlines guide the operator. |
 | Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
 | Worker execution and recovery | Local | Explicit programs, isolated Git worktrees, lease expiry, attempt budgets and checkpoints. An owner recovers abandoned work after inspecting side effects. |
@@ -28,6 +30,8 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Rollout execution | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
 
 ## Verification record
+
+v4.0 adds an evidence checklist for human review. The reference project passes local health, integration and recovery. [Seven external evidence categories](releases.md) remain open. The v3.4 measurements below describe that earlier revision.
 
 The v3.4 DSH-enabled run passed **93 tests**. The base installation passed 91 and skipped two optional SDK cases. Both used Chrome for [dashboard interaction tests](../../tests/test_dashboard.py). Set IF_BROWSER to a Chrome executable to enable that test. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
