@@ -6,10 +6,11 @@ import yaml
 from pm.model import require
 from .base import Subprocess
 from .native import Native
+from .remote import SSH
 from .dsh import DSH
 from .codex import Codex
 
-ADAPTERS = {"subprocess": Subprocess(), "native": Native(), "dsh": DSH(), "codex": Codex()}
+ADAPTERS = {"ssh": SSH(), "subprocess": Subprocess(), "native": Native(), "dsh": DSH(), "codex": Codex()}
 
 
 def config(root):

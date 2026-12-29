@@ -6,6 +6,7 @@ Start with [implementation status](implementation-status.md) to identify what th
 |---|---|---|
 | Where does state live and which fields are authoritative? | [Architecture](architecture.md) | [CLI](../../infrafrontier), [snapshot model](../../pm/model.py) |
 | What makes work eligible, and how does a worker recover? | [Execution](execution.md) | [Task actions](../../pm/actions.py), [managed controls](../../pm/engineering.py) |
+| How are remote devices reserved? | [SSH workers](remote.md) | [Protocol tests](../../tests/test_remote.py) |
 | Which runtime should execute a task? | [Runtime decision](runtimes.md) and [survey](harness-survey.md) | [Adapter tests](../../tests/test_runtimes.py) |
 | How are measurements validated? | [Domain checks](domain-checks.md) | [Validator tests](../../tests/test_validators.py) |
 | What proves acceptance, integration and release? | [Verification](verification.md) | [Evidence tests](../../tests/test_controls.py), [workflow tests](../../tests/test_engineering.py) |

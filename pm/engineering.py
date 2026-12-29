@@ -10,6 +10,7 @@ import subprocess
 import yaml
 
 from .actions import apply, reset, task
+from . import fleet
 from .validators import from_artifact, valid_spec, number
 from .model import now, require, snapshot, validate
 from .render import save
@@ -176,13 +177,15 @@ def baseline(root,p,b):
         p["milestones"][identifier(k)]=dict(m,committed=True)
     for name,count in b.get("capacity",{}).items():
         p["capacity"][identifier(name)]=count
+    fleet.configure(p,b)
     for i,raw in b["tasks"].items():
         spec=dict(raw)
-        require(spec.keys() <= set("milestone title owner priority component hours deps decisions requirements paths risk autonomy budget needs phase epic feature subtasks".split()),"Unknown task fields")
+        require(spec.keys() <= set("milestone title owner priority component hours deps decisions requirements paths risk autonomy budget needs node phase epic feature subtasks".split()),"Unknown task fields")
         spec.setdefault("component",p["profile"].get("component","general"))
         spec.setdefault("risk","R2")
         spec.setdefault("autonomy","L2")
         spec.setdefault("budget",{"attempts":3,"minutes":45})
+        fleet.place(p,spec)
         t=task(**spec,high=spec["risk"] in ("R3","R4"),attempt=0)
         t["checks"]=list(expected(p,t))
         p["tasks"][identifier(i)]=t
@@ -269,9 +272,11 @@ def commit_scoped(directory,p,t,i):
     git(directory,"commit","-qm","Implement "+i+" via InfraFrontier")
 
 
-def dispatch(root,p,i,worker):
+def dispatch(root,p,i,worker,node=None):
     t=p["tasks"][i]
     identifier(worker)
+    require(t.get("node")==node,"Worker node mismatch. Use --runtime ssh for remote tasks")
+    placement=fleet.reserve(p,t)
     if t.get("checkpoint"):
         t["previous_checkpoint"]=t.pop("checkpoint")
     require(worker not in p["actors"],"Independent actors cannot implement tasks")
@@ -301,7 +306,7 @@ def dispatch(root,p,i,worker):
             git(root,"worktree","remove","--force",str(path))
             raise
     t["effective_autonomy"]=min(t["autonomy"],p["policy"]["autonomy"])
-    t["lease"]=dict(id=token,base=p["base"],input_commit=input_commit,inputs=refs(p,t),path=str(path),
+    t["lease"]=dict(**placement,id=token,base=p["base"],input_commit=input_commit,inputs=refs(p,t),path=str(path),
                     expires=(datetime.now(timezone.utc)+timedelta(minutes=t["budget"]["minutes"])).isoformat())
     return t["lease"]
 
@@ -384,6 +389,7 @@ def control(root,p,cmd,args,authorized,key):
         archive=p.setdefault("cycles",{})
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
+        archive[args[0]]["nodes"]=p.get("nodes",{})
         actors,releases=p["actors"],p["releases"]
         p.update(tasks={},decisions={},milestones={},risks={},managed=False)
         p.pop("iteration",None)
@@ -537,5 +543,7 @@ def guard(p,action,i,authorized):
     require(not held(p,i),"Pending change request")
     if i in p["tasks"]:
         require(p["tasks"][i]["state"]!="Running","Stop and recover worker first")
+    if action=="capacity":
+        require(not i.startswith("remote."),"Node capacities come from the baseline")
     if action in ("reopen","invalidate"):
         require(not any(t["state"]=="Running" for t in p["tasks"].values()),"Reconcile workers before reopening decisions")

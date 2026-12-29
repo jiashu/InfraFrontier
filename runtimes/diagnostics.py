@@ -15,6 +15,8 @@ def diagnose(root, task, snapshot):
         result["pending_handoff"] = row["pending_handoff"]["sha256"]
     if not lease:
         return dict(result, action="No current lease")
+    if "node" in lease:
+        result["placement"] = {k:lease[k] for k in ("node","slot","devices")}
     path = Path(lease["path"])
     events = next((attempt for attempt in inspect(root,task)
                    if attempt[0]["lease"] == lease["id"]), [])

@@ -24,3 +24,6 @@ runtimes:
     credential_env: DEEPSEEK_API_KEY
   codex:
     enabled: false
+  ssh:
+    enabled: false
+    hosts: {}

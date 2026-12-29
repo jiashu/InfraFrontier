@@ -52,7 +52,12 @@ def run(root, args, selected=None, stop=None):
         name, options = "subprocess", {}
     else:
         name, options = registry.resolve(registry.config(root), selected)
-    data = call(root, "dispatch", task, worker)
+    placement = []
+    if name=="ssh":
+        node = call(root,"status")["tasks"][task].get("node")
+        require(node in options["hosts"],"No SSH host configured for this task")
+        placement = [node]
+    data = call(root, "dispatch", task, worker, *placement)
     lease = data["result"]
     row = data["tasks"][task]
     if not command:
@@ -92,7 +97,7 @@ def run_ready(root, selected):
     with ThreadPoolExecutor(max_workers=limit) as pool:
         try:
             while True:
-                view = call(root, "status")
+                view = call(root, "next", "remote" if name=="ssh" else "local")
                 require("trace" in view, "Managed project required")
                 # A submitted future may not have acquired its lease yet.
                 busy = set(jobs.values()) | set(results)

@@ -14,6 +14,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
 | Worker execution and recovery | Local | Explicit programs, isolated Git worktrees, lease expiry, attempt budgets and checkpoints. An owner recovers abandoned work after inspecting side effects. |
 | Continuity and repair | Local | [Owner-approved snapshot replay](execution.md), per-completion queue refresh and opt-in native repair. [Continuity tests](../../tests/test_continuity.py) |
+| Remote workers | Partial | [SSH and node reservations](remote.md) tested over local transport with simulated device identifiers. Host isolation and real accelerators remain external. |
 | Agent runtimes | Partial | Native, DSH and Codex local workers with named selection, batch execution and inspection. [Scripted comparisons](runtimes.md) exercise integration. Live model quality and remote infrastructure remain unverified. |
 | Architecture policy | Partial | Scope and protected-path checks plus selected Python import rules. Dynamic imports and other languages need project-specific verification. [Checker](../../pm/checks.py) |
 | Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../../tests/test_controls.py) |

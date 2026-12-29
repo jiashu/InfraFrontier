@@ -17,13 +17,16 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect runtime run-ready run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd=="remote-worker":
+        from runtimes.remote import serve
+        return serve()
     if cmd in ("runtime","run-ready","scorecard","collect","run","protocol","workflow"):
         from pm import worker
         if cmd=="scorecard":
@@ -104,7 +107,10 @@ def main():
             changed=True
         if changed and cmd not in ("integrate","release","rollback","close","enroll"):
             p.pop("integration",None)
-        s=snapshot(p)
+        placement = None
+        if cmd=="next" and args in (["remote"],["local"]):
+            placement = args==["remote"]
+        s=snapshot(p,remote=placement)
         if p.get("managed"):
             s.update(trace=eng.trace(p),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))
         if result is not None:
