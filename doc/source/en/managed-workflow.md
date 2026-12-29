@@ -2,7 +2,7 @@
 
 ## Managed engineering
 
-Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the [pilot walkthrough](quick-start.html#try-the-planning-pilot). Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.
+Use the managed workflow for versioned engineering work in a local Git repository. For lightweight planning, use the [pilot walkthrough](quick-start.md#try-the-planning-pilot). Use separate project roots. A managed baseline takes over task dispatch, reviews and acceptance.
 
 ## Trust boundary
 
@@ -258,3 +258,7 @@ manage_project backup "$ARCHIVE"
 "$IF" restore-check "$ARCHIVE" "$MANIFEST_SHA256"
 "$IF" --root "$ROOT" qualify "$ARCHIVE" "$MANIFEST_SHA256" "$MEASURED_PILOT"
 ```
+
+## External rollout and key custody
+
+The `close` example above applies to a plan without a deployment mapping. For mapped releases follow the [staging handoff and recovery drill](qualification.md). Verify the controller receipt before recording it. See [operations](operations.md) for actor rotation, revocation and worker recovery.

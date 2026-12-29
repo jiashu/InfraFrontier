@@ -1,25 +1,42 @@
-# InfraFrontier documentation
+# InfraFrontier v4.0 documentation
 
-Open [the offline document index](index.html) from the local checkout. On GitHub, use the Markdown [design index](design/README.md) to navigate the engineering documents.
+Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
-| User document | English | 简体中文 |
-|---|---|---|
-| Introduction | [Introduction](user/en/introduction.html) | [产品介绍](user/zh-CN/introduction.html) |
-| Getting started | [Quick start](user/en/quick-start.html) | [快速入门](user/zh-CN/quick-start.html) |
-| Planning | [User manual](user/en/user-manual.html) | [用户手册](user/zh-CN/user-manual.html) |
-| Engineering | [Managed workflow](user/en/managed-workflow.html) | [托管工程流程](user/zh-CN/managed-workflow.html) |
-| Support | [Troubleshooting](user/en/troubleshooting.html) | [故障排查](user/zh-CN/troubleshooting.html) |
+在本地检出目录打开[文档中心](index.html)，可按语言筛选。多个关键词须同时出现在同一章节。搜索在本地运行，关闭脚本仍可浏览目录。
 
-## Editing
+## Guides on GitHub
 
-- Edit paired Markdown sources in `source/en/` and `source/zh-CN/`. Keep headings in the same order and command blocks identical. Relative links use the published page location. English headings define stable anchors for both languages.
-- Maintain the Markdown design notes and [status matrix](design/implementation-status.md) in `design/`. Edit both translations directly in [the interactive design guide](design/InfraFrontier.html).
-- Keep the old HTML entry points as redirects for bookmarks. The root index links to both document families.
+| English | 简体中文 |
+|---|---|
+| [Introduction](source/en/introduction.md) | [产品介绍](source/zh-CN/introduction.md) |
+| [Quick start](source/en/quick-start.md) | [快速入门](source/zh-CN/quick-start.md) |
+| [System architecture and status](source/en/architecture.md) | [系统架构与开发状态](source/zh-CN/architecture.md) |
+| [User manual](source/en/user-manual.md) | [用户手册](source/zh-CN/user-manual.md) |
+| [Managed workflow](source/en/managed-workflow.md) | [托管工程流程](source/zh-CN/managed-workflow.md) |
+| [Practical tutorials](source/en/tutorials.md) | [实战教程](source/zh-CN/tutorials.md) |
+| [CLI reference](source/en/cli.md) | [命令行参考](source/zh-CN/cli.md) |
+| [Configuration reference](source/en/configuration.md) | [配置参考](source/zh-CN/configuration.md) |
+| [Fleet and operations handbook](source/en/operations.md) | [项目组合与运维手册](source/zh-CN/operations.md) |
+| [Release qualification](source/en/qualification.md) | [发布资格检查](source/zh-CN/qualification.md) |
+| [Contributor guide](source/en/development.md) | [开发者指南](source/zh-CN/development.md) |
+| [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
-From the repository root, install the documentation dependency in a virtual environment, regenerate and check the pages. Reading them requires no Python installation.
+## Engineering references
+
+Start with the [implementation matrix](design/implementation-status.md) for evidence and limits, the [release sequence](design/releases.md) for changes since v3.4 and the [design index](design/README.md) for source and test links. The [historical design study](design/InfraFrontier.html) includes proposed integrations. Its document version is 1.8.
+
+## Editing and verification
+
+1. Edit both Markdown translations in `source/en` and `source/zh-CN`. Keep sections in matching order and fenced examples identical. Use sibling Markdown links with local heading fragments. English second-level headings define stable offline IDs. Preserve those IDs for bookmarks.
+2. Register new pairs in `NAMES` in [build.py](build.py) and both README tables. Keep CLI table signatures identical across languages. Review linked design notes and refresh the status record when implementation changes.
+3. From the repository root in a Python 3.10+ virtual environment, run the following commands.
 
 ```sh
-python3 -m pip install mistune==3.2.0
+python3 -m pip install -r requirements.txt mistune==3.2.0
 python3 doc/build.py
 python3 doc/build.py --check
 ```
+
+Commit the generated portal, user pages and redirects with their sources. The [validation workflow](../.github/workflows/validate.yml) runs the check. It compares generated output, bilingual examples and CLI signatures, parses YAML and shell examples, checks command names against the executable and validates local document links. It cannot verify remote sites or the meaning of translations.
+
+For a manual smoke test, open the portal from disk, search for `deployment-result`, filter to Chinese, open a result and switch languages. Verify that the corresponding section remains selected. Follow the first two exercises in [Practical tutorials](source/en/tutorials.md) using a fresh temporary directory.

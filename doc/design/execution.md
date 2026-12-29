@@ -1,5 +1,7 @@
 # Scheduling, execution and recovery
 
+For cross-project scheduling see [fleet operations](../source/en/operations.md). Shared limits apply within a portfolio. Direct project commands can consume capacity independently.
+
 ## Readiness and priority
 
 The [scheduler](../../pm/model.py) rejects cycles and missing dependencies. A committed backlog item can become Ready when its prerequisites have finished, decisions have cleared and resources permit execution. Ordinary dependency waits remain in Backlog. Manual holds, unresolved decisions and unavailable capacity can yield Blocked. These labels are derived views of stored task state.

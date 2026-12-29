@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System architecture and status · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html" aria-current="page">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/architecture.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#release-boundary">Release boundary</a><a href="#follow-one-change">Follow one change</a><a href="#sources-of-truth">Sources of truth</a><a href="#process-and-trust-boundaries">Process and trust boundaries</a><a href="#validation-record">Validation record</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 03 / 12</small>
+<h1>System architecture and status</h1></header>
+<section id="release-boundary"><h2>Release boundary</h2><p><strong>InfraFrontier 4.0</strong> is a local coordinator for AI infrastructure work. Its CLI plans tasks, launches adapters and checks evidence. You bring the source repositories, trusted runners, credentials and deployment system. The qualification command reports gaps for a human reviewer. The current reference run is <strong>not production qualified</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Question</th>
+  <th>Current behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Does it require DeepSeek Harness?</td>
+  <td>No. The coordinator can run an explicit program, a native model client, DSH, Codex or a configured SSH worker.</td>
+</tr>
+<tr>
+  <td>What runs continuously?</td>
+  <td>No resident service. Each invocation reads state. Batches finish when work runs out, a budget is reached or a stop condition occurs.</td>
+</tr>
+<tr>
+  <td>Who can authorize delivery?</td>
+  <td>A release role records approval after integration. An external operator or controller performs deployment and rollback.</td>
+</tr>
+<tr>
+  <td>What can agents decide?</td>
+  <td>They propose scoped edits. Role checks, protected paths, independent evidence, review and release gates remain with the coordinator.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="follow-one-change"><h2>Follow one change</h2><ol>
+<li><strong>Plan.</strong> The owner imports reviewed requirements, tasks and constraints. A proposed change holds affected tasks and their descendants. Approval resets their results and attempts.</li>
+<li><strong>Allocate.</strong> The scheduler derives readiness from commitments, dependencies, decisions, capacity and overlapping write scopes. Dispatch checks again under the project lock and reserves a lease.</li>
+<li><strong>Execute.</strong> A detached Git worktree starts from the project base and includes accepted dependency commits. The worker runs outside the state lock. On submission the coordinator checks lease, paths and ancestry.</li>
+<li><strong>Verify.</strong> Independent CI checks a clean candidate at its exact revision, retains log bytes and attests the manifest. A GitHub policy adds matching PR and workflow evidence.</li>
+<li><strong>Accept.</strong> A separate reviewer signs off. R3 and R4 also require the owner. Only Done tasks satisfy dependencies.</li>
+<li><strong>Integrate.</strong> Preserve reviewed ancestry, rerun the checks at the merged revision and compare the complete tree to the composition of reviewed Git object IDs and modes. Manual conflict edits need review.</li>
+<li><strong>Operate.</strong> Record rollout authorization, observe the external outcome and close or roll back. Rollback requires fresh integration evidence before retry. A closed release allows the next cycle.</li>
+</ol>
+<pre><code class="language-text">Backlog → Running → Verification → Review → Done
+             ↓           ↓            ↓
+           Paused     reject ─────── reject
+             ↓           ↓
+           resume ──→ Backlog
+</code></pre>
+<p>Ready and Blocked are computed labels. For example, an expired lease can display Blocked while the stored state is Running. Its device reservations persist. Check the worker before recovering it.</p>
+</section><section id="sources-of-truth"><h2>Sources of truth</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Record</th>
+  <th>What to preserve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>.project/project.yaml</code></td>
+  <td>Tasks, event history, actors, lease inputs, decisions, releases and previous cycles. A local file lock protects atomic replacement.</td>
+</tr>
+<tr>
+  <td>Git and <code>.engineering/</code></td>
+  <td>Project history, reviewed policy, profile, input lock, task commits and integrated tree. A new clone might lack unpushed objects.</td>
+</tr>
+<tr>
+  <td><code>.project/worktrees/</code></td>
+  <td>Attempt-specific edits. Stop writers before a consistent copy.</td>
+</tr>
+<tr>
+  <td><code>.project/artifacts/</code></td>
+  <td>Evidence by digest, handoff patches, runtime event logs and the last fleet journal. Preserve worker logs separately.</td>
+</tr>
+<tr>
+  <td><code>.project/reports/</code></td>
+  <td>Replaceable HTML, Markdown and trace outputs. A report error can follow a successful state write. Inspect status before retrying.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="process-and-trust-boundaries"><h2>Process and trust boundaries</h2><p>A project lock coordinates processes using the same coordinator directory. Fleet execution also takes per-project fleet locks in sorted order. Independent clones, direct CLI dispatches and external schedulers do not share a global lock. Use a single allocator for each pool and keep project membership fixed during a batch.</p>
+<p>Worktrees share Git metadata and host privileges. A worker able to edit the coordinator can bypass local controls. Use isolated runners for untrusted code. Place protected CI checks outside worker control. Model calls may transmit source and project context. SSH sends a source snapshot. Review destinations before enabling either.</p>
+</section><section id="validation-record"><h2>Validation record</h2><p>The code baseline for these guides is <strong>3beff88</strong>. The v4.0 local run discovered 106 tests. 81 passed, 24 failed during setup when the sandbox denied loopback socket binding, and one Chrome case was skipped. A separate Chrome invocation aborted. All 29 selected release checks passed. Hosted CI for this revision was not verified in that run. The older v3.4 result of 93 passes applies only to that earlier revision.</p>
+<p>The <a href="qualification.html">qualification checklist</a> explains the seven missing evidence groups. See the <a href="../../design/implementation-status.md">implementation matrix</a> for links to code and tests. Read <a href="../../design/InfraFrontier.html?lang=en#part01">the historical design study</a> for rationale and research proposals. Its document version 1.8 is independent of the CLI version.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

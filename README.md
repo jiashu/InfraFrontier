@@ -10,23 +10,28 @@ Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. P
 
 [Offline documentation · 文档中心](doc/index.html) · [Document directory](doc/README.md)
 
+Read the Markdown guides on GitHub or open `doc/index.html` locally to search both languages offline.
+
 | English | 简体中文 |
 |---|---|
-| [Introduction](doc/user/en/introduction.html) | [产品介绍](doc/user/zh-CN/introduction.html) |
-| [Quick start](doc/user/en/quick-start.html) | [快速入门](doc/user/zh-CN/quick-start.html) |
-| [User manual](doc/user/en/user-manual.html) | [用户手册](doc/user/zh-CN/user-manual.html) |
-| [Managed workflow](doc/user/en/managed-workflow.html) | [托管工程流程](doc/user/zh-CN/managed-workflow.html) |
-| [Troubleshooting](doc/user/en/troubleshooting.html) | [故障排查](doc/user/zh-CN/troubleshooting.html) |
+| [Introduction](doc/source/en/introduction.md) | [产品介绍](doc/source/zh-CN/introduction.md) |
+| [Quick start](doc/source/en/quick-start.md) | [快速入门](doc/source/zh-CN/quick-start.md) |
+| [System architecture and status](doc/source/en/architecture.md) | [系统架构与开发状态](doc/source/zh-CN/architecture.md) |
+| [User manual](doc/source/en/user-manual.md) | [用户手册](doc/source/zh-CN/user-manual.md) |
+| [Managed workflow](doc/source/en/managed-workflow.md) | [托管工程流程](doc/source/zh-CN/managed-workflow.md) |
+| [Practical tutorials](doc/source/en/tutorials.md) | [实战教程](doc/source/zh-CN/tutorials.md) |
+| [CLI reference](doc/source/en/cli.md) | [命令行参考](doc/source/zh-CN/cli.md) |
+| [Configuration reference](doc/source/en/configuration.md) | [配置参考](doc/source/zh-CN/configuration.md) |
+| [Fleet and operations handbook](doc/source/en/operations.md) | [项目组合与运维手册](doc/source/zh-CN/operations.md) |
+| [Release qualification](doc/source/en/qualification.md) | [发布资格检查](doc/source/zh-CN/qualification.md) |
+| [Contributor guide](doc/source/en/development.md) | [开发者指南](doc/source/zh-CN/development.md) |
+| [Troubleshooting](doc/source/en/troubleshooting.md) | [故障排查](doc/source/zh-CN/troubleshooting.md) |
 
-**Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
+**Design and implementation** · [Engineering index](doc/design/README.md) · [Historical design study 1.8](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
 
 Open the [interactive dependency graph](examples/transfer/reports/index.html#dependencies) for a simulated project. For managed projects, run `./infrafrontier --root PROJECT dashboard` and open the printed file to compare runtimes, inspect local release readiness and prepare owner-reviewed recovery requests.
 
-For v3.3, see [task decomposition, guidance transfer and adaptive runtime selection](doc/design/improvement.md).
-
-For v3.2, see [coordinating named workers](doc/design/execution.md), [runtime settings](examples/runtimes.yaml) and the [managed workflow](doc/user/en/managed-workflow.html).
-
-For v3.1 adoption, see [full checkout rehearsals](doc/design/operations.md), [matched runtime comparisons](doc/design/runtimes.md) and [GPU inventory checks](doc/design/remote.md).
+The v4.0 reference project demonstrates health, integration and archive recovery. Seven qualification checks still need external evidence. See the [verification record](doc/design/implementation-status.md) for local test results and limits.
 
 ## Start with your project
 

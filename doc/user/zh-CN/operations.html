@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目组合与运维手册 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html" aria-current="page">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/operations.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#coordinate-two-projects">协调两个项目</a><a href="#remote-worker-and-device-reservations">远程工作端与设备预留</a><a href="#reuse-a-reviewed-note">复用已审阅的说明</a><a href="#role-maintenance-and-incident-response">角色维护与事件响应</a><a href="#monitoring-and-recovery">监控与恢复</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 09 / 12</small>
+<h1>项目组合与运维手册</h1></header>
+<section id="coordinate-two-projects"><h2>协调两个项目</h2><p>为每个项目准备独立托管目录并按<a href="managed-workflow.html#start-a-managed-project">基线流程</a>初始化。此例假定 compiler/T02 需要 runtime/T01 已验收的结果。在各项目私有 .project/runtimes.yaml 中设置运行时路由。组合文件列出可参与资源分配的任务。</p>
+<pre><code class="language-yaml">projects:
+  compiler: ../pypto
+  runtime: ../simpler
+capacity: {agents: 3, devices: 2}
+requires:
+  compiler/T02: [runtime/T01]
+routes: [compiler/T02, runtime/T01]
+</code></pre>
+<p>相对路径以组合文件为基准。运行中和已过期但未收回的租约均计入共享容量，各项目本地限制同时生效。依赖环、重复目录或未知引用将导致验证失败。规划可省略 routes，执行时必须显式指定。</p>
+<pre><code class="language-sh">./infrafrontier --json fleet plan &quot;$PORTFOLIO&quot;
+./infrafrontier --json fleet status &quot;$PORTFOLIO&quot;
+</code></pre>
+<p>检查 waiting、running、free、batch 和 after_batch。审核目标项目及允许的工作进程后再执行一次分配。</p>
+<pre><code class="language-sh">./infrafrontier --json fleet run &quot;$PORTFOLIO&quot;
+./infrafrontier --json fleet status &quot;$PORTFOLIO&quot;
+</code></pre>
+<p>运行时任务须达到 Done，编译器任务才能执行。另行传递已批准的源码或制品。上游决策变化时复核下游证据。组合调度不会自动复制提交或使其他项目结果失效。本地预算可能缩小批次。锁冲突可能表示另一次组合调用仍在运行。</p>
+<p>各项目将最近启动记录保存在 .project/artifacts/fleet.json。中断后若状态为 dispatching，应先调查。inspect 表示批次报告错误，returned 表示协调器已返回。验收结果以任务状态为准。再次运行使用当前待办和租约。</p>
+</section><section id="remote-worker-and-device-reservations"><h2>远程工作端与设备预留</h2><p>在托管基线中定义节点清单，并为已有任务添加 node 和 needs。设备编号采用字符串。共享资源池中每台物理主机只分给一个项目。</p>
+<pre><code class="language-yaml">nodes:
+  lab: {slots: 2, devices: [&quot;0&quot;, &quot;1&quot;]}
+</code></pre>
+<pre><code class="language-yaml">node: lab
+needs: {agents: 1, devices: 1}
+</code></pre>
+<p>将以下内容合并到协调器运行时配置。另行核验主机密钥和非交互访问。</p>
+<pre><code class="language-yaml">runtimes:
+  ssh:
+    enabled: true
+    hosts: {lab: lab-worker}
+</code></pre>
+<p>在工作端安装同版本工具和 Git，将 infrafrontier 加入 PATH。在 $HOME/.config/infrafrontier/worker.yaml 内配置经过审核的绝对命令路径。</p>
+<pre><code class="language-yaml">node: lab
+slots: 2
+devices: [&quot;0&quot;, &quot;1&quot;]
+max_seconds: 1800
+command: [/opt/engineering/bin/implement-task]
+</code></pre>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; runtime doctor ssh
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime gpu-inventory lab
+&quot;$IF&quot; --root &quot;$ROOT&quot; next remote
+&quot;$IF&quot; --root &quot;$ROOT&quot; --runtime ssh run T01 worker-1
+</code></pre>
+<p>gpu-inventory 仅适用于已安装 nvidia-smi 的 NVIDIA 节点，核验设备顺序及执行槽位，不能证明可用显存或计算成功。SSH 传输索引中的普通文件，排除 .project，每份快照不超过 64 MiB。不支持符号链接及子模块。工作进程获取临时 Git 索引和设备可见性环境变量，不含原始历史。需在工具外落实隔离。断连后独立确认远程进程已停止。</p>
+</section><section id="reuse-a-reviewed-note"><h2>复用已审阅的说明</h2><p>使用源项目负责人密钥导出一条有效说明，写入新的私有文件。仅在可信目录中检索。确认来源并阅读说明后，显式批准载荷摘要。</p>
+<pre><code class="language-sh">umask 077
+&quot;$IF&quot; --root &quot;$SOURCE&quot; --owner-key &quot;$SOURCE_OWNER&quot; guidance-export FR-01 &gt; &quot;$LIBRARY/copy.json&quot;
+&quot;$IF&quot; --root &quot;$TARGET&quot; advise notes FR-02 &quot;$LIBRARY&quot; &quot;copy aliasing&quot;
+&quot;$IF&quot; --root &quot;$TARGET&quot; --owner-key &quot;$TARGET_OWNER&quot; guidance-import FR-02 1 &quot;$LIBRARY/copy.json&quot; &quot;$APPROVED_DIGEST&quot;
+</code></pre>
+<p>匹配时忽略负责人、来源和版本。场景、架构决策、验收描述、检查及验证规则仍须一致。排序依据查询词重合程度。导入会替换目标说明。提示和说明中不得包含密钥。</p>
+</section><section id="role-maintenance-and-incident-response"><h2>角色维护与事件响应</h2><p>将 .project 权限设为 700，角色文件设为 600。使用调用账号拥有的普通文件。单独备份负责人密钥。轮换替换已登记人员的凭据并保留其角色。撤销会永久停用名称。若须保持服务连续，请先登记独立替代人员。</p>
+<pre><code class="language-sh">manage_project rotate verifier &quot;$KEYS/verifier-new&quot;
+manage_project enroll verifier2 ci &quot;$KEYS/verifier2&quot;
+manage_project revoke verifier &quot;custodian retired&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; health
+</code></pre>
+<p>上述示例使用<a href="managed-workflow.html#start-a-managed-project">托管初始化</a>中定义的负责人函数。停止使用旧文件。另行调查账号泄露。本地密钥管理无法保护已被控制的主机。保留审计事件并独立复核历史批准。</p>
+</section><section id="monitoring-and-recovery"><h2>监控与恢复</h2><p>health 检查运行租约过期、当前证据损坏、尝试日志不可读、缺失角色和共享目录权限。metrics 输出 Prometheus 指标。仅在导出成功后原子替换文件并监控新鲜度。当前周期性能报告与保留日志的时间范围可能不同。轮询会在项目锁内扫描日志和证据，增加频率前先测量影响。</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; metrics
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime diagnose T01
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime history T01
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime inspect T01
+</code></pre>
+<p>确认进程停止，检查副作用，并对照保存的摘要、时间和路径复核修改。周期草稿可能不完整。使用<a href="managed-workflow.html#dispatch-and-recovery">负责人移交</a>或<a href="managed-workflow.html#offline-dashboard">仪表盘请求</a>。新尝试仍会消耗预算。备份范围见<a href="qualification.html#recovery-drill">恢复演练</a>。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

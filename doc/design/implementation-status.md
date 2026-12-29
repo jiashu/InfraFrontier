@@ -2,7 +2,7 @@
 
 ## Scope of this assessment
 
-This snapshot describes the local implementation accompanying [design guide 1.8](InfraFrontier.html). **Local** means the feature runs in the checkout. **Partial** identifies a specific limit or a dependency on another system. **External** means a team must supply the capability. The design version identifies the document, not a software release.
+This assessment covers **InfraFrontier v4.0** at code revision `3beff88`. Start with the [current architecture](../source/en/architecture.md) for the shipped system. The [historical study](InfraFrontier.html) also discusses proposals. **Local** means the feature runs in the checkout. **Partial** identifies a specific limit or a dependency on another system. **External** means a team must supply the capability. The design version identifies the document, not a software release.
 
 ## Capability matrix
 
@@ -31,7 +31,11 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 
 ## Verification record
 
-v4.0 adds an evidence checklist for human review. The reference project passes local health, integration and recovery. [Seven external evidence categories](releases.md) remain open. The v3.4 measurements below describe that earlier revision.
+v4.0 adds an evidence checklist for human review. The reference project passes local health, integration and recovery. [Seven external evidence categories](releases.md) remain open. See the [gate definitions](../source/en/qualification.md) for evidence requirements.
+
+The v4.0 local suite discovered **106 tests**. 81 passed, 24 encountered setup errors when loopback socket binding was denied, and one browser test was skipped. A separate Chrome invocation aborted. All 29 selected release tests passed. The full suite, browser interaction and hosted CI still need confirmation in a suitable runner. The two CPU rehearsals used simulated roles and exercised 512 PyPTO cases and 16 Simpler cases. Full upstream builds and hardware execution remain outstanding.
+
+### Earlier validation records
 
 The v3.4 DSH-enabled run passed **93 tests**. The base installation passed 91 and skipped two optional SDK cases. Both used Chrome for [dashboard interaction tests](../../tests/test_dashboard.py). Set IF_BROWSER to a Chrome executable to enable that test. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 

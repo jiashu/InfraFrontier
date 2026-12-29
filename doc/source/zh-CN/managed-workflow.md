@@ -2,7 +2,7 @@
 
 ## 托管工程
 
-托管模式适用于本地 Git 仓库中按版本管理的工程任务。只需要安排项目进度时，可先[体验规划试点](quick-start.html#try-the-planning-pilot)。两个流程使用不同的根目录。导入托管基线后，任务分派、评审和验收遵循托管规则。
+托管模式适用于本地 Git 仓库中按版本管理的工程任务。只需要安排项目进度时，可先[体验规划试点](quick-start.md#运行规划试点)。两个流程使用不同的根目录。导入托管基线后，任务分派、评审和验收遵循托管规则。
 
 ## 信任边界
 
@@ -258,3 +258,7 @@ manage_project backup "$ARCHIVE"
 "$IF" restore-check "$ARCHIVE" "$MANIFEST_SHA256"
 "$IF" --root "$ROOT" qualify "$ARCHIVE" "$MANIFEST_SHA256" "$MEASURED_PILOT"
 ```
+
+## 外部发布与密钥保管
+
+前面的 `close` 示例适用于未配置部署映射的计划。配置映射时请遵循[预发布交接与恢复演练](qualification.md)。先验证控制器回执再登记。角色密钥轮换、撤销和工作进程恢复详见[运维手册](operations.md)。

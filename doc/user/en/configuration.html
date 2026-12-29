@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuration reference · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html" aria-current="page">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/configuration.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#which-file-to-edit">Which file to edit</a><a href="#complete-minimum-baseline">Complete minimum baseline</a><a href="#policy-and-check-plans">Policy and check plans</a><a href="#runtime-configuration">Runtime configuration</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 08 / 12</small>
+<h1>Configuration reference</h1></header>
+<section id="which-file-to-edit"><h2>Which file to edit</h2><p>Start from <a href="../../../examples/reference/baseline.yaml">the reference baseline</a>, <a href="../../../policies/default.yaml">default policy</a>, <a href="../../../examples/runtimes.yaml">runtime example</a> and <a href="../../../examples/portfolio.yaml">portfolio file</a>. Keep the harness checkout separate from the project. Fields below describe the effective inputs read by v4.0.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Lifecycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>.engineering/project.yaml</code></td>
+  <td>Installed profile. Supplies component defaults and recommended practices.</td>
+</tr>
+<tr>
+  <td><code>.engineering/policy.yaml</code></td>
+  <td>Set before import. Owner reviews and commits it with the input lock.</td>
+</tr>
+<tr>
+  <td><code>.engineering/inputs.lock.yaml</code></td>
+  <td>Maps each installed path to its SHA-256. Review intentional changes before updating the matching digest.</td>
+</tr>
+<tr>
+  <td>Baseline YAML</td>
+  <td>Reviewed external input to baseline or cycle. Subsequent edits to this file alone do not change state.</td>
+</tr>
+<tr>
+  <td><code>.project/runtimes.yaml</code></td>
+  <td>Private execution settings read before launching workers. Keep out of Git.</td>
+</tr>
+<tr>
+  <td><code>.project/project.yaml</code></td>
+  <td>CLI-owned snapshot. Use change control for revisions and cycle for a new baseline.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="complete-minimum-baseline"><h2>Complete minimum baseline</h2><p>Save as baseline.yaml outside the project. Quote dates and device IDs so YAML preserves strings. IDs should start with an alphanumeric character and use letters, digits, periods, underscores or hyphens.</p>
+<pre><code class="language-yaml">milestones:
+  M1: {goal: &quot;Isolate a copy&quot;, criteria: &quot;Mutation test passes&quot;, due: &quot;2027-06-30&quot;}
+requirements:
+  FR-01:
+    revision: 1
+    owner: runtime-lead
+    source: SC-1
+    scenario: Copy a byte buffer
+    adr: ADR-01
+    contract: copy@1
+    acceptance: Mutating the source preserves copied bytes
+    checks: {contract: simulator}
+tasks:
+  T01:
+    title: Implement independent copy
+    owner: implementer
+    milestone: M1
+    requirements: [FR-01]
+    paths: [src/copy.py]
+    risk: R2
+    hours: 2
+</code></pre>
+<p>Every requirement needs a task. Each linked task inherits all its requirement checks. A reused check name must agree on environment and validator. A task owner cannot be enrolled in an independent role. Managed milestones enter committed.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Optional fields</th>
+  <th>Meaning and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>priority</code>, <code>deps</code>, <code>decisions</code></td>
+  <td>Default P1, no dependencies or decision gates. Dependencies must form a DAG. A decision needs question, owner and due.</td>
+</tr>
+<tr>
+  <td><code>component</code>, <code>epic</code>, <code>feature</code>, <code>phase</code>, <code>subtasks</code></td>
+  <td>Reporting and prompt context. Subtask labels do not create separately schedulable work.</td>
+</tr>
+<tr>
+  <td><code>hours</code>, <code>budget</code></td>
+  <td>Positive whole hours for estimates. Default attempt budget is 3 attempts and 45 minutes per attempt. Both must fit policy.</td>
+</tr>
+<tr>
+  <td><code>risk</code>, <code>autonomy</code></td>
+  <td>Defaults R2 and L2. R3/R4 require owner approval after independent review. The lower autonomy of task and policy wins.</td>
+</tr>
+<tr>
+  <td><code>needs</code>, <code>node</code></td>
+  <td>Default one agent. All needs must be positive integers in declared pools. Hardware work requires devices. A node pins SSH placement.</td>
+</tr>
+<tr>
+  <td><code>capacity</code>, <code>nodes</code>, <code>github</code></td>
+  <td>Top-level project pools, node inventory and optional PR policy. Default capacity is two agents and one reviewer.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="policy-and-check-plans"><h2>Policy and check plans</h2><p>The generic policy caps autonomy at L2 and permits up to three attempts and 90 minutes. L0 permits inspection only. L1 requires owner submission. Higher levels never merge or deploy automatically. Protected top-level paths include tests, docs, benchmarks and coordinator inputs. Critical prefixes require R4. Configure forbidden_imports by path prefix for selected Python imports. The current default r4_environments list is empty. Older policies omitting this key require hardware for R4.</p>
+<p>A collect plan names the exact revision, requirement revisions and checks. Each check needs an environment and a nonempty argv list. The default timeout is 300 seconds. For a validator, repeat the approved specification under the check. Print exactly one JSON object, with no extra diagnostics on stdout or stderr. See <a href="../../../examples/domain-checks.yaml">all six input/output pairs</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Validator</th>
+  <th>Required observations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>numeric</td>
+  <td>values vector matching expected length within atol plus rtol times absolute reference.</td>
+</tr>
+<tr>
+  <td>ir</td>
+  <td>Graph inputs, nodes and result with allowed and required operators.</td>
+</tr>
+<tr>
+  <td>lifetime</td>
+  <td>Ordered allocation, acquisition, release and free events.</td>
+</tr>
+<tr>
+  <td>collective</td>
+  <td>Rank progress for every declared epoch.</td>
+</tr>
+<tr>
+  <td>benchmark</td>
+  <td>Workload, unit and raw measurements. The requirement also needs benchmark workload, samples, unit and maximum.</td>
+</tr>
+<tr>
+  <td>hardware</td>
+  <td>Exact device and driver plus passed set to true. Verify provenance independently.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="runtime-configuration"><h2>Runtime configuration</h2><p>Copy the <a href="../../../examples/runtimes.yaml">disabled template</a> into the coordinator directory. Enable only approved adapters. Store credentials in the named environment variable. Inline api_key is rejected. Keep TLS endpoints free of embedded credentials, query strings and fragments. HTTP is restricted to loopback.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Setting</th>
+  <th>Default and effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>default_runtime</code></td>
+  <td>Unset. Supply a name explicitly or select one enabled adapter.</td>
+</tr>
+<tr>
+  <td><code>execution.max_parallel_tasks</code></td>
+  <td>2 concurrent workers per invocation. Project-wide capacity still applies.</td>
+</tr>
+<tr>
+  <td><code>execution.max_tasks_per_run</code></td>
+  <td>Defaults to parallel limit for coordinate. A single run-ready invocation may issue more tasks.</td>
+</tr>
+<tr>
+  <td><code>execution.routes</code></td>
+  <td>Map task IDs to one adapter or an ordered list. Preflight checks every candidate.</td>
+</tr>
+<tr>
+  <td><code>execution.minimum_outcomes</code></td>
+  <td>3 resolved comparable attempts per candidate before adaptive selection.</td>
+</tr>
+<tr>
+  <td><code>execution.checkpoint_seconds</code></td>
+  <td>0 disables periodic drafts. Positive integers enable them for named local workers.</td>
+</tr>
+<tr>
+  <td><code>max_model_calls</code>, <code>max_tool_calls</code>, <code>max_tokens</code></td>
+  <td>Under execution. Defaults 40, 100 and 64000. Enforcement depends on the adapter's telemetry. Set provider quotas separately.</td>
+</tr>
+<tr>
+  <td><code>usd_per_million_tokens</code></td>
+  <td>Optional top-level mapping of adapter names to nonnegative blended prices. Missing token measurements prevent cost comparison.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Native and DSH require a model and default to the DEEPSEEK_API_KEY environment variable. Native uses non-streaming chat completions with tool support and usage totals. Only approved argv arrays belong in checks. DSH uses the pinned SDK, sdk profile and workspace-write mode. Codex requires its installed, authenticated CLI. SSH uses reviewed host aliases and independent worker configuration. See <a href="operations.html">the deployment and fleet guide</a>.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

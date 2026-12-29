@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLI reference · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html" aria-current="page">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/cli.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#invocation">Invocation</a><a href="#setup-and-project-views">Setup and project views</a><a href="#planning-and-decisions">Planning and decisions</a><a href="#workers-and-recovery">Workers and recovery</a><a href="#planning-assistance-and-portfolio">Planning assistance and portfolio</a><a href="#verification-and-github">Verification and GitHub</a><a href="#operations-and-releases">Operations and releases</a><a href="#task-actions">Task actions</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 07 / 12</small>
+<h1>CLI reference</h1></header>
+<section id="invocation"><h2>Invocation</h2><p>Run from the harness checkout. Examples use a POSIX shell. Uppercase words in tables denote values to supply. Brackets mark optional arguments. Put global options before the command. Paths are relative to the calling directory unless specified otherwise.</p>
+<pre><code class="language-sh">./infrafrontier --version
+./infrafrontier --help
+./infrafrontier --root &quot;$ROOT&quot; --json status
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Option</th>
+  <th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--root PATH</code></td>
+  <td>Coordinator directory, defaulting to the current directory. For portfolio this selects the output directory.</td>
+</tr>
+<tr>
+  <td><code>--json</code></td>
+  <td>Prefer structured output. A state transition usually returns a snapshot with a result field. Worker commands return their own result.</td>
+</tr>
+<tr>
+  <td><code>--owner-key FILE</code></td>
+  <td>Owner capability. Keep the file outside the checkout.</td>
+</tr>
+<tr>
+  <td><code>--actor-key FILE</code></td>
+  <td>Use the enrolled CI, review or release key for that step.</td>
+</tr>
+<tr>
+  <td><code>--runtime NAME</code></td>
+  <td>Select native, dsh, codex or ssh with run or run-ready.</td>
+</tr>
+<tr>
+  <td><code>--reason TEXT</code></td>
+  <td>Supplies the action value in place of positional text. Use for explanations.</td>
+</tr>
+<tr>
+  <td><code>--demo</code></td>
+  <td>Load the simulated transfer plan during init.</td>
+</tr>
+<tr>
+  <td><code>--environment NAME</code></td>
+  <td>Require at least one matching collect check. hardware-test maps to hardware. Other choices are simulator and benchmark.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exit 0 means the requested command succeeded. Exit 1 usually indicates a command or validation error. Exit 2 can indicate argument errors, failed health, release-check or qualify gates, or worker errors in coordinate run or fleet run. Inspect stderr and the returned JSON. An empty batch is valid. A successful dispatch says nothing about acceptance.</p>
+</section><section id="setup-and-project-views"><h2>Setup and project views</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>init [TITLE]</code></td>
+  <td>Create .project and a private owner.key once.</td>
+</tr>
+<tr>
+  <td><code>bootstrap [PROFILE]</code></td>
+  <td>Owner installs reviewed inputs before baseline. Default generic.</td>
+</tr>
+<tr>
+  <td><code>baseline FILE</code></td>
+  <td>Owner imports a complete managed plan into an empty project.</td>
+</tr>
+<tr>
+  <td><code>cycle TAG FILE</code></td>
+  <td>Owner archives the closed release cycle and imports a new baseline at integrated HEAD.</td>
+</tr>
+<tr>
+  <td><code>workflow NAME</code></td>
+  <td>Print an outline. Available names are bootstrap, greenfield, brownfield, feature, bugfix and optimization.</td>
+</tr>
+<tr>
+  <td><code>status</code></td>
+  <td>Inspect task states and reasons. JSON includes the project view.</td>
+</tr>
+<tr>
+  <td><code>plan</code></td>
+  <td>Display ranked work and milestone paths.</td>
+</tr>
+<tr>
+  <td><code>prioritize</code></td>
+  <td>Show the ranked queue without allocating work.</td>
+</tr>
+<tr>
+  <td><code>next [local/remote]</code></td>
+  <td>Show the compatible batch, optionally restricted by placement.</td>
+</tr>
+<tr>
+  <td><code>blockers</code></td>
+  <td>List blocked tasks and reasons.</td>
+</tr>
+<tr>
+  <td><code>dependencies</code></td>
+  <td>List prerequisites and waits.</td>
+</tr>
+<tr>
+  <td><code>validate</code></td>
+  <td>Recompute and validate the project snapshot.</td>
+</tr>
+<tr>
+  <td><code>replan</code></td>
+  <td>Recompute the plan and regenerate reports.</td>
+</tr>
+<tr>
+  <td><code>dashboard</code></td>
+  <td>Rebuild the offline dashboard and print its path. Includes managed health and performance.</td>
+</tr>
+<tr>
+  <td><code>report KIND</code></td>
+  <td>Regenerate reports. Choose daily, weekly, milestone, management or engineering.</td>
+</tr>
+<tr>
+  <td><code>reconcile OLD_BASE_SHA</code></td>
+  <td>Owner accepts a reviewed change to HEAD and resets tasks. Resolve workers and pending changes first.</td>
+</tr>
+<tr>
+  <td><code>trace</code></td>
+  <td>Return the managed requirement mapping and pending tasks.</td>
+</tr>
+<tr>
+  <td><code>architecture</code></td>
+  <td>Check the current Git revision against configured static import rules.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="planning-and-decisions"><h2>Planning and decisions</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>milestone ID JSON</code></td>
+  <td>Pilot owner adds goal, criteria and due date.</td>
+</tr>
+<tr>
+  <td><code>commit MILESTONE</code></td>
+  <td>Pilot owner commits a nonempty milestone to the plan. No Git operation.</td>
+</tr>
+<tr>
+  <td><code>iteration ID JSON</code></td>
+  <td>Owner assigns a list of tasks within an hours budget.</td>
+</tr>
+<tr>
+  <td><code>capacity POOL COUNT</code></td>
+  <td>Owner adjusts capacity. Managed remote pools derive from inventory.</td>
+</tr>
+<tr>
+  <td><code>risk ID TEXT</code></td>
+  <td>Owner records a risk.</td>
+</tr>
+<tr>
+  <td><code>reschedule MILESTONE DATE</code></td>
+  <td>Owner sets an ISO date.</td>
+</tr>
+<tr>
+  <td><code>decision ID JSON</code></td>
+  <td>Pilot owner creates a question with owner and due fields.</td>
+</tr>
+<tr>
+  <td><code>resolve ID TEXT</code></td>
+  <td>Pilot owner resolves a decision. Any nonempty answer clears the gate.</td>
+</tr>
+<tr>
+  <td><code>reopen ID REASON</code></td>
+  <td>Owner reopens a resolved decision and invalidates affected results.</td>
+</tr>
+<tr>
+  <td><code>decide ID REV OUTCOME REASON</code></td>
+  <td>Managed owner uses approve, reject or defer at the current decision revision.</td>
+</tr>
+<tr>
+  <td><code>change propose ID FILE</code></td>
+  <td>Create a requirement change. Use amend with the same syntax to revise a pending proposal.</td>
+</tr>
+<tr>
+  <td><code>change approve ID REV</code></td>
+  <td>Owner approves the exact pending revision. Alternatives are reject and withdraw.</td>
+</tr>
+<tr>
+  <td><code>claim WORKER</code></td>
+  <td>Reserve the first compatible pilot task without launching a process.</td>
+</tr>
+<tr>
+  <td><code>task ACTION ID [VALUE]</code></td>
+  <td>Use the action table below. Managed transitions have additional gates.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="workers-and-recovery"><h2>Workers and recovery</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>dispatch TASK WORKER [NODE]</code></td>
+  <td>Create a lease and detached worktree. Use the assigned node for remote tasks.</td>
+</tr>
+<tr>
+  <td><code>run TASK WORKER [-- PROGRAM ARG...]</code></td>
+  <td>Launch a named runtime or explicit executable under the lease.</td>
+</tr>
+<tr>
+  <td><code>run-ready</code></td>
+  <td>Execute a compatible queue using one selected runtime.</td>
+</tr>
+<tr>
+  <td><code>coordinate plan</code></td>
+  <td>Preflight all configured routes and preview the first batch.</td>
+</tr>
+<tr>
+  <td><code>coordinate run</code></td>
+  <td>Replan and dispatch a bounded set. Stop new claims after failure or L1 handoff.</td>
+</tr>
+<tr>
+  <td><code>runtime list</code></td>
+  <td>List adapters and capabilities. Installation is checked by doctor NAME.</td>
+</tr>
+<tr>
+  <td><code>runtime gpu-inventory NODE</code></td>
+  <td>Compare a remote NVIDIA inventory to the baseline without reserving a device.</td>
+</tr>
+<tr>
+  <td><code>runtime inspect TASK</code></td>
+  <td>Read attempt logs. Use history TASK for cycle events or diagnose TASK for recovery advice.</td>
+</tr>
+<tr>
+  <td><code>checkpoint TASK LEASE NOTE [snapshot]</code></td>
+  <td>Record progress. Request snapshot to capture a scoped patch.</td>
+</tr>
+<tr>
+  <td><code>finish TASK LEASE [commit-scoped]</code></td>
+  <td>Submit committed changes or let the coordinator commit scoped edits. Owner required at L1.</td>
+</tr>
+<tr>
+  <td><code>recover TASK REASON</code></td>
+  <td>Owner pauses a running lease after confirming the process stopped.</td>
+</tr>
+<tr>
+  <td><code>handoff TASK LEASE NOTE [DIGEST]</code></td>
+  <td>Owner queues a reviewed draft for a new attempt. A digest selects the saved paused snapshot.</td>
+</tr>
+<tr>
+  <td><code>discard-handoff TASK LEASE</code></td>
+  <td>Owner removes a pending handoff from a backlog task.</td>
+</tr>
+<tr>
+  <td><code>apply-recovery FILE</code></td>
+  <td>Owner applies an inspected dashboard request against the current state digest.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="planning-assistance-and-portfolio"><h2>Planning assistance and portfolio</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>decompose BASELINE TASK</code></td>
+  <td>Print a baseline proposal with one child per independent path.</td>
+</tr>
+<tr>
+  <td><code>advise imports BASELINE</code></td>
+  <td>Infer dependencies from explicitly scoped Python files under the selected import root.</td>
+</tr>
+<tr>
+  <td><code>advise notes REQUIREMENT DIRECTORY QUERY</code></td>
+  <td>Rank contract-compatible local guidance bundles by matching words.</td>
+</tr>
+<tr>
+  <td><code>guidance REQUIREMENT REV FILE</code></td>
+  <td>Owner saves a note or passes a single dash to remove it.</td>
+</tr>
+<tr>
+  <td><code>guidance-export REQUIREMENT</code></td>
+  <td>Owner emits one private JSON bundle.</td>
+</tr>
+<tr>
+  <td><code>guidance-import REQUIREMENT REV FILE DIGEST</code></td>
+  <td>Owner replaces a note after contract and payload checks.</td>
+</tr>
+<tr>
+  <td><code>portfolio ROOT...</code></td>
+  <td>Write portfolio.html and return a JSON overview.</td>
+</tr>
+<tr>
+  <td><code>fleet plan FILE</code></td>
+  <td>Calculate shared capacity, dependency holds and suggested tasks.</td>
+</tr>
+<tr>
+  <td><code>fleet run FILE</code></td>
+  <td>Dispatch one explicit portfolio allocation, subject to local limits.</td>
+</tr>
+<tr>
+  <td><code>fleet status FILE</code></td>
+  <td>Show project summaries and last launch journals.</td>
+</tr>
+<tr>
+  <td><code>remote-worker [inventory]</code></td>
+  <td>SSH worker entry point. Reads the protocol from stdin or returns GPU inventory.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="verification-and-github"><h2>Verification and GitHub</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>collect CHECKOUT PLAN OUTPUT</code></td>
+  <td>Run trusted checks at a clean SHA and save a new manifest outside the tree.</td>
+</tr>
+<tr>
+  <td><code>attest TASK MANIFEST</code></td>
+  <td>CI verifies candidate evidence on projects without a GitHub gate.</td>
+</tr>
+<tr>
+  <td><code>github-attest TASK MANIFEST PR</code></td>
+  <td>CI also verifies matching workflows. Pass a PR number or auto.</td>
+</tr>
+<tr>
+  <td><code>review TASK SHA</code></td>
+  <td>Independent review actor accepts the verified SHA. High risk also needs owner approval.</td>
+</tr>
+<tr>
+  <td><code>integrate FILE</code></td>
+  <td>CI verifies the reviewed tree and integrated manifests at HEAD.</td>
+</tr>
+<tr>
+  <td><code>github-issues FILE MILESTONE</code></td>
+  <td>Convert exported issues to reviewable proposals.</td>
+</tr>
+<tr>
+  <td><code>github-sync REPO MILESTONE</code></td>
+  <td>Query open issues and produce proposals without mutation.</td>
+</tr>
+<tr>
+  <td><code>github-pr REPO NUMBER</code></td>
+  <td>Read a pull request. REPO means OWNER/REPO.</td>
+</tr>
+<tr>
+  <td><code>github-runs REPO SHA</code></td>
+  <td>Inspect runs for the full candidate commit.</td>
+</tr>
+<tr>
+  <td><code>github-workflows REPO</code></td>
+  <td>List workflow IDs, paths and status.</td>
+</tr>
+<tr>
+  <td><code>protocol FILE</code></td>
+  <td>Replay the optional transfer trace.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="operations-and-releases"><h2>Operations and releases</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>enroll NAME ROLE FILE</code></td>
+  <td>Owner creates a new ci, review or release capability.</td>
+</tr>
+<tr>
+  <td><code>rotate NAME NEW_FILE</code></td>
+  <td>Owner replaces an enrolled key. Use a fresh external path.</td>
+</tr>
+<tr>
+  <td><code>revoke NAME REASON</code></td>
+  <td>Owner retires an actor name permanently.</td>
+</tr>
+<tr>
+  <td><code>health</code></td>
+  <td>Inspect coordinator faults and local release checks.</td>
+</tr>
+<tr>
+  <td><code>metrics</code></td>
+  <td>Emit Prometheus text. JSON returns the health report.</td>
+</tr>
+<tr>
+  <td><code>performance</code></td>
+  <td>Aggregate current-cycle outcomes, time and token coverage.</td>
+</tr>
+<tr>
+  <td><code>scorecard FILE</code></td>
+  <td>Compare matched engineering cohorts.</td>
+</tr>
+<tr>
+  <td><code>release-check</code></td>
+  <td>Recheck integrated revision, approvals and archived evidence locally.</td>
+</tr>
+<tr>
+  <td><code>release TAG PLAN</code></td>
+  <td>Release actor records one rollout authorization.</td>
+</tr>
+<tr>
+  <td><code>deployment-export TAG</code></td>
+  <td>Release actor emits the current controller request.</td>
+</tr>
+<tr>
+  <td><code>deployment-result TAG FILE</code></td>
+  <td>Release actor records a closure or rollback receipt.</td>
+</tr>
+<tr>
+  <td><code>close TAG OBSERVATION</code></td>
+  <td>Release actor closes a rollout without a deployment mapping.</td>
+</tr>
+<tr>
+  <td><code>rollback TAG OBSERVATION</code></td>
+  <td>Release actor records an external rollback and invalidates readiness.</td>
+</tr>
+<tr>
+  <td><code>backup NEW_DIRECTORY</code></td>
+  <td>Owner archives the verified current integration outside the project.</td>
+</tr>
+<tr>
+  <td><code>restore-check DIRECTORY DIGEST</code></td>
+  <td>Verify the archive in a temporary bare repository.</td>
+</tr>
+<tr>
+  <td><code>qualify [DIRECTORY DIGEST [PILOT]]</code></td>
+  <td>List evidence gaps and evaluate readiness for human review.</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="task-actions"><h2>Task actions</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Syntax</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>task add ID JSON</code></td>
+  <td>Pilot owner creates a task. Use revise to edit it within the same milestone.</td>
+</tr>
+<tr>
+  <td><code>task revise ID JSON</code></td>
+  <td>Pilot owner updates fields within the same milestone.</td>
+</tr>
+<tr>
+  <td><code>task start ID [WORKER]</code></td>
+  <td>Start a ready pilot task. Pause it using task pause ID.</td>
+</tr>
+<tr>
+  <td><code>task pause ID</code></td>
+  <td>Pause a running pilot task.</td>
+</tr>
+<tr>
+  <td><code>task resume ID</code></td>
+  <td>Resume a paused task to backlog. Managed projects require the owner.</td>
+</tr>
+<tr>
+  <td><code>task submit ID REVISION</code></td>
+  <td>Pilot worker submits a revision.</td>
+</tr>
+<tr>
+  <td><code>task verify ID JSON</code></td>
+  <td>Pilot records revision and checks mapping.</td>
+</tr>
+<tr>
+  <td><code>task review ID NAME</code></td>
+  <td>Pilot records an independent reviewer.</td>
+</tr>
+<tr>
+  <td><code>task approve ID [SHA]</code></td>
+  <td>Owner accepts a reviewed high-risk task. Managed projects require the exact SHA.</td>
+</tr>
+<tr>
+  <td><code>task reject ID REASON</code></td>
+  <td>Return work from verification or review. Managed projects require the owner.</td>
+</tr>
+<tr>
+  <td><code>task invalidate ID REASON</code></td>
+  <td>Invalidate results and dependent work. Managed projects require the owner.</td>
+</tr>
+<tr>
+  <td><code>task cancel ID REASON</code></td>
+  <td>Pilot owner cancels a task.</td>
+</tr>
+<tr>
+  <td><code>task block ID REASON</code></td>
+  <td>Set a hold. Use task unblock ID to remove it. Managed projects require the owner.</td>
+</tr>
+<tr>
+  <td><code>task unblock ID</code></td>
+  <td>Remove a manual hold. Managed projects require the owner.</td>
+</tr>
+<tr>
+  <td><code>task priority ID PRIORITY</code></td>
+  <td>Owner selects P0 through P3.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

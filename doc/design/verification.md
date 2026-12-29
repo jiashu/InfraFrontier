@@ -1,5 +1,7 @@
 # Verification and release decisions
 
+For plans with a deployment mapping, export the authorized request and import a matching controller receipt for closure. Follow the [qualification procedure](../source/en/qualification.md) for independent CI, staging, recovery and pilot evidence.
+
 ## Evidence chain
 
 | Gate | Required evidence | Failure response |

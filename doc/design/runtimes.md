@@ -1,5 +1,7 @@
 # Runtime integration decision
 
+Use the [adapter extension guide](../source/en/development.md) and [practical tutorials](../source/en/tutorials.md) for current integration and comparison procedures.
+
 Keep scheduling, scope, leases, Git submission and evidence in InfraFrontier. Run one adapter process per attempt. This lets the coordinator survive provider changes and use the same acceptance rules with shell workers, native model calls, DeepSeek Harness and Codex. See the [comparative survey](harness-survey.md) and [example configuration](../../examples/runtimes.yaml).
 
 ## Worker contract

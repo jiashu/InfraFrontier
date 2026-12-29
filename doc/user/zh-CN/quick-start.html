@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>快速入门 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html" aria-current="page">快速入门</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/quick-start.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#choose-a-workflow">选择工作流程</a><a href="#install-and-check-the-cli">安装并检查命令行工具</a><a href="#try-the-planning-pilot">运行规划试点</a><a href="#reproduce-a-complete-local-cycle">运行完整的本地工程示例</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; 02 — 05</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html" aria-current="page">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/quick-start.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#choose-a-workflow">选择工作流程</a><a href="#install-and-check-the-cli">安装并检查命令行工具</a><a href="#try-the-planning-pilot">运行规划试点</a><a href="#reproduce-a-complete-local-cycle">运行完整的本地工程示例</a><a href="#continue-after-the-demo">演示之后</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 02 / 12</small>
 <h1>快速入门</h1></header>
 <section id="choose-a-workflow"><h2>选择工作流程</h2><p>请在 InfraFrontier 仓库根目录下运行命令。每次演练都使用新目录。以下命令适用于 macOS 或 Linux 上的 POSIX 兼容终端。</p>
 <div class="scroll"><table>
@@ -58,6 +58,7 @@ python3 -m pip install -r requirements.txt
 <pre><code class="language-sh">python3 examples/reference/demo.py /tmp/infrafrontier-example
 </code></pre>
 <p>示例会新建 Git 仓库，安装运行时配置，批准从 FR-01@1 到 FR-01@2 的变更，启动执行程序，运行两项字节复制测试，复验集成版本并记录发布结束。看板位于输出目录下的 <code>project/.project/reports/index.html</code>。可查看<a href="../../../examples/reference/baseline.yaml">基线</a>、<a href="../../../examples/reference/change.yaml">变更提案</a>和<a href="../../../examples/reference/demo.py">演练脚本</a>。单个进程模拟所有角色，全程无需外部服务。</p>
+</section><section id="continue-after-the-demo"><h2>演示之后</h2><p>用 <code>./infrafrontier --version</code> 核对程序版本。跟随<a href="tutorials.html">实践教程</a>创建并验证归档、解读七项缺失条件并提出任务拆分建议。真实项目在导入基线前先检查<a href="configuration.html">配置</a>。</p>
 </section>
 <footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
 <script>

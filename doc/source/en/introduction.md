@@ -11,8 +11,8 @@ Bring your own component layout, task graph and test environments. For example, 
 | If you want to… | Start here |
 |---|---|
 | Explore project progress | [Open the sample Kanban](../../../examples/transfer/reports/index.html#kanban) or [read the weekly report](../../../examples/transfer/reports/weekly.html). Both use simulated data. |
-| Plan work for an existing team | [Run the planning pilot](quick-start.html#try-the-planning-pilot) to create a backlog and check the next compatible tasks. |
-| Follow a change through review | [Run the local reference cycle](quick-start.html#reproduce-a-complete-local-cycle) to see a Git change, checks and a recorded release decision. |
+| Plan work for an existing team | [Run the planning pilot](quick-start.md#try-the-planning-pilot) to create a backlog and check the next compatible tasks. |
+| Follow a change through review | [Run the local reference cycle](quick-start.md#reproduce-a-complete-local-cycle) to see a Git change, checks and a recorded release decision. |
 | Evaluate the architecture | [Read the design](../../design/InfraFrontier.html#part15) and compare it with [implementation status](../../design/implementation-status.md). |
 
 ## Two ways to use the harness
@@ -35,7 +35,7 @@ A fresh demo starts at **0 of 11**. After T01 is accepted, the planner recommend
 
 ## How to read the design
 
-The bilingual guide combines engineering rationale, proposed architecture and examples. For working commands use the [user manual](user-manual.html). For the boundary between available features and proposed integrations see [implementation status](../../design/implementation-status.md).
+The bilingual guide combines engineering rationale, proposed architecture and examples. For working commands use the [user manual](user-manual.md). For the boundary between available features and proposed integrations see [implementation status](../../design/implementation-status.md).
 
 | Design question | Sections |
 |---|---|
@@ -44,3 +44,7 @@ The bilingual guide combines engineering rationale, proposed architecture and ex
 | Example: what must the transfer protocol guarantee? | [Asynchronous transfer](../../design/InfraFrontier.html#part07) and [acceptance tests](../../design/InfraFrontier.html#part19) |
 | Who can approve a change? | [Ownership](../../design/InfraFrontier.html#part15) and [autonomy](../../design/InfraFrontier.html#part17) |
 | How do we evaluate adoption? | [Pilot and measurement](../../design/InfraFrontier.html#part13) and [rollout](../../design/InfraFrontier.html#part20) |
+
+## What ships in v4.0
+
+The [architecture](architecture.md) explains the boundaries between workers, the coordinator and external services. Teams can plan shared resources, import reviewed guidance, bind CI evidence, record staging receipts and rehearse recovery. The [qualification report](qualification.md) lists outstanding evidence. The reference project still lacks seven of ten conditions. See the [upgrade guide](development.md) for the release sequence.

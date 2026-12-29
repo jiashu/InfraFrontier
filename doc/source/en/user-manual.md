@@ -75,3 +75,7 @@ python3 -m unittest discover -v
 The portfolio writes `portfolio.html` with local links. The issue adapter accepts a JSON array exported with GitHub CLI fields `number,title,state,labels,assignees`. It outputs proposed tasks for owner review, defaults to high risk, and never writes to GitHub. Set owners, estimates, checks and dependencies before adding proposals. There is no automatic synchronization.
 
 Planning procedures live under `skills/project-management/`. Point your agent to the relevant SKILL.md and the selected project root. Keep approval keys outside worker access.
+
+## Multiple projects
+
+Use `portfolio` for read-only aggregation. For shared resource planning, use `fleet plan` with a portfolio file. Only run `fleet run` after reviewing the proposed allocation and each project's worker settings. Direct dispatch can consume capacity outside the fleet. See the [operations handbook](operations.md) and [command reference](cli.md).

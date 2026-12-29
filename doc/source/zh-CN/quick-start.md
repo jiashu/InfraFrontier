@@ -7,9 +7,9 @@
 | 目标 | 入口 | 预期结果 |
 |---|---|---|
 | 直接查看看板 | [示例看板](../../../examples/transfer/reports/index.html#kanban) | 离线快照，已有三项任务通过验收 |
-| 体验项目规划 | [规划试点](quick-start.html#try-the-planning-pilot) | 11 项任务，T01 就绪 |
-| 运行完整的本地示例 | [工程示例](quick-start.html#reproduce-a-complete-local-cycle) | Git 变更、证据归档和模拟发布 |
-| 管理实际 Git 项目 | [托管项目初始化](managed-workflow.html#start-a-managed-project) | 已审定的基线、限定范围的工作树和角色密钥 |
+| 体验项目规划 | [规划试点](quick-start.md#运行规划试点) | 11 项任务，T01 就绪 |
+| 运行完整的本地示例 | [工程示例](quick-start.md#运行完整的本地工程示例) | Git 变更、证据归档和模拟发布 |
+| 管理实际 Git 项目 | [托管项目初始化](managed-workflow.md#初始化托管项目) | 已审定的基线、限定范围的工作树和角色密钥 |
 
 ## 安装并检查命令行工具
 
@@ -22,7 +22,7 @@ python3 -m pip install -r requirements.txt
 ./infrafrontier --help
 ```
 
-通过 `--root PATH` 指定协调目录。省略时使用当前目录。将私密密钥保存在共享工作区之外。有关本地控制的适用范围，请阅读[信任边界](managed-workflow.html#trust-boundary)。
+通过 `--root PATH` 指定协调目录。省略时使用当前目录。将私密密钥保存在共享工作区之外。有关本地控制的适用范围，请阅读[信任边界](managed-workflow.md#信任边界)。
 
 ## 运行规划试点
 
@@ -49,3 +49,7 @@ python3 examples/reference/demo.py /tmp/infrafrontier-example
 ```
 
 示例会新建 Git 仓库，安装运行时配置，批准从 FR-01@1 到 FR-01@2 的变更，启动执行程序，运行两项字节复制测试，复验集成版本并记录发布结束。看板位于输出目录下的 `project/.project/reports/index.html`。可查看[基线](../../../examples/reference/baseline.yaml)、[变更提案](../../../examples/reference/change.yaml)和[演练脚本](../../../examples/reference/demo.py)。单个进程模拟所有角色，全程无需外部服务。
+
+## 演示之后
+
+用 `./infrafrontier --version` 核对程序版本。跟随[实践教程](tutorials.md)创建并验证归档、解读七项缺失条件并提出任务拆分建议。真实项目在导入基线前先检查[配置](configuration.md)。

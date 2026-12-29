@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practical tutorials · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html" aria-current="page">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/tutorials.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#a-local-release-from-an-empty-directory">A local release from an empty directory</a><a href="#plan-a-python-change">Plan a Python change</a><a href="#pypto-and-simpler-onboarding">PyPTO and Simpler onboarding</a><a href="#compare-native-and-dsh">Compare native and DSH</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 06 / 12</small>
+<h1>Practical tutorials</h1></header>
+<section id="a-local-release-from-an-empty-directory"><h2>A local release from an empty directory</h2><p>Start in the InfraFrontier checkout with Git and the base dependencies installed. Run the first two blocks in one shell. A new temporary parent avoids overwriting older work. The example creates local Git history and private test credentials. It simulates all roles.</p>
+<pre><code class="language-sh">LAB=$(mktemp -d)
+IF=&quot;$PWD/infrafrontier&quot;
+python3 examples/reference/demo.py &quot;$LAB/run&quot;
+ROOT=&quot;$LAB/run/project&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; status
+&quot;$IF&quot; --root &quot;$ROOT&quot; --json performance
+&quot;$IF&quot; --root &quot;$ROOT&quot; release-check
+&quot;$IF&quot; --root &quot;$ROOT&quot; dashboard
+</code></pre>
+<p>Expect T01 in Done, one submitted and accepted attempt, and ready set to true for the local integration. Open the printed HTML path. Trace should show FR-01 at revision 2. In Releases, check that example is closed. Follow <a href="../../../examples/reference/demo.py">the executable tutorial</a> to see which role performed each transition.</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; --owner-key &quot;$LAB/run/owner&quot; backup &quot;$LAB/archive&quot; &gt; &quot;$LAB/meta.json&quot;
+DIGEST=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[&quot;manifest_sha256&quot;])' &quot;$LAB/meta.json&quot;)
+&quot;$IF&quot; restore-check &quot;$LAB/archive&quot; &quot;$DIGEST&quot;
+rc=0
+&quot;$IF&quot; --root &quot;$ROOT&quot; qualify &quot;$LAB/archive&quot; &quot;$DIGEST&quot; &gt; &quot;$LAB/readiness.json&quot; || rc=$?
+test &quot;$rc&quot; = 2
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r[&quot;checks&quot;][&quot;recovery&quot;] and not r[&quot;ready_for_review&quot;]; print(r[&quot;missing&quot;])' &quot;$LAB/readiness.json&quot;
+</code></pre>
+<p>The drill verifies a temporary repository. Qualification should still identify seven gaps. Compare the <a href="qualification.html">gate definitions</a>. Preserve the digest separately for a real backup. Keep the lab private while inspecting it.</p>
+</section><section id="plan-a-python-change"><h2>Plan a Python change</h2><p>Continue in the lab. This exercise creates a proposed baseline and two Python files under separate write scopes. It never imports the plan into the completed project.</p>
+<pre><code class="language-sh">mkdir -p &quot;$LAB/src/pkg&quot;
+printf 'from . import codec\n' &gt; &quot;$LAB/src/pkg/api.py&quot;
+printf 'def encode(x): return bytes(x)\n' &gt; &quot;$LAB/src/pkg/codec.py&quot;
+python3 - &quot;$LAB/base.yaml&quot; &lt;&lt;'PY'
+from pathlib import Path
+import sys, yaml
+data = yaml.safe_load(Path(&quot;examples/reference/baseline.yaml&quot;).read_text())
+data[&quot;tasks&quot;][&quot;T01&quot;].update(title=&quot;Implement codec&quot;, paths=[&quot;pkg/api.py&quot;,&quot;pkg/codec.py&quot;])
+Path(sys.argv[1]).write_text(yaml.safe_dump(data))
+PY
+&quot;$IF&quot; decompose &quot;$LAB/base.yaml&quot; T01 &gt; &quot;$LAB/split.yaml&quot;
+&quot;$IF&quot; --root &quot;$LAB/src&quot; advise imports &quot;$LAB/split.yaml&quot; &gt; &quot;$LAB/proposed.yaml&quot;
+cat &quot;$LAB/proposed.yaml&quot;
+</code></pre>
+<p>T01-01 now depends on T01-02. The proposal keeps incoming dependencies and expands references to the original task to include all children. Review titles, checks and budgets. Each child inherits an attempt budget and must independently pass the requirements assigned to it. Split contracts where needed. Static imports cannot reveal generated code or dynamic loading.</p>
+</section><section id="pypto-and-simpler-onboarding"><h2>PyPTO and Simpler onboarding</h2><p>Use trusted Git checkouts. Set PYPTO and SIMPLER to local roots at the revisions in <a href="../../../evaluations/onboarding-summary.json">the recorded run</a>. The programs execute Python from committed HEAD. Inspect source and use an isolated account.</p>
+<pre><code class="language-sh">git -C &quot;$PYPTO&quot; rev-parse HEAD
+git -C &quot;$SIMPLER&quot; rev-parse HEAD
+python3 -m evaluations.rehearsal &quot;$PYPTO&quot; &quot;$SIMPLER&quot;
+python3 -m evaluations.onboarding &quot;$PYPTO&quot; &quot;$SIMPLER&quot;
+</code></pre>
+<p><strong>PyPTO.</strong> The module rehearsal modifies a copy of the generator. The full checkout rehearsal keeps the protected test generator intact and adds a helper in python/pypto. For the recorded input, 113 of 512 bounded probes initially failed and zero failed after normalization. Check row preservation and aligned column behavior before generalizing the result.</p>
+<p><strong>Simpler.</strong> The exercise adds a diagnostic serializer under python/simpler and checks nested error causes and task identifiers across 16 exception classes. The initial failures reflect a missing feature. Use the repository containing python/simpler/errors.py.</p>
+<p>Both runs use disposable trees, deterministic workers, simulated reviewers and a rollback drill. The full trees omit submodule contents. For a real adoption, use the compiler or runtime profile, review protected paths, define upstream builds in independent CI and separately validate device behavior.</p>
+</section><section id="compare-native-and-dsh"><h2>Compare native and DSH</h2><p>Use a fresh output directory per run. The scripted case requires permission to bind a loopback HTTP server and supplies a known solution. Real adapters process the response and submit changes.</p>
+<pre><code class="language-sh">python3 -m pip install -r requirements-dsh.txt
+python3 -m evaluations.pilot &quot;$LAB/pair&quot; --matched-pair --case alignment --repeats 1
+</code></pre>
+<p>For a live run, prepare a private copy of <a href="../../../examples/runtimes.yaml">the template</a>. Enable only native and dsh, configure identical model and base URL, and set the specified credential variable. The following preflight checks local settings and reports the number of trials.</p>
+<pre><code class="language-sh">python3 -m evaluations.pilot &quot;$LAB/live&quot; --live-config &quot;$CONFIG&quot; --matched-pair --case alignment --repeats 1 --preflight
+</code></pre>
+<p>Removing --preflight sends prompts, incurs possible charges and executes generated code locally. Only proceed on an isolated host with approved quotas. Inspect trials.jsonl and summary.json, including failures and token coverage. Each case still uses simulated review. The <a href="../../../evaluations/matched-summary.json">earlier 72 trials</a> used fixtures. They measure adapter integration only.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

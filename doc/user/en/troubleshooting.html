@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Troubleshooting · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="troubleshooting.html" aria-current="page">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/troubleshooting.html">简体中文</a></nav>
-<div class="layout"><aside><strong>On this page</strong><a href="#troubleshooting">Troubleshooting</a><a href="#recover-the-board">Recover the board</a><a href="#unblock-a-task">Unblock a task</a><a href="#recover-a-managed-worker">Recover a managed worker</a></aside>
-<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; 05 — 05</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html" aria-current="page">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/troubleshooting.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#troubleshooting">Troubleshooting</a><a href="#recover-the-board">Recover the board</a><a href="#unblock-a-task">Unblock a task</a><a href="#recover-a-managed-worker">Recover a managed worker</a><a href="#fleet-and-release-diagnostics">Fleet and release diagnostics</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 12 / 12</small>
 <h1>Troubleshooting</h1></header>
 <section id="troubleshooting"><h2>Troubleshooting</h2><div class="scroll"><table>
 <thead>
@@ -42,6 +42,45 @@
 </code></pre>
 </section><section id="unblock-a-task"><h2>Unblock a task</h2><p>An ordinary dependency puts work in Backlog. For Blocked work, inspect the exact reason with <code>blockers</code>. Resolve decisions through the appropriate owner. For resource conflicts, wait for the active task to release its slots. The command <code>task unblock ID</code> clears a manual hold only.</p>
 </section><section id="recover-a-managed-worker"><h2>Recover a managed worker</h2><p>Do not redispatch while the original worker might still be writing. Follow <a href="managed-workflow.html#dispatch-and-recovery">dispatch and recovery</a> and keep the original worktree until the handoff has been checked.</p>
+</section><section id="fleet-and-release-diagnostics"><h2>Fleet and release diagnostics</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Symptom</th>
+  <th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Plan changed before launch</td>
+  <td>Refresh fleet status and plan again. Check competing dispatches and occupied paths.</td>
+</tr>
+<tr>
+  <td>Device unavailable</td>
+  <td>Compare inventory with reserved device IDs. Inspect expired workers before owner recovery.</td>
+</tr>
+<tr>
+  <td>PR selection fails</td>
+  <td>Check repository, base, SHA, draft state and duplicate open candidates. Use an explicit matching number.</td>
+</tr>
+<tr>
+  <td>Receipt rejected</td>
+  <td>Compare the request ID, run ID and observation against the authorized rollout. Verify the controller channel.</td>
+</tr>
+<tr>
+  <td>Recovery gate stays false</td>
+  <td>Check the trusted digest, revision and state. Archive again after any state mutation.</td>
+</tr>
+<tr>
+  <td>Qualification exits 2</td>
+  <td>Read <a href="qualification.html">gate definitions</a>. A local demo leaves external evidence outstanding.</td>
+</tr>
+<tr>
+  <td>Test cannot bind localhost</td>
+  <td>Use a runner permitting loopback. Record the affected tests as unverified until rerun.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Consult the <a href="operations.html">operations handbook</a> before retrying a command with side effects.</p>
 </section>
 <footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
 <script>

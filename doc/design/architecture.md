@@ -1,5 +1,7 @@
 # Architecture and data ownership
 
+The [v4.0 architecture](../source/en/architecture.md) traces state across the project, portfolio, deployment controller and recovery archive. See the [configuration reference](../source/en/configuration.md) for input ownership.
+
 ## Generic core and project configuration
 
 InfraFrontier manages task dependencies, execution scope, approval and evidence for arbitrary AI infrastructure projects. Project-specific algorithms, repositories, toolchains and check programs belong to the target project or an explicit example.

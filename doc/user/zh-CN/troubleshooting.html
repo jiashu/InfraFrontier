@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>故障排查 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html" aria-current="page">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/troubleshooting.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#troubleshooting">常见问题</a><a href="#recover-the-board">恢复看板</a><a href="#unblock-a-task">解除任务阻塞</a><a href="#recover-a-managed-worker">恢复托管执行者</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; 05 — 05</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html" aria-current="page">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/troubleshooting.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#troubleshooting">常见问题</a><a href="#recover-the-board">恢复看板</a><a href="#unblock-a-task">解除任务阻塞</a><a href="#recover-a-managed-worker">恢复托管执行者</a><a href="#fleet-and-release-diagnostics">组合调度与发布诊断</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 12 / 12</small>
 <h1>故障排查</h1></header>
 <section id="troubleshooting"><h2>常见问题</h2><div class="scroll"><table>
 <thead>
@@ -42,6 +42,45 @@
 </code></pre>
 </section><section id="unblock-a-task"><h2>解除任务阻塞</h2><p>一般的前置依赖等待会使任务停留在 Backlog。若状态为 Blocked，请用 <code>blockers</code> 查看具体原因。决策交由相应负责人处理。发生资源冲突时，等待运行中的任务释放资源。<code>task unblock ID</code> 只能解除手动阻塞。</p>
 </section><section id="recover-a-managed-worker"><h2>恢复托管执行者</h2><p>如果原执行者仍可能写入文件，请勿再次分派。按<a href="managed-workflow.html#dispatch-and-recovery">分派和恢复</a>操作，确认交接无误后再处理原工作树。</p>
+</section><section id="fleet-and-release-diagnostics"><h2>组合调度与发布诊断</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>现象</th>
+  <th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>启动前计划变动</td>
+  <td>刷新组合状态并重新规划，检查并发分派与路径占用。</td>
+</tr>
+<tr>
+  <td>设备不可用</td>
+  <td>比对设备清单与保留编号，所有者恢复前先检查过期进程。</td>
+</tr>
+<tr>
+  <td>无法选择拉取请求</td>
+  <td>核对仓库、目标分支、SHA、草稿状态及重复候选，可明确指定匹配编号。</td>
+</tr>
+<tr>
+  <td>回执被拒绝</td>
+  <td>按授权记录核对请求编号、运行编号与观察结果，验证控制器通道。</td>
+</tr>
+<tr>
+  <td>恢复条件仍未通过</td>
+  <td>核对可信摘要、版本及状态。状态变化后重新归档。</td>
+</tr>
+<tr>
+  <td>资格检查退出码为 2</td>
+  <td>查看<a href="qualification.html">条件定义</a>。本地演示缺少外部证据。</td>
+</tr>
+<tr>
+  <td>测试无法绑定本地端口</td>
+  <td>使用允许回环通信的执行器，重跑前将相关测试记录为未验证。</td>
+</tr>
+</tbody>
+</table></div>
+<p>重试有副作用的命令前请查阅<a href="operations.html">运维手册</a>。</p>
 </section>
 <footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
 <script>

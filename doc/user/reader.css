@@ -39,3 +39,8 @@ nav a.language{margin-left:auto;border:1px solid #679691;color:#a6f1e3}
 .entry a{font-weight:600}
 :lang(zh-CN){line-height:1.8}
 @media(max-width:650px){.home{margin-top:16px}.entry{grid-template-columns:24px 1fr 1fr;gap:8px;font-size:14px}nav a.brand{width:100%}nav a.language{margin-left:0}}
+#search,#filter{font:inherit;color:inherit;border:1px solid #789999;border-radius:6px;padding:8px;max-width:100%;margin:4px 0}
+#search{width:min(100%,32rem)}
+#matches{padding-left:20px;max-height:55vh;overflow:auto;font-size:14px}
+#matches li{padding:6px}
+#matches a{font-size:16px;font-weight:600}

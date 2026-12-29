@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实战教程 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html" aria-current="page">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/tutorials.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#a-local-release-from-an-empty-directory">从空目录完成本地发布</a><a href="#plan-a-python-change">规划一次 Python 变更</a><a href="#pypto-and-simpler-onboarding">接入 PyPTO 与 Simpler</a><a href="#compare-native-and-dsh">比较原生适配器和 DSH</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 06 / 12</small>
+<h1>实战教程</h1></header>
+<section id="a-local-release-from-an-empty-directory"><h2>从空目录完成本地发布</h2><p>从安装好 Git 和基础依赖的 InfraFrontier 根目录开始。在同一终端运行前两段。新的临时父目录可避免覆盖旧工作。此示例创建本地 Git 历史和私有测试凭据，角色均为模拟。</p>
+<pre><code class="language-sh">LAB=$(mktemp -d)
+IF=&quot;$PWD/infrafrontier&quot;
+python3 examples/reference/demo.py &quot;$LAB/run&quot;
+ROOT=&quot;$LAB/run/project&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; status
+&quot;$IF&quot; --root &quot;$ROOT&quot; --json performance
+&quot;$IF&quot; --root &quot;$ROOT&quot; release-check
+&quot;$IF&quot; --root &quot;$ROOT&quot; dashboard
+</code></pre>
+<p>预期 T01 状态为 Done，有一次提交且已验收，本地集成的 ready 为 true。打开输出的 HTML 路径。Trace 中 FR-01 应为版本 2，Releases 中 example 应已关闭。查看<a href="../../../examples/reference/demo.py">可执行教程</a>了解每步的角色。</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; --owner-key &quot;$LAB/run/owner&quot; backup &quot;$LAB/archive&quot; &gt; &quot;$LAB/meta.json&quot;
+DIGEST=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[&quot;manifest_sha256&quot;])' &quot;$LAB/meta.json&quot;)
+&quot;$IF&quot; restore-check &quot;$LAB/archive&quot; &quot;$DIGEST&quot;
+rc=0
+&quot;$IF&quot; --root &quot;$ROOT&quot; qualify &quot;$LAB/archive&quot; &quot;$DIGEST&quot; &gt; &quot;$LAB/readiness.json&quot; || rc=$?
+test &quot;$rc&quot; = 2
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r[&quot;checks&quot;][&quot;recovery&quot;] and not r[&quot;ready_for_review&quot;]; print(r[&quot;missing&quot;])' &quot;$LAB/readiness.json&quot;
+</code></pre>
+<p>演练验证临时仓库。资格检查仍应列出七项缺口。对照<a href="qualification.html">关卡定义</a>。实际备份的摘要应独立保存。检查期间请保持实验目录私有。</p>
+</section><section id="plan-a-python-change"><h2>规划一次 Python 变更</h2><p>继续使用上述实验目录。此练习创建基线草案，并用两个 Python 文件演示模块归属。它不会向已完成的项目导入计划。</p>
+<pre><code class="language-sh">mkdir -p &quot;$LAB/src/pkg&quot;
+printf 'from . import codec\n' &gt; &quot;$LAB/src/pkg/api.py&quot;
+printf 'def encode(x): return bytes(x)\n' &gt; &quot;$LAB/src/pkg/codec.py&quot;
+python3 - &quot;$LAB/base.yaml&quot; &lt;&lt;'PY'
+from pathlib import Path
+import sys, yaml
+data = yaml.safe_load(Path(&quot;examples/reference/baseline.yaml&quot;).read_text())
+data[&quot;tasks&quot;][&quot;T01&quot;].update(title=&quot;Implement codec&quot;, paths=[&quot;pkg/api.py&quot;,&quot;pkg/codec.py&quot;])
+Path(sys.argv[1]).write_text(yaml.safe_dump(data))
+PY
+&quot;$IF&quot; decompose &quot;$LAB/base.yaml&quot; T01 &gt; &quot;$LAB/split.yaml&quot;
+&quot;$IF&quot; --root &quot;$LAB/src&quot; advise imports &quot;$LAB/split.yaml&quot; &gt; &quot;$LAB/proposed.yaml&quot;
+cat &quot;$LAB/proposed.yaml&quot;
+</code></pre>
+<p>T01-01 现在依赖 T01-02。拆分保留原前置依赖，并将下游对原任务的依赖扩为所有子任务。检查标题、检查项和预算。每个子任务继承一份尝试预算，并须独立满足所分配的需求。必要时拆分契约。静态导入分析无法发现生成代码或动态加载关系。</p>
+</section><section id="pypto-and-simpler-onboarding"><h2>接入 PyPTO 与 Simpler</h2><p>使用可信 Git 仓库。将 PYPTO、SIMPLER 指向<a href="../../../evaluations/onboarding-summary.json">记录结果</a>中对应版本的本地根目录。程序会执行已提交 HEAD 中的 Python 代码，请先审核源码并使用隔离账号。</p>
+<pre><code class="language-sh">git -C &quot;$PYPTO&quot; rev-parse HEAD
+git -C &quot;$SIMPLER&quot; rev-parse HEAD
+python3 -m evaluations.rehearsal &quot;$PYPTO&quot; &quot;$SIMPLER&quot;
+python3 -m evaluations.onboarding &quot;$PYPTO&quot; &quot;$SIMPLER&quot;
+</code></pre>
+<p><strong>PyPTO。</strong> 模块演练修改生成器的副本。完整检出演练保留受保护的测试生成器，在 python/pypto 下新增辅助模块。记录版本的 512 项有限探测中，初始失败 113 项，归一化后全部通过。推广结论前需检查行数保留和列对齐行为。</p>
+<p><strong>Simpler。</strong> 在 python/simpler 中新增诊断序列化模块，针对 16 种异常检查嵌套原因与任务标识。初始失败代表功能尚不存在。请选择包含 python/simpler/errors.py 的仓库。</p>
+<p>两种演练均使用临时工作树、确定性工作进程、模拟评审和回滚演练。完整工作树不含子模块内容。实际接入时选择 compiler 或 runtime 配置，检查保护路径，在独立 CI 中定义上游构建并另行验证设备行为。</p>
+</section><section id="compare-native-and-dsh"><h2>比较原生适配器和 DSH</h2><p>每次使用新的输出目录。脚本用例需要绑定回环 HTTP 服务的权限，并提供已知答案。真实适配器负责处理响应和提交修改。</p>
+<pre><code class="language-sh">python3 -m pip install -r requirements-dsh.txt
+python3 -m evaluations.pilot &quot;$LAB/pair&quot; --matched-pair --case alignment --repeats 1
+</code></pre>
+<p>实测前私下复制<a href="../../../examples/runtimes.yaml">模板</a>。只启用 native 和 dsh，设置相同模型、端点及所需凭据环境变量。以下预检只核对本地配置并输出试验次数。</p>
+<pre><code class="language-sh">python3 -m evaluations.pilot &quot;$LAB/live&quot; --live-config &quot;$CONFIG&quot; --matched-pair --case alignment --repeats 1 --preflight
+</code></pre>
+<p>去掉 --preflight 会发出提示、可能产生费用并在本地执行生成代码。仅在已批准配额的隔离环境中操作。检查 trials.jsonl 和 summary.json 中的失败项与令牌覆盖情况。每项仍使用模拟评审。<a href="../../../evaluations/matched-summary.json">之前的 72 次试验</a>使用固定响应，只衡量适配器集成。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

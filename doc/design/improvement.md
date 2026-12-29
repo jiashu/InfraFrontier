@@ -1,4 +1,4 @@
-# Planning and runtime evaluation in v3.3
+# Planning and runtime evaluation in v4.0
 
 ## Split a proposed baseline
 
@@ -29,6 +29,6 @@ The [performance report](../../pm/performance.py) joins dispatch events from the
 
 An ordered list of allowed local runtimes opts a task into adaptive routing. Each candidate must pass preflight. SSH tasks retain their fixed node placement. The coordinator evaluates current-cycle history once per invocation. It matches the base commit, exact requirement IDs and revisions, component, risk and autonomy. Within each adapter it matches a fingerprint of the model, endpoint, execution limits and selected tool settings. Earlier logs without the fingerprint still contribute to reports.
 
-The first candidate remains the default until each has at least three resolved comparable attempts, configurable through `minimum_outcomes`. After that, the highest acceptance rate wins. Ties favor list order. Use fixed routes to collect initial samples. No exploratory model calls are scheduled. The plan reports scores and the selection reason.
+The first candidate remains the default until each has at least three resolved comparable attempts, configurable through `minimum_outcomes`. After that, the highest acceptance rate wins. Ties favor list order unless blended prices are configured and every tied candidate has an estimated cost per acceptance. In that case the lowest estimate wins, with list order breaking equal costs. Use fixed routes to collect initial samples. No exploratory model calls are scheduled. The plan reports scores and the selection reason.
 
-This heuristic can reflect differences in task difficulty and reviewer behavior. It does not optimize cost or establish model superiority. Simulated review in [the tests](../../tests/test_improvement.py) exercises the mechanism only. Keep evaluation projects separate from production history.
+This heuristic can reflect differences in task difficulty and reviewer behavior. The price tie-break handles token costs only. These observations cannot establish model superiority. Simulated review in [the tests](../../tests/test_improvement.py) exercises the mechanism only. Keep evaluation projects separate from production history.

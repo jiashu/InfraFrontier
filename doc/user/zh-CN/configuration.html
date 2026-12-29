@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配置参考 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html" aria-current="page">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/configuration.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#which-file-to-edit">应编辑哪个文件</a><a href="#complete-minimum-baseline">最小完整基线</a><a href="#policy-and-check-plans">策略与检查计划</a><a href="#runtime-configuration">运行时配置</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 08 / 12</small>
+<h1>配置参考</h1></header>
+<section id="which-file-to-edit"><h2>应编辑哪个文件</h2><p>以<a href="../../../examples/reference/baseline.yaml">参考基线</a>、<a href="../../../policies/default.yaml">默认策略</a>、<a href="../../../examples/runtimes.yaml">运行时示例</a>和<a href="../../../examples/portfolio.yaml">项目组合文件</a>为起点。工具与目标项目应分开存放。下文描述 v4.0 实际读取的输入。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>文件</th>
+  <th>生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>.engineering/project.yaml</code></td>
+  <td>已安装的项目配置，提供组件默认值和推荐实践。</td>
+</tr>
+<tr>
+  <td><code>.engineering/policy.yaml</code></td>
+  <td>导入前设置，负责人审核后与输入锁一起提交。</td>
+</tr>
+<tr>
+  <td><code>.engineering/inputs.lock.yaml</code></td>
+  <td>将每个已安装路径映射到 SHA-256。先审核预期修改，再更新对应摘要。</td>
+</tr>
+<tr>
+  <td>基线 YAML</td>
+  <td>baseline 或 cycle 读取的外部审核输入。只编辑原文件不会改变已导入状态。</td>
+</tr>
+<tr>
+  <td><code>.project/runtimes.yaml</code></td>
+  <td>启动前读取的私有执行配置，不应纳入 Git。</td>
+</tr>
+<tr>
+  <td><code>.project/project.yaml</code></td>
+  <td>由命令行维护。需求修订通过变更管理处理，新基线通过 cycle 导入。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="complete-minimum-baseline"><h2>最小完整基线</h2><p>在项目外保存为 baseline.yaml。为日期和设备编号加引号，避免 YAML 转换类型。编号应以字母或数字开头，仅使用字母、数字、点、下划线或短横线。</p>
+<pre><code class="language-yaml">milestones:
+  M1: {goal: &quot;Isolate a copy&quot;, criteria: &quot;Mutation test passes&quot;, due: &quot;2027-06-30&quot;}
+requirements:
+  FR-01:
+    revision: 1
+    owner: runtime-lead
+    source: SC-1
+    scenario: Copy a byte buffer
+    adr: ADR-01
+    contract: copy@1
+    acceptance: Mutating the source preserves copied bytes
+    checks: {contract: simulator}
+tasks:
+  T01:
+    title: Implement independent copy
+    owner: implementer
+    milestone: M1
+    requirements: [FR-01]
+    paths: [src/copy.py]
+    risk: R2
+    hours: 2
+</code></pre>
+<p>每项需求都要关联任务。任务继承关联需求的全部检查。同名检查的环境及验证规则必须一致。任务负责人不得兼任独立角色。托管里程碑导入后即纳入计划。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>可选字段</th>
+  <th>含义与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>priority</code>, <code>deps</code>, <code>decisions</code></td>
+  <td>默认 P1，无前置任务和决策关卡。依赖须无环。决策需要 question、owner、due。</td>
+</tr>
+<tr>
+  <td><code>component</code>, <code>epic</code>, <code>feature</code>, <code>phase</code>, <code>subtasks</code></td>
+  <td>用于报告和提示上下文。子任务标签不会产生可单独调度的任务。</td>
+</tr>
+<tr>
+  <td><code>hours</code>, <code>budget</code></td>
+  <td>工时为正整数。默认可尝试 3 次，每次 45 分钟。均不可超过策略限制。</td>
+</tr>
+<tr>
+  <td><code>risk</code>, <code>autonomy</code></td>
+  <td>默认 R2 和 L2。R3、R4 独立评审后还需负责人批准。实际自主级别取任务与策略中的较低值。</td>
+</tr>
+<tr>
+  <td><code>needs</code>, <code>node</code></td>
+  <td>默认一个智能体。资源需求为已声明池内的正整数。硬件任务必须申请设备。node 指定 SSH 节点。</td>
+</tr>
+<tr>
+  <td><code>capacity</code>, <code>nodes</code>, <code>github</code></td>
+  <td>顶层定义资源池、节点清单和可选的 PR 策略。默认两个智能体和一个评审名额。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="policy-and-check-plans"><h2>策略与检查计划</h2><p>通用策略的自主级别上限为 L2，最多尝试三次，单次上限 90 分钟。L0 只允许查看。L1 需要负责人提交。更高等级也不会自动合并或部署。顶层受保护路径包括测试、文档、基准与协调器输入。关键前缀要求 R4。可按路径前缀设置 forbidden_imports 检查指定 Python 导入。当前默认 r4_environments 为空，缺少该键的旧策略要求 R4 使用硬件验证。</p>
+<p>collect 计划包含精确提交、需求版本和检查项。每项需要环境和非空 argv 列表。默认超时为 300 秒。使用验证器时，在检查项内重复已批准的规则。只输出一个 JSON 对象，标准输出和错误输出均不要混入诊断文本。参见<a href="../../../examples/domain-checks.yaml">六类输入输出示例</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>验证器</th>
+  <th>观测数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>numeric</td>
+  <td>values 向量与 expected 等长，容差为 atol 加 rtol 乘参考值的绝对值。</td>
+</tr>
+<tr>
+  <td>ir</td>
+  <td>图输入、节点和结果，检查允许与必需的算子。</td>
+</tr>
+<tr>
+  <td>lifetime</td>
+  <td>按序记录分配、获取、释放和回收事件。</td>
+</tr>
+<tr>
+  <td>collective</td>
+  <td>各 rank 在每个声明轮次的进度。</td>
+</tr>
+<tr>
+  <td>benchmark</td>
+  <td>工作负载、单位和原始样本。需求还需 benchmark 的 workload、samples、unit 和 maximum。</td>
+</tr>
+<tr>
+  <td>hardware</td>
+  <td>设备和驱动精确匹配，passed 为 true。另行核验数据来源。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="runtime-configuration"><h2>运行时配置</h2><p>将<a href="../../../examples/runtimes.yaml">默认停用的模板</a>复制到协调器目录。只启用已审核的适配器。凭据存入指定环境变量。禁止内联 api_key。TLS 端点不得含凭据、查询字符串或片段。HTTP 仅限回环地址。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>设置</th>
+  <th>默认值与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>default_runtime</code></td>
+  <td>未设置。显式传入名称，或选取已启用的适配器作为默认值。</td>
+</tr>
+<tr>
+  <td><code>execution.max_parallel_tasks</code></td>
+  <td>每次调用默认并发 2 个工作进程，仍受项目总容量约束。</td>
+</tr>
+<tr>
+  <td><code>execution.max_tasks_per_run</code></td>
+  <td>coordinate 默认等于并发上限。单次 run-ready 可能执行更多任务。</td>
+</tr>
+<tr>
+  <td><code>execution.routes</code></td>
+  <td>将任务编号映射到一个适配器或有序列表。预检覆盖每个候选项。</td>
+</tr>
+<tr>
+  <td><code>execution.minimum_outcomes</code></td>
+  <td>每个候选默认积累 3 次有结论的可比尝试后启用自适应选择。</td>
+</tr>
+<tr>
+  <td><code>execution.checkpoint_seconds</code></td>
+  <td>0 关闭定期草稿，正整数为具名本地工作进程启用定期保存。</td>
+</tr>
+<tr>
+  <td><code>max_model_calls</code>, <code>max_tool_calls</code>, <code>max_tokens</code></td>
+  <td>位于 execution 下，默认值为 40、100 和 64000。执行力度取决于适配器提供的信息。另行设置提供方配额。</td>
+</tr>
+<tr>
+  <td><code>usd_per_million_tokens</code></td>
+  <td>可选顶层映射，按适配器设置每百万令牌的非负综合价格。令牌数据不完整时无法比较费用。</td>
+</tr>
+</tbody>
+</table></div>
+<p>原生适配器与 DSH 需要指定模型，默认读取 DEEPSEEK_API_KEY 环境变量。原生客户端使用支持工具调用及总用量的非流式对话接口。checks 只能包含审核过的 argv 数组。DSH 使用固定版本 SDK、sdk 配置和 workspace-write 模式。Codex 需要已安装并登录的命令行。SSH 使用审核过的主机别名和独立工作端配置。参见<a href="operations.html">部署与项目组合指南</a>。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

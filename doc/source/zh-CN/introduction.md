@@ -11,8 +11,8 @@ InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确�
 | 目标 | 推荐入口 |
 |---|---|
 | 查看项目进展 | [示例看板](../../../examples/transfer/reports/index.html#kanban)和[示例周报](../../../examples/transfer/reports/weekly.html)使用模拟数据。 |
-| 安排团队任务 | [运行规划试点](quick-start.html#try-the-planning-pilot)，创建待办列表并查看下一批可并行的任务。 |
-| 体验评审流程 | [运行本地工程示例](quick-start.html#reproduce-a-complete-local-cycle)，查看 Git 变更、检查结果和发布记录。 |
+| 安排团队任务 | [运行规划试点](quick-start.md#运行规划试点)，创建待办列表并查看下一批可并行的任务。 |
+| 体验评审流程 | [运行本地工程示例](quick-start.md#运行完整的本地工程示例)，查看 Git 变更、检查结果和发布记录。 |
 | 评估系统架构 | 对照[设计方案](../../design/InfraFrontier.html#part15)与[实现状态](../../design/implementation-status.md)。 |
 
 ## 两种工作方式
@@ -35,7 +35,7 @@ InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确�
 
 ## 查阅设计文档
 
-双语设计指南包含工程依据、目标架构和案例。请在[用户手册](user-manual.html)中查找实际命令，在[实现状态](../../design/implementation-status.md)中区分现有功能与待接入的系统。
+双语设计指南包含工程依据、目标架构和案例。请在[用户手册](user-manual.md)中查找实际命令，在[实现状态](../../design/implementation-status.md)中区分现有功能与待接入的系统。
 
 | 设计问题 | 相关章节 |
 |---|---|
@@ -44,3 +44,7 @@ InfraFrontier 帮助团队安排 AI 基础设施项目的任务顺序、明确�
 | 示例：异步传输有哪些约束？ | [异步搬运](../../design/InfraFrontier.html#part07)与[验收测试](../../design/InfraFrontier.html#part19) |
 | 谁可以批准变更？ | [职责划分](../../design/InfraFrontier.html#part15)与[自主权限](../../design/InfraFrontier.html#part17) |
 | 如何衡量试点效果？ | [试点指标](../../design/InfraFrontier.html#part13)与[推广计划](../../design/InfraFrontier.html#part20) |
+
+## v4.0 已交付功能
+
+[系统架构](architecture.md)说明工作进程、协调器与外部服务的边界。团队可以规划共享资源、导入经评审的指导、绑定 CI 证据、记录预发布回执并演练恢复。[资格报告](qualification.md)列出缺失证据，参考项目十项条件中仍缺七项。版本演进见[升级指南](development.md)。

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release qualification · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html" aria-current="page">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/qualification.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#read-the-report">Read the report</a><a href="#bind-independent-ci">Bind independent CI</a><a href="#staging-handoff">Staging handoff</a><a href="#recovery-drill">Recovery drill</a><a href="#measured-pilot">Measured pilot</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 10 / 12</small>
+<h1>Release qualification</h1></header>
+<section id="read-the-report"><h2>Read the report</h2><p>v4.0 evaluates ten conditions for human review. The <a href="tutorials.html">local tutorial</a> can demonstrate three. The reference project still lacks the other seven. Inspect <code>missing</code>, <code>health_faults</code>, <code>integration_reason</code>, <code>revision</code> and <code>metrics</code> together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; health
+./infrafrontier --root &quot;$ROOT&quot; release-check
+./infrafrontier --root &quot;$ROOT&quot; qualify
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Gate</th>
+  <th>Required record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>health</code></td>
+  <td>Healthy coordinator assessment</td>
+</tr>
+<tr>
+  <td><code>integration</code></td>
+  <td>Current release check passes</td>
+</tr>
+<tr>
+  <td><code>independent_workflows</code></td>
+  <td>Integration with GitHub policy configured. Inspect actual workflow provenance separately.</td>
+</tr>
+<tr>
+  <td><code>hardware</code>, <code>benchmark</code></td>
+  <td>Integrated checks match approved validator rules and environments for both kinds</td>
+</tr>
+<tr>
+  <td><code>upstream_build</code></td>
+  <td>Manifest includes <code>upstream-build</code>. Verify actual build coverage in CI.</td>
+</tr>
+<tr>
+  <td><code>staging_receipt</code></td>
+  <td>Closed staging release with closed receipt for this integration</td>
+</tr>
+<tr>
+  <td><code>recovery</code></td>
+  <td>Archive replays the revision and matches current state bytes</td>
+</tr>
+<tr>
+  <td><code>live_comparison</code></td>
+  <td>Matched live native and DSH summary</td>
+</tr>
+<tr>
+  <td><code>pilot_targets</code></td>
+  <td>Measured candidate passes the scorecard</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="bind-independent-ci"><h2>Bind independent CI</h2><p>Before baselining, discover workflow IDs for the target repository. Replace the example values in the baseline. Arrange independent runners and protected branches. GitHub commands read metadata. Operators publish the candidate and open the pull request.</p>
+<pre><code class="language-yaml">github:
+  repository: team/project
+  base_branch: main
+  event: pull_request
+  workflow_ids: [42, 77]
+</code></pre>
+<pre><code class="language-sh">./infrafrontier github-workflows &quot;$REPO&quot;
+./infrafrontier github-pr &quot;$REPO&quot; &quot;$NUMBER&quot;
+./infrafrontier github-runs &quot;$REPO&quot; &quot;$FULL_SHA&quot;
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/verifier&quot; github-attest T01 candidate.json auto
+</code></pre>
+<p>Use the CI actor key and the candidate manifest from the <a href="managed-workflow.html">managed workflow</a>. Automatic selection needs one open, non-draft, same-repository PR matching the candidate SHA and base. Resolve ambiguity explicitly with a PR number. Check the latest matching run of each required workflow before repeating attestation. Repeat review after changes.</p>
+</section><section id="staging-handoff"><h2>Staging handoff</h2><p>After integration add this mapping to a reviewed release plan with revision, scenario, monitoring, stop and rollback instructions. Replace the digest with the immutable artifact identity. Use the enrolled release key.</p>
+<pre><code class="language-yaml">deployment:
+  environment: staging
+  artifact: &quot;sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&quot;
+</code></pre>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; release &quot;$TAG&quot; plan.yaml
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; deployment-export &quot;$TAG&quot;
+</code></pre>
+<p>Send the exported request through an authenticated channel. The controller executes the rollout and returns JSON with exactly <code>request_id</code>, <code>status</code> (<code>closed</code> or <code>rolled_back</code>), <code>run_id</code> and <code>observation</code>. Match the request ID, verify the run and record the result. A mapped rollout requires a receipt for closure. Record rollback only after external recovery.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; deployment-result &quot;$TAG&quot; receipt.json
+</code></pre>
+</section><section id="recovery-drill"><h2>Recovery drill</h2><p>Use a new private directory outside the project after the rollout ends, with HEAD at a verified integration. Store the manifest digest independently. The unencrypted archive includes Git history for the revision, coordinator state and current evidence. Protect it as sensitive material. Keep separate recovery plans for keys, other refs, pending worktrees, historical evidence and logs.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; backup &quot;$ARCHIVE&quot;
+./infrafrontier restore-check &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+</code></pre>
+<p>Set DIGEST from the trusted backup record. The drill verifies an isolated bare repository and leaves the active project intact. Recreate the archive after any state change, including receipt import. On a mismatch, preserve the original for inspection.</p>
+</section><section id="measured-pilot"><h2>Measured pilot</h2><p>Start with the <a href="../../../evaluations/simulated.yaml">scorecard structure</a>. Discard all example measurements. Set <code>measured: true</code>, <code>revision</code> to the integrated SHA and <code>baseline</code> and <code>candidate</code> to different keys in <code>cohorts</code>. Use matching workload and real hardware, positive engineering_days and human_minutes, and integer attempts ≥ accepted &gt; 0. Match candidate counts to the current cycle.</p>
+<p>Record checks, reviews, faults and recovery as integer pairs [passed, total]. The candidate needs complete coverage with positive denominators and zero critical, unauthorized and regressions counts. Human minutes per acceptance must fall by at least 30% and acceptances per engineering day rise by at least 20%.</p>
+<p>Embed the <a href="tutorials.html">live comparison</a> summary as <code>live_comparison</code>. Require <code>scripted: false</code>, <code>matched_pair: true</code>, identical model names, equal positive attempts for native and DSH, an acceptance for each and usage for every trial. Retain provider logs and independently review the measurements. The <a href="../../../pm/qualification.py">evaluator</a> checks supplied records and cannot authenticate the underlying experiments.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot; &quot;$PILOT&quot;
+</code></pre>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

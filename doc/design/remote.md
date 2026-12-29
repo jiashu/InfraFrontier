@@ -1,5 +1,7 @@
 # SSH workers and accelerator reservations
 
+For shared scheduling see the [fleet handbook](../source/en/operations.md). Avoid registering one physical accelerator in multiple independent pools.
+
 The coordinator owns a single project directory. Each remote task declares a node alias and capacity needs in the approved baseline. Jobs on the same node reserve distinct slots and visible device IDs under the coordinator lock. Existing dependency, global capacity and path checks remain in force. See [local protocol tests](../../tests/test_remote.py).
 
 ## Configure the coordinator

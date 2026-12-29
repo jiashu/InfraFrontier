@@ -1,4 +1,6 @@
-# Operating InfraFrontier v3.0
+# Operating InfraFrontier v4.0
+
+Use the [operations handbook](../source/en/operations.md) for fleet and role maintenance and the [recovery drill](../source/en/qualification.md#recovery-drill) for archives.
 
 ## Architecture decision
 

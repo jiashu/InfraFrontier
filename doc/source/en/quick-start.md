@@ -7,9 +7,9 @@ Run commands from the InfraFrontier checkout. Use a new project directory for ea
 | Goal | Begin with | Expected result |
 |---|---|---|
 | Explore the Kanban without installing anything | [Sample dashboard](../../../examples/transfer/reports/index.html#kanban) | An offline snapshot with three accepted tasks |
-| Run the project planner | [Planning pilot](quick-start.html#try-the-planning-pilot) | A new 11-task backlog with T01 ready |
-| Run a complete local engineering example | [Reference cycle](quick-start.html#reproduce-a-complete-local-cycle) | A Git change, evidence archive and simulated release |
-| Manage a real Git project | [Managed setup](managed-workflow.html#start-a-managed-project) | A reviewed baseline, scoped worktrees and role keys |
+| Run the project planner | [Planning pilot](quick-start.md#try-the-planning-pilot) | A new 11-task backlog with T01 ready |
+| Run a complete local engineering example | [Reference cycle](quick-start.md#reproduce-a-complete-local-cycle) | A Git change, evidence archive and simulated release |
+| Manage a real Git project | [Managed setup](managed-workflow.md#start-a-managed-project) | A reviewed baseline, scoped worktrees and role keys |
 
 ## Install and check the CLI
 
@@ -22,7 +22,7 @@ python3 -m pip install -r requirements.txt
 ./infrafrontier --help
 ```
 
-Use `--root PATH` to choose a coordinator directory. Omitting it selects the current directory. Keep private keys outside the shared workspace. The [managed workflow trust boundary](managed-workflow.html#trust-boundary) explains what the local controls enforce.
+Use `--root PATH` to choose a coordinator directory. Omitting it selects the current directory. Keep private keys outside the shared workspace. The [managed workflow trust boundary](managed-workflow.md#trust-boundary) explains what the local controls enforce.
 
 ## Try the planning pilot
 
@@ -49,3 +49,7 @@ python3 examples/reference/demo.py /tmp/infrafrontier-example
 ```
 
 The example creates a new Git repository, installs the runtime profile, approves a change from FR-01@1 to FR-01@2, runs a scoped worker, executes two byte-copy tests, rechecks the integrated revision and records release closure. It leaves the results in `project/.project/reports/index.html` under the chosen directory. Inspect the [baseline](../../../examples/reference/baseline.yaml), [proposal](../../../examples/reference/change.yaml) and [executable walkthrough](../../../examples/reference/demo.py) for concrete command arguments. One process plays all roles in this example. It contacts no external services.
+
+## Continue after the demo
+
+Confirm the executable with `./infrafrontier --version`. Follow the [practical tutorials](tutorials.md) to create and verify an archive, interpret the seven missing gates and propose a task split. For a real project, review the [configuration](configuration.md) before importing a baseline.

@@ -1,5 +1,7 @@
 # InfraFrontier design index
 
+For v4.0 start with [architecture](../source/en/architecture.md) · [系统架构](../source/zh-CN/architecture.md) and [qualification](../source/en/qualification.md) · [资格检查](../source/zh-CN/qualification.md).
+
 Start with [implementation status](implementation-status.md) to identify what the checkout implements. The following Markdown files describe current behavior and point to code, tests and the relevant sections of the [bilingual design reference](InfraFrontier.html). The reference also includes proposed integrations and research context.
 
 | Question | Read | Verify |

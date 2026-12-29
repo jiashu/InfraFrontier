@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发布资格检查 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html" aria-current="page">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/qualification.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#read-the-report">解读报告</a><a href="#bind-independent-ci">绑定独立 CI</a><a href="#staging-handoff">预发布交接</a><a href="#recovery-drill">恢复演练</a><a href="#measured-pilot">实测试点</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 10 / 12</small>
+<h1>发布资格检查</h1></header>
+<section id="read-the-report"><h2>解读报告</h2><p>v4.0 为人工审核评估十项条件。<a href="tutorials.html">本地教程</a>可演示其中三项，参考项目仍缺七项。请结合 <code>missing</code>、<code>health_faults</code>、<code>integration_reason</code>、<code>revision</code> 和 <code>metrics</code> 判断。正常调用时，退出码 0 表示可送审，2 表示证据不足，1 表示命令或数据错误。审批与部署仍由外部系统负责。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; health
+./infrafrontier --root &quot;$ROOT&quot; release-check
+./infrafrontier --root &quot;$ROOT&quot; qualify
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>条件</th>
+  <th>所需记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>health</code></td>
+  <td>协调器健康检查通过</td>
+</tr>
+<tr>
+  <td><code>integration</code></td>
+  <td>当前集成通过发布检查</td>
+</tr>
+<tr>
+  <td><code>independent_workflows</code></td>
+  <td>已集成并配置 GitHub 策略，另行核查工作流来源</td>
+</tr>
+<tr>
+  <td><code>hardware</code>、<code>benchmark</code></td>
+  <td>两类集成检查分别匹配已批准的验证规则与环境</td>
+</tr>
+<tr>
+  <td><code>upstream_build</code></td>
+  <td>清单包含 <code>upstream-build</code>，在 CI 中确认实际构建范围</td>
+</tr>
+<tr>
+  <td><code>staging_receipt</code></td>
+  <td>本次集成的预发布记录和回执均已关闭</td>
+</tr>
+<tr>
+  <td><code>recovery</code></td>
+  <td>归档可重放该版本且状态文件逐字节一致</td>
+</tr>
+<tr>
+  <td><code>live_comparison</code></td>
+  <td>native 与 DSH 的配对实测摘要</td>
+</tr>
+<tr>
+  <td><code>pilot_targets</code></td>
+  <td>实测候选组达到评分目标</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="bind-independent-ci"><h2>绑定独立 CI</h2><p>建立基线前先查询目标仓库工作流编号，替换基线中的示例值，配置独立执行器与分支保护。GitHub 命令读取元数据，由操作员发布候选提交并创建拉取请求。</p>
+<pre><code class="language-yaml">github:
+  repository: team/project
+  base_branch: main
+  event: pull_request
+  workflow_ids: [42, 77]
+</code></pre>
+<pre><code class="language-sh">./infrafrontier github-workflows &quot;$REPO&quot;
+./infrafrontier github-pr &quot;$REPO&quot; &quot;$NUMBER&quot;
+./infrafrontier github-runs &quot;$REPO&quot; &quot;$FULL_SHA&quot;
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/verifier&quot; github-attest T01 candidate.json auto
+</code></pre>
+<p>使用 CI 角色密钥和<a href="managed-workflow.html">托管流程</a>生成的候选清单。自动选择要求仅有一个匹配候选 SHA 和目标分支的同仓库、开放、非草稿请求。存在歧义时明确指定编号。重新证明前检查每个必需工作流的最新匹配运行。变更后重新评审。</p>
+</section><section id="staging-handoff"><h2>预发布交接</h2><p>集成后将此配置加入经评审的发布计划，写明版本、场景、监控、停止与回滚步骤。将摘要替换为不可变制品标识，使用已登记的发布密钥。</p>
+<pre><code class="language-yaml">deployment:
+  environment: staging
+  artifact: &quot;sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&quot;
+</code></pre>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; release &quot;$TAG&quot; plan.yaml
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; deployment-export &quot;$TAG&quot;
+</code></pre>
+<p>通过已认证渠道传递请求。控制器执行部署，返回的 JSON 必须恰含 <code>request_id</code>、<code>status</code>（<code>closed</code> 或 <code>rolled_back</code>）、<code>run_id</code> 和 <code>observation</code>。核对请求编号并验证运行后记录结果。配置部署映射的发布必须用回执关闭。外部恢复后再记录回滚。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/operator&quot; deployment-result &quot;$TAG&quot; receipt.json
+</code></pre>
+</section><section id="recovery-drill"><h2>恢复演练</h2><p>发布结束后确认 HEAD 位于已验证的集成提交，在项目外使用新的私有目录。独立保存清单摘要。未加密归档包括对应提交的 Git 历史、协调器状态和当前证据，须按敏感资料保护。为密钥、其他引用、待处理工作树、历史证据与日志另设恢复方案。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; backup &quot;$ARCHIVE&quot;
+./infrafrontier restore-check &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+</code></pre>
+<p>DIGEST 取自可信备份记录。演练在隔离的裸仓库中校验，保留活动项目。导入回执等任何状态变动后需重新归档。若摘要不符，保留原件以供调查。</p>
+</section><section id="measured-pilot"><h2>实测试点</h2><p>参考<a href="../../../evaluations/simulated.yaml">评分表结构</a>，丢弃全部示例数值。设置 <code>measured: true</code>，<code>revision</code> 为集成 SHA，<code>baseline</code> 和 <code>candidate</code> 分别指向 <code>cohorts</code> 中不同的键。使用相同工作负载和真实硬件，engineering_days 与 human_minutes 为正数，整数 attempts ≥ accepted &gt; 0。候选计数须与当前周期一致。</p>
+<p>checks、reviews、faults 和 recovery 均记录为整数对 [通过数, 总数]。候选组各项覆盖率须为百分之百，分母为正，critical、unauthorized、regressions 均为零。每次验收的人工分钟数至少降低 30%，每工程日验收量至少增加 20%。</p>
+<p>将<a href="tutorials.html">在线对比</a>摘要嵌入 <code>live_comparison</code>。要求 <code>scripted: false</code>、<code>matched_pair: true</code>、模型名相同、两组尝试数相等且为正，各至少一次验收，每次都有用量记录。保留服务商日志并独立审核测量数据。<a href="../../../pm/qualification.py">评估器</a>检查提交的记录，无法鉴定实验真实性。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot; &quot;$PILOT&quot;
+</code></pre>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

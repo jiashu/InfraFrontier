@@ -1,5 +1,7 @@
 # AI engineering harnesses surveyed
 
+This research informed the adapter decision. See the [current architecture](../source/en/architecture.md) and [implementation matrix](implementation-status.md) for shipped behavior and validation limits.
+
 29 December 2026 · Source review for InfraFrontier
 
 ## What to choose

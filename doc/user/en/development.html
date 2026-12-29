@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contributor guide · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html" aria-current="page">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/development.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#code-map">Code map</a><a href="#add-an-adapter">Add an adapter</a><a href="#extend-verification">Extend verification</a><a href="#test-and-document">Test and document</a><a href="#upgrade-from-v3-4">Upgrade from v3.4</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 11 / 12</small>
+<h1>Contributor guide</h1></header>
+<section id="code-map"><h2>Code map</h2><p>Follow one managed task from CLI dispatch through the <a href="architecture.html">architecture</a> and <a href="managed-workflow.html">managed workflow</a>. Keep project mutation inside the coordinator and treat runtime output as input to verification.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Area</th>
+  <th>Entry point</th>
+  <th>Regression test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>State and scheduling</td>
+  <td><a href="../../../pm/model.py">model</a></td>
+  <td><a href="../../../tests/test_harness.py">planning</a></td>
+</tr>
+<tr>
+  <td>Managed gates</td>
+  <td><a href="../../../pm/engineering.py">engineering</a></td>
+  <td><a href="../../../tests/test_engineering.py">lifecycle</a></td>
+</tr>
+<tr>
+  <td>Execution</td>
+  <td><a href="../../../pm/worker.py">worker</a></td>
+  <td><a href="../../../tests/test_coordination.py">coordination</a></td>
+</tr>
+<tr>
+  <td>Adapters</td>
+  <td><a href="../../../runtimes/registry.py">registry</a></td>
+  <td><a href="../../../tests/test_adapters.py">adapters</a></td>
+</tr>
+<tr>
+  <td>Evidence</td>
+  <td><a href="../../../pm/validators.py">validators</a></td>
+  <td><a href="../../../tests/test_validators.py">domain tests</a></td>
+</tr>
+<tr>
+  <td>Recovery</td>
+  <td><a href="../../../pm/archive.py">archive</a></td>
+  <td><a href="../../../tests/test_archive.py">drills</a></td>
+</tr>
+<tr>
+  <td>Readiness</td>
+  <td><a href="../../../pm/qualification.py">qualification</a></td>
+  <td><a href="../../../tests/test_qualification.py">gates</a></td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="add-an-adapter"><h2>Add an adapter</h2><ol>
+<li>Implement <a href="../../../runtimes/base.py">Adapter</a>. Validate options, binaries and credential availability in <code>preflight(options)</code> before claiming resources. Keep secrets out of serialized settings, prompts and diagnostics.</li>
+<li>Implement <code>execute(context, options, emit)</code>. Use <code>context.workspace</code> and the scoped assignment in <code>context.prompt()</code>. Leave allowed edits uncommitted. Return <code>RuntimeResult(outcome, reason, session, usage)</code> with completed, failed or handoff. Report measured usage and a safe diagnostic.</li>
+<li>Register the adapter in <code>ADAPTERS</code>. Review CLI selection, configuration validation, <a href="../../../runtimes/child.py">child serialization</a>, <a href="../../../runtimes/supervisor.py">supervision</a> and <a href="../../../pm/performance.py">performance accounting</a> for explicit runtime lists. Include behavior-changing options in routing comparisons.</li>
+<li>Test missing configuration, cancellation, timeout, partial logs, scope violations and interrupted recovery with a deterministic fixture. Check that stale results cannot advance a new lease. L1 leaves submission to the owner. At L2 the coordinator can commit scoped changes.</li>
+</ol>
+</section><section id="extend-verification"><h2>Extend verification</h2><p>Define a stable check name, environment and evidence contract. Bind the approved rule to the baseline. Test a passing artifact, missing or malformed fields, wrong revision, wrong device, invalid numeric values and changed thresholds. Follow evidence through independent attestation, integration, release recheck and archive replay. Update qualification explicitly if a new gate is required. Document which assertions still require outside inspection.</p>
+</section><section id="test-and-document"><h2>Test and document</h2><p>Use a disposable checkout and virtual environment with Python 3.10+ and Git. Run from the repository root. Some integration tests bind a loopback socket. Record environment failures and skipped optional tests separately from passing assertions.</p>
+<pre><code class="language-sh">python3 -m pip install -r requirements.txt mistune==3.2.0
+python3 -m unittest tests.test_archive tests.test_qualification
+make test
+python3 doc/build.py
+python3 doc/build.py --check
+</code></pre>
+<p>Install <code>requirements-dsh.txt</code> for SDK cases and set <code>IF_BROWSER</code> to a working Chrome executable for browser coverage. Review <a href="../../../.github/workflows/validate.yml">CI</a> for separate runtime-pair and dashboard jobs. Edit both translations in <code>doc/source</code>, keep commands identical, regenerate HTML and commit the outputs. Preserve existing section links when changing headings.</p>
+</section><section id="upgrade-from-v3-4"><h2>Upgrade from v3.4</h2><p>Test a private copy first. Retain the old executable, protected state and repository together. Review active leases and resolve pending rollouts before changing policy. Validate the project and compare health and release evidence before enabling new integrations.</p>
+<ul>
+<li>v3.5 introduces fleet planning. v3.6 adds planning advice and optional pricing. Review proposals before changing the baseline.</li>
+<li>v3.7 adds distributed dispatch. Compare fleet plans against physical resources and existing direct workers.</li>
+<li>v3.8 adds CI discovery and deployment receipts. v3.9 adds identity maintenance and recovery drills. Test these with isolated credentials and staging infrastructure.</li>
+<li>v4.0 adds <a href="qualification.html">qualification</a>. Collect missing evidence and record independent approval. See the <a href="../../design/releases.md">version history</a> for adoption details.</li>
+</ul>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

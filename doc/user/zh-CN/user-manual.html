@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用户手册 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="user-manual.html" aria-current="page">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/user-manual.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#planning-pilot">规划试点</a><a href="#create-a-pilot-project">创建试点项目</a><a href="#execute-a-pilot-task">执行试点任务</a><a href="#read-the-plan">阅读计划</a><a href="#portfolio-and-github-issue-imports">多项目视图与 GitHub 议题导入</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; 03 — 05</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html" aria-current="page">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/user-manual.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#planning-pilot">规划试点</a><a href="#create-a-pilot-project">创建试点项目</a><a href="#execute-a-pilot-task">执行试点任务</a><a href="#read-the-plan">阅读计划</a><a href="#portfolio-and-github-issue-imports">多项目视图与 GitHub 议题导入</a><a href="#multiple-projects">多项目管理</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 04 / 12</small>
 <h1>用户手册</h1></header>
 <section id="planning-pilot"><h2>规划试点</h2><p>本页命令适用于规划试点。初次使用请先完成<a href="quick-start.html#install-and-check-the-cli">安装</a>。<a href="managed-workflow.html">托管项目</a>使用 <code>dispatch</code> 或 <code>run</code> 分派任务，再用 <code>attest</code> 和 <code>review</code> 验收。两种流程使用不同目录。</p>
 </section><section id="create-a-pilot-project"><h2>创建试点项目</h2><p>下面创建一个已承诺的里程碑。请使用新项目目录和未被占用的密钥路径，按实际计划替换示例日期。</p>
@@ -94,6 +94,7 @@ python3 -m unittest discover -v
 </code></pre>
 <p>前两条命令分别需要已有的 <code>pilot</code> 和 <code>work</code> 项目，以及已导出的 <code>issues.json</code>。多项目视图写入 <code>portfolio.html</code>，其中包含本地链接。议题适配器读取 GitHub CLI 导出的 JSON 数组，字段包括 <code>number,title,state,labels,assignees</code>。输出是供负责人审核的高风险任务提案。添加前请核实负责人、估算、检查和依赖。工具不会回写 GitHub，也不会自动同步。</p>
 <p>规划技能位于 <code>skills/project-management/</code>。向智能体提供相应的 SKILL.md 和项目根目录，确保执行者无法读取审批密钥。</p>
+</section><section id="multiple-projects"><h2>多项目管理</h2><p>用 <code>portfolio</code> 只读汇总。共享资源规划使用 <code>fleet plan</code> 加组合配置文件。核对分配建议和各项目工作进程设置后再执行 <code>fleet run</code>。直接分派可能占用组合调度之外的容量。详见<a href="operations.html">运维手册</a>和<a href="cli.html">命令参考</a>。</p>
 </section>
 <footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
 <script>

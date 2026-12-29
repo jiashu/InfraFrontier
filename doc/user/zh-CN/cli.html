@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命令行参考 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html" aria-current="page">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/cli.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#invocation">调用方式</a><a href="#setup-and-project-views">初始化与项目视图</a><a href="#planning-and-decisions">计划与决策</a><a href="#workers-and-recovery">工作进程与恢复</a><a href="#planning-assistance-and-portfolio">规划辅助与项目组合</a><a href="#verification-and-github">验证与 GitHub</a><a href="#operations-and-releases">运维与发布</a><a href="#task-actions">任务操作</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 07 / 12</small>
+<h1>命令行参考</h1></header>
+<section id="invocation"><h2>调用方式</h2><p>请从工具仓库根目录运行。示例使用 POSIX shell。表格中的大写词代表要提供的值，方括号表示可选参数。全局选项置于命令之前。除非另有说明，路径相对于调用目录。</p>
+<pre><code class="language-sh">./infrafrontier --version
+./infrafrontier --help
+./infrafrontier --root &quot;$ROOT&quot; --json status
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>选项</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--root PATH</code></td>
+  <td>协调器目录，默认当前目录。对 portfolio 指定输出目录。</td>
+</tr>
+<tr>
+  <td><code>--json</code></td>
+  <td>输出结构化结果。状态变更通常返回带 result 的快照。工作进程命令返回各自的结果。</td>
+</tr>
+<tr>
+  <td><code>--owner-key FILE</code></td>
+  <td>负责人凭据。文件应保存在仓库外。</td>
+</tr>
+<tr>
+  <td><code>--actor-key FILE</code></td>
+  <td>使用当前步骤所需的 CI、评审或发布凭据。</td>
+</tr>
+<tr>
+  <td><code>--runtime NAME</code></td>
+  <td>为 run 或 run-ready 选择 native、dsh、codex 或 ssh。</td>
+</tr>
+<tr>
+  <td><code>--reason TEXT</code></td>
+  <td>用该文本代替位置参数中的操作说明。</td>
+</tr>
+<tr>
+  <td><code>--demo</code></td>
+  <td>init 时载入模拟搬运计划。</td>
+</tr>
+<tr>
+  <td><code>--environment NAME</code></td>
+  <td>collect 至少要有一个匹配项。hardware-test 对应 hardware，其他选项为 simulator 和 benchmark。</td>
+</tr>
+</tbody>
+</table></div>
+<p>退出码 0 表示命令成功，1 通常表示操作或验证错误。2 可能表示参数错误、health、release-check 或 qualify 未通过，或 coordinate run、fleet run 中的工作进程失败。请检查标准错误和 JSON。空批次有效。分派成功不代表验收通过。</p>
+</section><section id="setup-and-project-views"><h2>初始化与项目视图</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>init [TITLE]</code></td>
+  <td>创建 .project 和私有 owner.key，仅执行一次。</td>
+</tr>
+<tr>
+  <td><code>bootstrap [PROFILE]</code></td>
+  <td>负责人在导入基线前安装项目输入。默认为 generic。</td>
+</tr>
+<tr>
+  <td><code>baseline FILE</code></td>
+  <td>负责人向空项目导入完整托管计划。</td>
+</tr>
+<tr>
+  <td><code>cycle TAG FILE</code></td>
+  <td>负责人归档已关闭的发布周期，在集成 HEAD 导入新基线。</td>
+</tr>
+<tr>
+  <td><code>workflow NAME</code></td>
+  <td>打印工作流提纲。可用名称为 bootstrap、greenfield、brownfield、feature、bugfix、optimization。</td>
+</tr>
+<tr>
+  <td><code>status</code></td>
+  <td>查看任务状态和原因。JSON 包含项目视图。</td>
+</tr>
+<tr>
+  <td><code>plan</code></td>
+  <td>显示任务排序与里程碑路径。</td>
+</tr>
+<tr>
+  <td><code>prioritize</code></td>
+  <td>显示优先队列，不分配任务。</td>
+</tr>
+<tr>
+  <td><code>next [local/remote]</code></td>
+  <td>显示可并行批次，可按执行位置筛选。</td>
+</tr>
+<tr>
+  <td><code>blockers</code></td>
+  <td>列出受阻任务和原因。</td>
+</tr>
+<tr>
+  <td><code>dependencies</code></td>
+  <td>列出前置依赖和等待原因。</td>
+</tr>
+<tr>
+  <td><code>validate</code></td>
+  <td>重算并验证项目快照。</td>
+</tr>
+<tr>
+  <td><code>replan</code></td>
+  <td>重新规划并生成报告。</td>
+</tr>
+<tr>
+  <td><code>dashboard</code></td>
+  <td>重新生成离线仪表盘并输出路径。托管项目包含健康与性能信息。</td>
+</tr>
+<tr>
+  <td><code>report KIND</code></td>
+  <td>重新生成报告。可选 daily、weekly、milestone、management 或 engineering。</td>
+</tr>
+<tr>
+  <td><code>reconcile OLD_BASE_SHA</code></td>
+  <td>所有者确认已评审的 HEAD 变动并重置任务。先处理工作进程和待决变更。</td>
+</tr>
+<tr>
+  <td><code>trace</code></td>
+  <td>返回托管需求映射和待完成任务。</td>
+</tr>
+<tr>
+  <td><code>architecture</code></td>
+  <td>按静态导入规则检查当前 Git 版本。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="planning-and-decisions"><h2>计划与决策</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>milestone ID JSON</code></td>
+  <td>试点负责人添加目标、标准和截止日期。</td>
+</tr>
+<tr>
+  <td><code>commit MILESTONE</code></td>
+  <td>试点负责人将非空里程碑纳入计划，不改变 Git。</td>
+</tr>
+<tr>
+  <td><code>iteration ID JSON</code></td>
+  <td>负责人设置任务列表及迭代小时预算。</td>
+</tr>
+<tr>
+  <td><code>capacity POOL COUNT</code></td>
+  <td>负责人调整资源容量。托管远程池取自清单。</td>
+</tr>
+<tr>
+  <td><code>risk ID TEXT</code></td>
+  <td>负责人记录风险。</td>
+</tr>
+<tr>
+  <td><code>reschedule MILESTONE DATE</code></td>
+  <td>负责人设置 ISO 格式日期。</td>
+</tr>
+<tr>
+  <td><code>decision ID JSON</code></td>
+  <td>试点负责人创建问题，包含负责人和期限字段。</td>
+</tr>
+<tr>
+  <td><code>resolve ID TEXT</code></td>
+  <td>试点负责人解决决策。任意非空回答均解除关卡。</td>
+</tr>
+<tr>
+  <td><code>reopen ID REASON</code></td>
+  <td>负责人重启决策并使相关结果失效。</td>
+</tr>
+<tr>
+  <td><code>decide ID REV OUTCOME REASON</code></td>
+  <td>托管负责人针对当前决策版本执行 approve、reject 或 defer。</td>
+</tr>
+<tr>
+  <td><code>change propose ID FILE</code></td>
+  <td>提出需求变更。使用相同参数的 amend 更新待审提案。</td>
+</tr>
+<tr>
+  <td><code>change approve ID REV</code></td>
+  <td>负责人批准指定提案版本，也可用 reject 或 withdraw。</td>
+</tr>
+<tr>
+  <td><code>claim WORKER</code></td>
+  <td>领取首个兼容试点任务，不启动进程。</td>
+</tr>
+<tr>
+  <td><code>task ACTION ID [VALUE]</code></td>
+  <td>参见下表。托管项目有额外状态限制。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="workers-and-recovery"><h2>工作进程与恢复</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>dispatch TASK WORKER [NODE]</code></td>
+  <td>创建租约和独立工作树，远程任务须使用分配的节点。</td>
+</tr>
+<tr>
+  <td><code>run TASK WORKER [-- PROGRAM ARG...]</code></td>
+  <td>在租约内启动具名运行时或指定程序。</td>
+</tr>
+<tr>
+  <td><code>run-ready</code></td>
+  <td>使用同一运行时执行兼容队列。</td>
+</tr>
+<tr>
+  <td><code>coordinate plan</code></td>
+  <td>预检所有已配置路由并预览首批任务。</td>
+</tr>
+<tr>
+  <td><code>coordinate run</code></td>
+  <td>重新规划并限量分派。失败或 L1 移交后停止新领取。</td>
+</tr>
+<tr>
+  <td><code>runtime list</code></td>
+  <td>列出适配器及能力。doctor NAME 检查安装情况。</td>
+</tr>
+<tr>
+  <td><code>runtime gpu-inventory NODE</code></td>
+  <td>对照基线检查远程 NVIDIA 清单，不预留设备。</td>
+</tr>
+<tr>
+  <td><code>runtime inspect TASK</code></td>
+  <td>查看尝试日志。history TASK 查看周期事件，diagnose TASK 查看恢复建议。</td>
+</tr>
+<tr>
+  <td><code>checkpoint TASK LEASE NOTE [snapshot]</code></td>
+  <td>记录进度。使用 snapshot 保存限定范围内的补丁。</td>
+</tr>
+<tr>
+  <td><code>finish TASK LEASE [commit-scoped]</code></td>
+  <td>提交已有变更或由协调器提交范围内的修改。L1 需负责人。</td>
+</tr>
+<tr>
+  <td><code>recover TASK REASON</code></td>
+  <td>负责人确认进程停止后暂停运行中的租约。</td>
+</tr>
+<tr>
+  <td><code>handoff TASK LEASE NOTE [DIGEST]</code></td>
+  <td>负责人为下次尝试排队安排已审核草稿。摘要选择暂停时保存的快照。</td>
+</tr>
+<tr>
+  <td><code>discard-handoff TASK LEASE</code></td>
+  <td>负责人移除待办任务的待移交补丁。</td>
+</tr>
+<tr>
+  <td><code>apply-recovery FILE</code></td>
+  <td>负责人根据当前状态摘要应用已审阅的仪表盘请求。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="planning-assistance-and-portfolio"><h2>规划辅助与项目组合</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>decompose BASELINE TASK</code></td>
+  <td>按独立路径拆分子任务并输出基线提案。</td>
+</tr>
+<tr>
+  <td><code>advise imports BASELINE</code></td>
+  <td>分析指定导入根目录下明确列出的 Python 文件并推断依赖。</td>
+</tr>
+<tr>
+  <td><code>advise notes REQUIREMENT DIRECTORY QUERY</code></td>
+  <td>按关键词匹配对符合契约的本地说明包排序。</td>
+</tr>
+<tr>
+  <td><code>guidance REQUIREMENT REV FILE</code></td>
+  <td>负责人保存说明，传入单个短横线可删除。</td>
+</tr>
+<tr>
+  <td><code>guidance-export REQUIREMENT</code></td>
+  <td>负责人导出单个私有 JSON 包。</td>
+</tr>
+<tr>
+  <td><code>guidance-import REQUIREMENT REV FILE DIGEST</code></td>
+  <td>负责人在验证契约及载荷后替换说明。</td>
+</tr>
+<tr>
+  <td><code>portfolio ROOT...</code></td>
+  <td>写入 portfolio.html 并返回 JSON 概览。</td>
+</tr>
+<tr>
+  <td><code>fleet plan FILE</code></td>
+  <td>计算共享容量、依赖阻塞及建议任务。</td>
+</tr>
+<tr>
+  <td><code>fleet run FILE</code></td>
+  <td>执行一次显式项目组合分配，受各项目限制。</td>
+</tr>
+<tr>
+  <td><code>fleet status FILE</code></td>
+  <td>显示项目摘要及最近的启动日志。</td>
+</tr>
+<tr>
+  <td><code>remote-worker [inventory]</code></td>
+  <td>SSH 工作端入口。读取标准输入协议或返回 GPU 清单。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="verification-and-github"><h2>验证与 GitHub</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>collect CHECKOUT PLAN OUTPUT</code></td>
+  <td>在干净的指定版本运行可信检查，在工作树外创建清单。</td>
+</tr>
+<tr>
+  <td><code>attest TASK MANIFEST</code></td>
+  <td>无 GitHub 关卡时，由 CI 核验候选证据。</td>
+</tr>
+<tr>
+  <td><code>github-attest TASK MANIFEST PR</code></td>
+  <td>CI 额外核验工作流。传入 PR 编号或 auto。</td>
+</tr>
+<tr>
+  <td><code>review TASK SHA</code></td>
+  <td>独立评审员验收已验证版本。高风险任务还需负责人批准。</td>
+</tr>
+<tr>
+  <td><code>integrate FILE</code></td>
+  <td>CI 在 HEAD 核验已评审的文件树和集成清单。</td>
+</tr>
+<tr>
+  <td><code>github-issues FILE MILESTONE</code></td>
+  <td>将导出的问题转换成待审提案。</td>
+</tr>
+<tr>
+  <td><code>github-sync REPO MILESTONE</code></td>
+  <td>查询开放问题并生成提案，不修改远端。</td>
+</tr>
+<tr>
+  <td><code>github-pr REPO NUMBER</code></td>
+  <td>查询拉取请求。REPO 格式为 OWNER/REPO。</td>
+</tr>
+<tr>
+  <td><code>github-runs REPO SHA</code></td>
+  <td>按完整提交号查询运行记录。</td>
+</tr>
+<tr>
+  <td><code>github-workflows REPO</code></td>
+  <td>列出工作流编号、路径和状态。</td>
+</tr>
+<tr>
+  <td><code>protocol FILE</code></td>
+  <td>回放可选的搬运协议轨迹。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="operations-and-releases"><h2>运维与发布</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>enroll NAME ROLE FILE</code></td>
+  <td>负责人创建 ci、review 或 release 凭据。</td>
+</tr>
+<tr>
+  <td><code>rotate NAME NEW_FILE</code></td>
+  <td>负责人更换密钥，使用新的外部路径。</td>
+</tr>
+<tr>
+  <td><code>revoke NAME REASON</code></td>
+  <td>负责人永久停用角色名称。</td>
+</tr>
+<tr>
+  <td><code>health</code></td>
+  <td>检查协调器故障及本地发布条件。</td>
+</tr>
+<tr>
+  <td><code>metrics</code></td>
+  <td>输出 Prometheus 文本。JSON 模式返回健康报告。</td>
+</tr>
+<tr>
+  <td><code>performance</code></td>
+  <td>汇总当前周期结果、耗时和令牌覆盖率。</td>
+</tr>
+<tr>
+  <td><code>scorecard FILE</code></td>
+  <td>比较条件匹配的工程样本组。</td>
+</tr>
+<tr>
+  <td><code>release-check</code></td>
+  <td>在本地复核集成版本、审批与证据归档。</td>
+</tr>
+<tr>
+  <td><code>release TAG PLAN</code></td>
+  <td>发布角色记录一次上线授权。</td>
+</tr>
+<tr>
+  <td><code>deployment-export TAG</code></td>
+  <td>发布角色输出当前控制器请求。</td>
+</tr>
+<tr>
+  <td><code>deployment-result TAG FILE</code></td>
+  <td>发布角色登记关闭或回滚回执。</td>
+</tr>
+<tr>
+  <td><code>close TAG OBSERVATION</code></td>
+  <td>发布角色关闭无部署映射的上线记录。</td>
+</tr>
+<tr>
+  <td><code>rollback TAG OBSERVATION</code></td>
+  <td>发布角色记录外部回滚并使就绪状态失效。</td>
+</tr>
+<tr>
+  <td><code>backup NEW_DIRECTORY</code></td>
+  <td>负责人在项目外归档当前已验证集成。</td>
+</tr>
+<tr>
+  <td><code>restore-check DIRECTORY DIGEST</code></td>
+  <td>在临时裸仓库验证备份。</td>
+</tr>
+<tr>
+  <td><code>qualify [DIRECTORY DIGEST [PILOT]]</code></td>
+  <td>列出证据缺口并评估人工评审就绪状态。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="task-actions"><h2>任务操作</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>语法</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>task add ID JSON</code></td>
+  <td>试点负责人创建任务。使用 revise 在同一里程碑内更新。</td>
+</tr>
+<tr>
+  <td><code>task revise ID JSON</code></td>
+  <td>试点负责人在同一里程碑内更新字段。</td>
+</tr>
+<tr>
+  <td><code>task start ID [WORKER]</code></td>
+  <td>启动已就绪的试点任务。使用 task pause ID 暂停。</td>
+</tr>
+<tr>
+  <td><code>task pause ID</code></td>
+  <td>暂停正在执行的试点任务。</td>
+</tr>
+<tr>
+  <td><code>task resume ID</code></td>
+  <td>将暂停任务放回待办队列。托管项目需负责人。</td>
+</tr>
+<tr>
+  <td><code>task submit ID REVISION</code></td>
+  <td>试点工作进程提交版本。</td>
+</tr>
+<tr>
+  <td><code>task verify ID JSON</code></td>
+  <td>试点记录版本和检查映射。</td>
+</tr>
+<tr>
+  <td><code>task review ID NAME</code></td>
+  <td>试点登记独立评审人。</td>
+</tr>
+<tr>
+  <td><code>task approve ID [SHA]</code></td>
+  <td>负责人验收已评审的高风险任务。托管项目须提供准确提交号。</td>
+</tr>
+<tr>
+  <td><code>task reject ID REASON</code></td>
+  <td>从验证或评审退回任务。托管项目需负责人。</td>
+</tr>
+<tr>
+  <td><code>task invalidate ID REASON</code></td>
+  <td>使结果与下游工作失效。托管项目需负责人。</td>
+</tr>
+<tr>
+  <td><code>task cancel ID REASON</code></td>
+  <td>试点负责人取消任务。</td>
+</tr>
+<tr>
+  <td><code>task block ID REASON</code></td>
+  <td>设置暂停原因，用 task unblock ID 解除。托管项目需负责人。</td>
+</tr>
+<tr>
+  <td><code>task unblock ID</code></td>
+  <td>解除手动阻塞，托管项目需负责人。</td>
+</tr>
+<tr>
+  <td><code>task priority ID PRIORITY</code></td>
+  <td>负责人设置 P0 至 P3 优先级。</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

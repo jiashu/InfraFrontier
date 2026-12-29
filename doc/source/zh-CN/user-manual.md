@@ -2,7 +2,7 @@
 
 ## 规划试点
 
-本页命令适用于规划试点。初次使用请先完成[安装](quick-start.html#install-and-check-the-cli)。[托管项目](managed-workflow.html)使用 `dispatch` 或 `run` 分派任务，再用 `attest` 和 `review` 验收。两种流程使用不同目录。
+本页命令适用于规划试点。初次使用请先完成[安装](quick-start.md#安装并检查命令行工具)。[托管项目](managed-workflow.md)使用 `dispatch` 或 `run` 分派任务，再用 `attest` 和 `review` 验收。两种流程使用不同目录。
 
 ## 创建试点项目
 
@@ -75,3 +75,7 @@ python3 -m unittest discover -v
 前两条命令分别需要已有的 `pilot` 和 `work` 项目，以及已导出的 `issues.json`。多项目视图写入 `portfolio.html`，其中包含本地链接。议题适配器读取 GitHub CLI 导出的 JSON 数组，字段包括 `number,title,state,labels,assignees`。输出是供负责人审核的高风险任务提案。添加前请核实负责人、估算、检查和依赖。工具不会回写 GitHub，也不会自动同步。
 
 规划技能位于 `skills/project-management/`。向智能体提供相应的 SKILL.md 和项目根目录，确保执行者无法读取审批密钥。
+
+## 多项目管理
+
+用 `portfolio` 只读汇总。共享资源规划使用 `fleet plan` 加组合配置文件。核对分配建议和各项目工作进程设置后再执行 `fleet run`。直接分派可能占用组合调度之外的容量。详见[运维手册](operations.md)和[命令参考](cli.md)。

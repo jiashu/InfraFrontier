@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleet and operations handbook · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html" aria-current="page">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/operations.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#coordinate-two-projects">Coordinate two projects</a><a href="#remote-worker-and-device-reservations">Remote worker and device reservations</a><a href="#reuse-a-reviewed-note">Reuse a reviewed note</a><a href="#role-maintenance-and-incident-response">Role maintenance and incident response</a><a href="#monitoring-and-recovery">Monitoring and recovery</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.0 · 09 / 12</small>
+<h1>Fleet and operations handbook</h1></header>
+<section id="coordinate-two-projects"><h2>Coordinate two projects</h2><p>Prepare separate managed roots. Use <a href="managed-workflow.html#start-a-managed-project">the baseline procedure</a> in each. The following example assumes compiler/T02 consumes an accepted runtime/T01 change. Set runtime routes in each project's private .project/runtimes.yaml. The portfolio lists which tasks may compete for resources.</p>
+<pre><code class="language-yaml">projects:
+  compiler: ../pypto
+  runtime: ../simpler
+capacity: {agents: 3, devices: 2}
+requires:
+  compiler/T02: [runtime/T01]
+routes: [compiler/T02, runtime/T01]
+</code></pre>
+<p>Relative roots resolve from the portfolio file. The planner counts running leases, including expired ones, against shared capacity. It also enforces each project's limits. Cycles, duplicate roots and unknown references fail validation. Plan may omit routes. Run requires explicit routes.</p>
+<pre><code class="language-sh">./infrafrontier --json fleet plan &quot;$PORTFOLIO&quot;
+./infrafrontier --json fleet status &quot;$PORTFOLIO&quot;
+</code></pre>
+<p>Check waiting, running, free, batch and after_batch. Only after reviewing the target projects and permitted workers, execute one allocation.</p>
+<pre><code class="language-sh">./infrafrontier --json fleet run &quot;$PORTFOLIO&quot;
+./infrafrontier --json fleet status &quot;$PORTFOLIO&quot;
+</code></pre>
+<p>The runtime task must reach Done before the compiler task can run. Transfer approved source or artifacts separately. Review downstream evidence when upstream decisions change. Fleet does not copy commits or invalidate other projects automatically. Local budget limits can shrink a batch. A lock conflict means another portfolio invocation may still be active.</p>
+<p>Each project keeps the last launch in .project/artifacts/fleet.json. A dispatching entry after interruption requires investigation. Inspect means the batch reported an error. Returned means the coordinator returned from the batch. Confirm acceptance in the task state. A fresh run uses the current backlog and leases.</p>
+</section><section id="remote-worker-and-device-reservations"><h2>Remote worker and device reservations</h2><p>In the managed baseline set the nodes inventory and add node and needs to the existing task. Use string device IDs. Assign one physical host to one project per shared pool.</p>
+<pre><code class="language-yaml">nodes:
+  lab: {slots: 2, devices: [&quot;0&quot;, &quot;1&quot;]}
+</code></pre>
+<pre><code class="language-yaml">node: lab
+needs: {agents: 1, devices: 1}
+</code></pre>
+<p>Merge this into the coordinator runtime file. Verify host keys and noninteractive access independently.</p>
+<pre><code class="language-yaml">runtimes:
+  ssh:
+    enabled: true
+    hosts: {lab: lab-worker}
+</code></pre>
+<p>On the worker install the same harness and Git, expose infrafrontier on PATH and create $HOME/.config/infrafrontier/worker.yaml with a reviewed absolute command.</p>
+<pre><code class="language-yaml">node: lab
+slots: 2
+devices: [&quot;0&quot;, &quot;1&quot;]
+max_seconds: 1800
+command: [/opt/engineering/bin/implement-task]
+</code></pre>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; runtime doctor ssh
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime gpu-inventory lab
+&quot;$IF&quot; --root &quot;$ROOT&quot; next remote
+&quot;$IF&quot; --root &quot;$ROOT&quot; --runtime ssh run T01 worker-1
+</code></pre>
+<p>Use gpu-inventory only for NVIDIA workers with nvidia-smi. It checks the ordered inventory and slots. It cannot prove free memory or successful computation. The SSH adapter transfers indexed regular files except .project, up to 64 MiB per snapshot. Symlinks and submodules are unsupported. The worker gets a temporary Git index, no original history and device visibility environment variables. Apply real isolation outside the harness. A disconnect requires an independent stop check.</p>
+</section><section id="reuse-a-reviewed-note"><h2>Reuse a reviewed note</h2><p>Use the source owner's key to export one active note. Supply a new private file path. Search only a trusted directory of bundles. Verify the source and read the note before explicitly approving its payload digest.</p>
+<pre><code class="language-sh">umask 077
+&quot;$IF&quot; --root &quot;$SOURCE&quot; --owner-key &quot;$SOURCE_OWNER&quot; guidance-export FR-01 &gt; &quot;$LIBRARY/copy.json&quot;
+&quot;$IF&quot; --root &quot;$TARGET&quot; advise notes FR-02 &quot;$LIBRARY&quot; &quot;copy aliasing&quot;
+&quot;$IF&quot; --root &quot;$TARGET&quot; --owner-key &quot;$TARGET_OWNER&quot; guidance-import FR-02 1 &quot;$LIBRARY/copy.json&quot; &quot;$APPROVED_DIGEST&quot;
+</code></pre>
+<p>Matching excludes owner, source and revision. Scenario, ADR, acceptance text, checks and validators still have to match. Ranking uses overlapping query words. Import replaces the target note. Keep secrets out of prompts and notes.</p>
+</section><section id="role-maintenance-and-incident-response"><h2>Role maintenance and incident response</h2><p>Protect .project with mode 700 and role files with mode 600. Use regular files owned by the invoking account. Keep the owner key backed up separately. Rotation replaces an enrolled actor's capability and preserves their role. Revocation permanently retires the actor name. Enroll an independent replacement first if continuity is essential.</p>
+<pre><code class="language-sh">manage_project rotate verifier &quot;$KEYS/verifier-new&quot;
+manage_project enroll verifier2 ci &quot;$KEYS/verifier2&quot;
+manage_project revoke verifier &quot;custodian retired&quot;
+&quot;$IF&quot; --root &quot;$ROOT&quot; health
+</code></pre>
+<p>These examples use the owner function from <a href="managed-workflow.html#start-a-managed-project">managed setup</a>. Move old files out of circulation. Investigate a compromised account separately. Local key management cannot secure a host an attacker controls. Preserve audit events and independently review previous approvals.</p>
+</section><section id="monitoring-and-recovery"><h2>Monitoring and recovery</h2><p>Run health for active lease expiry, damaged current evidence, unreadable attempt logs, missing roles and shared-directory permissions. Metrics outputs Prometheus gauges. Write successful exports atomically and monitor freshness. The current-cycle performance report and retained attempt logs can cover different periods. Polling scans logs and evidence under the project lock. Measure its impact before increasing frequency.</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; metrics
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime diagnose T01
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime history T01
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime inspect T01
+</code></pre>
+<p>Confirm the process stopped, inspect side effects, and compare the saved digest, timestamp and paths to the intended edits. A periodic draft may capture incomplete work. Use <a href="managed-workflow.html#dispatch-and-recovery">owner handoff</a> or the <a href="managed-workflow.html#offline-dashboard">dashboard request</a>. A new attempt still consumes its budget. For full backup scope see <a href="qualification.html#recovery-drill">the recovery drill</a>.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>
