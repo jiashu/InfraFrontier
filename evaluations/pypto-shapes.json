@@ -1,0 +1,10 @@
+{
+  "source": "tests/st/fuzz/src/core/shape_utils.py",
+  "revision": "60938b0b07f71500257dabfae9d1f3c0980fa0eb",
+  "sha256": "a23f4a4f9acbafc57338e0c3e70c7aa0ab562bbc4f40ff5bcfb3dc554e43444e",
+  "cases": 512,
+  "failures_before": 113,
+  "simulated_roles": true,
+  "failures_after": 0,
+  "outcome": "accepted deterministic repair"
+}

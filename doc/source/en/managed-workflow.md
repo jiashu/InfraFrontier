@@ -91,6 +91,10 @@ The provider receives task and repository context. Worktrees share Git metadata 
 
 ## Independent evidence
 
+Use `runtime diagnose TASK` to compare the active lease, worktree and latest events before recovery. It cannot confirm that a process stopped.
+
+For [domain checks](../../design/domain-checks.md), bind the validator to the check in the approved requirement and repeat it in the collection plan. Print one JSON object. The coordinator validates it again when attesting the result.
+
 Use a clean checkout and reviewed check plan outside it. The sample below illustrates a CI contract check. Substitute the check name, environment, revision and command from your project. Run `collect CHECKOUT PLAN OUTPUT` to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.
 
 ```yaml

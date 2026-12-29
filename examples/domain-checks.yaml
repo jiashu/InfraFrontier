@@ -1,0 +1,24 @@
+# Each pair illustrates a reviewed rule and one passing JSON-equivalent observation.
+numeric:
+  validator: {kind: numeric, expected: [1, 2], atol: 0.001}
+  output: {values: [1.0001, 2]}
+ir:
+  validator: {kind: ir, allowed_ops: [add, mul], required_ops: [mul]}
+  output: {inputs: [x], nodes: [{id: y, op: mul, inputs: [x, x]}], result: y}
+lifetime:
+  validator: {kind: lifetime, buffers: 1}
+  output:
+    events:
+    - {buffer: A, op: allocate}
+    - {buffer: A, op: acquire, reader: consumer}
+    - {buffer: A, op: release, reader: consumer}
+    - {buffer: A, op: free}
+collective:
+  validator: {kind: collective, ranks: 2, epochs: 1}
+  output: {events: [{rank: 0, epoch: 0}, {rank: 1, epoch: 0}]}
+benchmark:
+  validator: {kind: benchmark, workload: add, unit: ms, min_samples: 3, maximum: 5}
+  output: {workload: add, unit: ms, measurements: [4, 5, 6]}
+hardware:
+  validator: {kind: hardware, device: simulated, driver: demo}
+  output: {device: simulated, driver: demo, passed: true}

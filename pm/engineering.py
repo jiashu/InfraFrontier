@@ -10,6 +10,7 @@ import subprocess
 import yaml
 
 from .actions import apply, reset, task
+from .validators import from_artifact, valid_spec, number
 from .model import now, require, snapshot, validate
 from .render import save
 
@@ -85,19 +86,32 @@ def rule(r):
         require(isinstance(r.get(key),str) and r[key].strip(),"Missing requirement "+key)
     require(type(r["revision"]) is int and r["revision"]>0,"Invalid requirement revision")
     require(isinstance(r["checks"],dict) and r["checks"],"Missing check environments")
+    rules = r.get("validators",{})
+    require(isinstance(rules,dict) and rules.keys()<=r["checks"].keys(),"Validator without a check")
+    for name,spec in rules.items():
+        valid_spec(spec,r["checks"][name])
     for check,env in r["checks"].items():
         identifier(check)
         identifier(env)
         if env=="benchmark":
             b=r["benchmark"]
-            require(b["workload"] and b["samples"]>1 and b["unit"] and isinstance(b["maximum"],(int,float)),"Missing benchmark contract")
+            require(b["workload"] and type(b["samples"]) is int and b["samples"]>1 and b["unit"] and number(b["maximum"]),"Missing benchmark contract")
 
 
 def refs(p,t):
     return {k:p["requirements"][k]["revision"] for k in t["requirements"]}
 
 
+def validators(p,t):
+    rules = {}
+    for key in t["requirements"]:
+        for name,spec in p["requirements"][key].get("validators",{}).items():
+            require(rules.setdefault(name,spec)==spec,"Conflicting check validators")
+    return rules
+
+
 def expected(p,t):
+    validators(p,t)
     result={}
     for req in t["requirements"]:
         for check,env in p["requirements"][req]["checks"].items():
@@ -293,21 +307,27 @@ def check_lease(p,t,token):
 def artifacts(root,p,t,sha,manifest):
     require(manifest["revision"]==sha and manifest["requirements"]==refs(p,t),"Stale evidence")
     checks=expected(p,t)
+    rules=validators(p,t)
     require(set(manifest["checks"])==set(checks),"Incomplete evidence")
     results={}
     for name,env in checks.items():
         info=manifest["checks"][name]
         require(info["environment"]==env and info["result"]=="pass" and info["run"],"Missing pass or wrong environment")
+        if name in rules:
+            require(info.get("validator")==rules[name],"Unapproved validator")
         if env=="hardware":
             require(info.get("device") and info.get("driver"),"Missing device provenance")
         if env=="benchmark":
             limits=[p["requirements"][r]["benchmark"] for r in t["requirements"] if name in p["requirements"][r]["checks"]]
             for limit in limits:
-                require(info.get("workload")==limit["workload"] and info["samples"]>=limit["samples"] and
+                require(info.get("workload")==limit["workload"] and type(info["samples"]) is int and info["samples"]>=limit["samples"] and number(info["observed"]) and
                         info["observed"]<=limit["maximum"] and info.get("unit")==limit["unit"],"Failed benchmark")
         path=Path(info["artifact"])
         data=path.read_bytes()
         require(data and digest(data)==info["sha256"],"Evidence digest mismatch")
+        if name in rules:
+            measured = from_artifact(data,rules[name],env,sha,info["run"],name)
+            require(all(info.get(k)==v for k,v in measured.items()),"Reported evidence differs from measured output")
         out=root/".project"/"artifacts"/digest(data)
         out.parent.mkdir(exist_ok=True,parents=True)
         if not out.exists():

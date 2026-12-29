@@ -8,6 +8,7 @@ import sys
 import os
 import uuid
 from .model import require
+from .validators import from_artifact
 from .engineering import git, head, load, identifier
 from .render import save
 
@@ -58,12 +59,15 @@ def collect(directory,plan_path,out_path,environment=None):
         run=uuid.uuid4().hex
         path=out.parent/(run+".log")
         with path.open("xb") as log:
-            log.write((json.dumps(dict(revision=sha,argv=argv))+"\n").encode())
+            log.write((json.dumps(dict(revision=sha,argv=argv,run=run,check=name))+"\n").encode())
             log.flush()
             proc=subprocess.run(argv,cwd=directory,stdout=log,stderr=subprocess.STDOUT,
                                 env=env,timeout=int(info.get("seconds",300)))
         require(proc.returncode==0,"Check failed: "+str(path))
         require(head(directory)==sha and not git(directory,"status","--porcelain"),"Check mutated the checkout")
+        if "validator" in info:
+            measured = from_artifact(path.read_bytes(),info["validator"],info["environment"],sha,run,name)
+            info.update(measured)
         results[name]=dict(info,run=run,artifact=str(path),result="pass",sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     data=dict(revision=sha,requirements=plan["requirements"],checks=results)
     save(out,json.dumps(data,indent=2))

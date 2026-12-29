@@ -10,6 +10,8 @@
 | Integration | Complete accepted scope, candidate ancestry, current integrated SHA and task evidence for that SHA | Recheck the integrated revision |
 | Release | Release role, current integration, verified archive and recorded rollout conditions | Withhold authorization until gates pass |
 
+Use [domain checks](domain-checks.md) to bind reviewed measurement rules to approved requirements.
+
 The [check collector](../../pm/checks.py) trusts the reviewed program and checks its exit code. A zero exit code alone cannot distinguish a skipped test. CI must establish that the metadata describes the actual run. [Managed controls](../../pm/engineering.py) verify supplied values and artifacts. A recorded release decision does not operate a deployment. Rollback clears integration authorization.
 
 ## Environment selection

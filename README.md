@@ -24,6 +24,10 @@ Use `init` for a blank planner. For managed engineering, follow the [setup instr
 
 Use [named runtimes](doc/design/runtimes.md) to run native, DeepSeek Harness or Codex workers. Copy the [disabled example](examples/runtimes.yaml) to the managed project's `.project/runtimes.yaml` and enable the desired adapters. Existing explicit workers require no configuration.
 
+## Domain verification
+
+[Domain checks](doc/design/domain-checks.md) validate compiler graphs, numerical outputs, traces, timings and device identity. Reproduce the local alignment pilot with `python3 -m evaluations.pypto_shapes /path/to/pypto`.
+
 ## Optional examples
 
 [Inspect the simulated Kanban](examples/transfer/reports/index.html#kanban) or run a local engineering cycle. Use Python 3.10+, Git and a virtual environment on macOS or Linux. Choose a new output directory.

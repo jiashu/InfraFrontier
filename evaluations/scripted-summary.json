@@ -2,26 +2,47 @@
   "scripted": true,
   "simulated_review": true,
   "cohorts": {
+    "codex": {
+      "attempts": 36,
+      "accepted": 36,
+      "acceptance_rate": 1.0,
+      "failures": {},
+      "total_seconds": 77.186,
+      "median_seconds": 2.152,
+      "p95_seconds": 2.27,
+      "tokens": 792,
+      "trials_with_usage": 36,
+      "estimated_cost_usd": null,
+      "estimated_usd_per_accepted": null,
+      "human_minutes": null
+    },
     "native": {
       "attempts": 36,
       "accepted": 36,
       "acceptance_rate": 1.0,
       "failures": {},
-      "total_seconds": 42.798
+      "total_seconds": 43.362,
+      "median_seconds": 1.1985000000000001,
+      "p95_seconds": 1.327,
+      "tokens": 792,
+      "trials_with_usage": 36,
+      "estimated_cost_usd": null,
+      "estimated_usd_per_accepted": null,
+      "human_minutes": null
     },
     "dsh": {
       "attempts": 36,
       "accepted": 36,
       "acceptance_rate": 1.0,
       "failures": {},
-      "total_seconds": 84.714
-    },
-    "codex": {
-      "attempts": 36,
-      "accepted": 36,
-      "acceptance_rate": 1.0,
-      "failures": {},
-      "total_seconds": 76.518
+      "total_seconds": 121.111,
+      "median_seconds": 3.339,
+      "p95_seconds": 3.648,
+      "tokens": 792,
+      "trials_with_usage": 36,
+      "estimated_cost_usd": null,
+      "estimated_usd_per_accepted": null,
+      "human_minutes": null
     }
   },
   "tasks": 12,
