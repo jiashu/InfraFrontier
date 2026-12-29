@@ -117,7 +117,7 @@ def run(root, args, selected=None, stop=None, prepared=None):
         raise ValueError(f"{error}. Inspect {log} and task {task} before recovery") from error
 
 
-def coordinate(root, mode):
+def coordinate(root, mode, allowed=None, expected_id=None, defer=False):
     """Route an explicit subset of managed tasks through the normal dispatch gates."""
     from .engineering import load, coordination_id
     from .model import snapshot
@@ -126,6 +126,9 @@ def coordinate(root, mode):
     limits = config.get("execution",{})
     routes = limits.get("routes")
     require(isinstance(routes,dict) and routes,"Configure execution.routes by task ID")
+    if allowed is not None:
+        require(set(allowed)<=routes.keys(),"Missing approved runtime route for fleet task")
+        routes = {k:routes[k] for k in allowed}
     parallel = limits.get("max_parallel_tasks",2)
     budget = limits.get("max_tasks_per_run",parallel)
     require(all(type(n) is int and n>0 for n in (parallel,budget)),"Invalid coordination limits")
@@ -159,6 +162,7 @@ def coordinate(root, mode):
     interval = checkpoint_interval(config)
 
     plan_id = coordination_id(initial)
+    require(expected_id is None or expected_id==plan_id,'Fleet inputs changed')
 
     def current():
         state = load(project)
@@ -176,10 +180,12 @@ def coordinate(root, mode):
         name = routes[task]
         return pool.submit(run,root,[task,"agent-"+task],name,stop,(prepared[name],interval,plan_id))
 
-    results = drain(parallel,lambda:current()["batch"],submit,budget)
-    final = snapshot(load(project))
-    return dict(results=results,routes=routes,selection=selection,failed=any("error" in r for r in results.values()),
-                states={k:final["tasks"][k]["status"] for k in routes if k in final["tasks"]})
+    def execute():
+        results = drain(parallel,lambda:current()["batch"],submit,budget)
+        final = snapshot(load(project))
+        return dict(results=results,routes=routes,selection=selection,failed=any("error" in r for r in results.values()),
+                    states={k:final["tasks"][k]["status"] for k in routes if k in final["tasks"]})
+    return execute if defer else execute()
 
 
 def run_ready(root, selected):

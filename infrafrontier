@@ -33,6 +33,8 @@ def main():
         from pm.portfolio import command
         result=command(args)
         print(json.dumps(result,indent=2) if a.json else yaml.safe_dump(result,sort_keys=False))
+        if result.get('failed'):
+            sys.exit(2)
         return
     if cmd=="decompose":
         from pm.proposals import decompose
@@ -107,7 +109,7 @@ def main():
             with os.fdopen(os.open(root/"owner.key",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w") as key:
                 key.write(token)
             p["authority"]=hashlib.sha256(token.encode()).hexdigest()
-            save(root/".gitignore","owner.key\n.lock\n*.tmp\nworktrees/\nartifacts/\nworker-*.log\nreports/\n")
+            save(root/".gitignore","owner.key\n.lock\n.fleet.lock\n*.tmp\nworktrees/\nartifacts/\nworker-*.log\nreports/\n")
             changed=True
         else:
             p=yaml.safe_load(path.read_text())

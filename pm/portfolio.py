@@ -1,4 +1,11 @@
 """Cross-project resource planning on one trusted coordinator."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+import fcntl
+import json
+import os
+from .render import save
+from .engineering import coordination_id
 from graphlib import TopologicalSorter, CycleError
 from pathlib import Path
 
@@ -61,7 +68,13 @@ def plan(spec,roots):
         return t["effective"],t["deadline"],-(t["chain"] or 0),-t["unlocks"],t["waiting"],key
     batch, selected = [],{}
     remaining = dict(free)
+    routes = spec.get("routes")
+    if routes is not None:
+        require(isinstance(routes,list) and routes and len(set(routes))==len(routes)
+                and set(routes)<=rows.keys(),"Specify distinct portfolio task IDs")
     for key,name,t in sorted(pool,key=rank):
+        if routes is not None and key not in routes:
+            continue
         if t["status"]!="Ready" or key in waiting:
             continue
         needs = t["needs"]
@@ -83,6 +96,56 @@ def plan(spec,roots):
                 waiting=waiting,free=free,after_batch=remaining,batch=batch)
 
 
+def execute(spec,roots):
+    """One batch per invocation. Leases remain authoritative after an interruption."""
+    from .worker import coordinate
+    require(spec.get("routes"),"Explicit portfolio routes required for execution")
+    with ExitStack() as stack:
+        for root in sorted(roots.values()):
+            directory = root/".project"
+            require(not directory.is_symlink(),"Expected local coordinator")
+            lock = stack.enter_context(os.fdopen(os.open(directory/".fleet.lock",
+                os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600),"r+"))
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        def versions():
+            return {name:load(root/".project/project.yaml") for name,root in roots.items()}
+        before = versions()
+        planned = plan(spec,roots)
+        groups = {}
+        for key in planned["batch"]:
+            name,task = key.split("/",1)
+            groups.setdefault(name,[]).append(task)
+        prepared = {}
+        for name,tasks in groups.items():
+            prepared[name] = coordinate(roots[name],"run",tasks,coordination_id(before[name]),defer=True)
+        require(before==versions(),"Portfolio changed during preflight")
+        def launch(name):
+            root = roots[name]
+            journal = root/".project/artifacts/fleet.json"
+            journal.parent.mkdir(mode=0o700,exist_ok=True)
+            entry = dict(project=name,version=planned["projects"][name]["version"],
+                         tasks=groups[name],state="dispatching")
+            save(journal,json.dumps(entry))
+            try:
+                outcome = prepared[name]()
+            except (ValueError,OSError) as exc:
+                outcome = dict(failed=True,error=str(exc))
+            entry.update(state="inspect" if outcome["failed"] else "returned",
+                         attempted=list(outcome.get("results",{})))
+            save(journal,json.dumps(entry))
+            return outcome
+        with ThreadPoolExecutor(max_workers=min(16,max(1,len(groups)))) as pool:
+            results = dict(zip(groups,pool.map(launch,groups)))
+        return dict(batch=planned["batch"],projects=results,failed=any(v["failed"] for v in results.values()))
+
+
 def command(args):
-    require(len(args)==2 and args[0]=="plan","Use fleet plan FILE")
-    return plan(*projects(args[1]))
+    require(len(args)==2 and args[0] in ("plan","run","status"),"Use fleet plan, run or status FILE")
+    spec,roots = projects(args[1])
+    if args[0]=="run":
+        return execute(spec,roots)
+    result = plan(spec,roots)
+    if args[0]=="status":
+        result["journals"] = {name:load(root/".project/artifacts/fleet.json") for name,root in roots.items()
+                              if (root/".project/artifacts/fleet.json").is_file()}
+    return result
