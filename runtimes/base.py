@@ -24,9 +24,14 @@ class TaskContext:
         for path in [self.workspace / "AGENTS.md", skills / "implement-task/SKILL.md"]:
             if path.is_file() and path.resolve().is_relative_to(self.workspace):
                 guidance.append(path.read_text()[:4000])
-        fields = ("title", "component", "paths", "checks", "risk", "budget")
+        fields = ("title", "component", "paths", "checks", "risk", "budget",
+                  "decisions_context", "dependency_revisions", "subtasks")
         assignment = {k: self.task.get(k) for k in fields}
         assignment.update(id=self.task_id, requirements=self.requirements)
+        if self.task.get("handoff"):
+            info = self.task["handoff"]
+            assignment["reviewed_handoff"] = dict(note=info["note"], restored_paths=info["paths"],
+                                                   prior_attempt=info["attempt"])
         return ("Implement the task in the current workspace. Only edit the allowed paths. "
                 "Leave edits uncommitted for the coordinator. Do not change Git metadata, "
                 "review records or policy. Report blockers instead of bypassing permissions.\n"

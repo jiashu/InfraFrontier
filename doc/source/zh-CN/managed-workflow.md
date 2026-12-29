@@ -83,11 +83,27 @@ manage_project enroll operator release "$KEYS/operator"
 "$IF" --root "$ROOT" --runtime dsh run-ready
 ```
 
-以上命令分别演示独立操作。`run-ready` 按配置的并行上限分批执行就绪任务，遇到失败或 L1 移交时在本批结束后停止。可显式指定运行时，也可设置 `default_runtime`。`--` 后的命令仍使用原有的程序执行方式，不能同时指定 `--runtime`。
+以上命令分别演示独立操作。`run-ready` 在并行名额空出时重新检查任务就绪状态。遇到失败或 L1 移交时停止领取新任务，等待正在执行的任务完成。可显式指定运行时，也可设置 `default_runtime`。`--` 后的命令仍使用原有的程序执行方式，不能同时指定 `--runtime`。
 
 具名智能体保留未提交的修改。L2 及以上由协调器检查路径、生成本地提交并按既有流程送验。L1 必须由负责人接手。发生失败时，请先检查执行记录和保留的工作树，再由负责人恢复任务。新尝试使用新的租约和会话。
 
 模型服务会收到任务及仓库上下文。工作树共享 Git 元数据，程序使用当前账号权限。请将凭据及独立评审系统与执行环境隔离。SDK 历史可能包含敏感源码和工具输出，请限制对 `.project/artifacts/runtimes/` 的访问。
+
+### 将工作移交至新尝试
+
+使用 snapshot 选项保存当前范围内的修改，包括未被忽略的新文件。请使用返回的快照摘要。恢复前，负责人须确认工作进程已停止并检查副作用。以下命令演示保存检查点以及之后的重启操作。
+
+```sh
+"$IF" --root "$ROOT" checkpoint T01 LEASE_ID "partial implementation" snapshot
+"$IF" --root "$ROOT" runtime history T01
+manage_project recover T01 "worker stopped and side effects inspected"
+manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty inputs" SNAPSHOT_SHA256
+"$IF" --root "$ROOT" --runtime native run T01 worker-2
+```
+
+省略摘要时，系统会采集已停止工作树的当前内容。移交后，任务重新排队，无需再执行 `task resume`。负责人可以使用密钥执行 `discard-handoff TASK LEASE_ID`，取消待恢复的移交。在验证或评审阶段，不带摘要的移交会将干净且版本一致的候选提交退回修复，清除原有验收证据。负责人备注将提供给下一位执行者，请勿写入密钥。
+
+原生运行时可在 `runtimes.native.checks` 配置可信命令，在 `repair_checks` 列出检查名，将 `max_repairs` 设为较小的正整数以允许失败后继续修复。若修复次数为零，配置的检查失败时停止执行。通过本地检查后仍需独立 CI 验证。检查失败的输出可能发送给模型。
 
 ## 独立验证证据
 

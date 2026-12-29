@@ -13,6 +13,8 @@ runtimes:
     model: deepseek-v4-flash
     credential_env: DEEPSEEK_API_KEY
     checks: {}
+    repair_checks: []
+    max_repairs: 0
   dsh:
     enabled: false
     profile: sdk

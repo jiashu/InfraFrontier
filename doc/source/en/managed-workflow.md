@@ -83,11 +83,27 @@ For trusted local projects, copy `examples/runtimes.yaml` from the InfraFrontier
 "$IF" --root "$ROOT" --runtime dsh run-ready
 ```
 
-These commands illustrate separate operations. `run-ready` repeatedly launches independent eligible tasks up to the configured batch limit. It stops after a failed batch or L1 handoff. Choose a named runtime explicitly or set `default_runtime`. A command after `--` selects the original executable worker. Do not combine it with `--runtime`.
+These commands illustrate separate operations. `run-ready` rechecks readiness as each slot opens. It stops claiming work on failure or L1 handoff and lets active workers finish. Choose a named runtime explicitly or set `default_runtime`. A command after `--` selects the original executable worker. Do not combine it with `--runtime`.
 
 Named agents leave uncommitted edits. At L2 and above the coordinator checks the paths, creates a local commit and submits it through the normal gates. L1 always leaves the edits to the owner. On failure inspect the recorded attempt and retained worktree before owner recovery. A fresh attempt has a new lease and session.
 
 The provider receives task and repository context. Worktrees share Git metadata and run with local user privileges. Keep credentials and independent review infrastructure outside the worker's reach. Restrict access to `.project/artifacts/runtimes/` because SDK history may contain sensitive source and tool output.
+
+### Carry work into a new attempt
+
+The snapshot option records the current scoped edits, including new non-ignored files. Use the returned snapshot digest. The owner must confirm the worker stopped and inspect its side effects before recovery. The following commands illustrate a saved checkpoint and a later restart.
+
+```sh
+"$IF" --root "$ROOT" checkpoint T01 LEASE_ID "partial implementation" snapshot
+"$IF" --root "$ROOT" runtime history T01
+manage_project recover T01 "worker stopped and side effects inspected"
+manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty inputs" SNAPSHOT_SHA256
+"$IF" --root "$ROOT" --runtime native run T01 worker-2
+```
+
+Omit the digest to capture the current stopped workspace instead. A handoff queues a fresh attempt. Do not also run `task resume`. Use `discard-handoff TASK LEASE_ID` with the owner key to remove a queued handoff. From Verification or Review, handing back the exact clean candidate without a digest rejects it for repair and clears prior acceptance evidence. The owner note goes to the next worker. Keep secrets out of it.
+
+For native workers, define trusted check commands under `runtimes.native.checks`, list their names in `repair_checks` and set `max_repairs` to a small positive integer to permit another model turn on failure. With zero repairs, a configured failed check stops execution. A passing check still requires independent CI. Failure output may be sent to the model.
 
 ## Independent evidence
 

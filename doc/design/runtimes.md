@@ -36,3 +36,18 @@ For an opt-in live comparison, enable one or more providers in a private configu
 Run `./infrafrontier --root PROJECT runtime diagnose TASK` before intervention. It compares the current lease, checkout, requirement revisions, baseline, session and terminal event. It cannot confirm a process stopped. Confirm that separately before owner recovery. The reader tolerates a truncated final event and ignores earlier attempts when reporting the current lease. Native and DSH workers now receive private HOME and TMPDIR directories per attempt. This limits accidental credential inheritance but does not isolate the host.
 
 Use one enabled runtime for a live smoke test or several for a comparison. The pilot records failures in the denominator and reports median and p95 trial durations, including setup. For live trials, an optional top-level `usd_per_million_tokens` mapping supplies a blended USD rate per runtime. Estimates include failed attempts and stay null when any trial lacks token usage. Scripted runs never report monetary costs. Review is simulated and human time remains unmeasured. A matching initial commit and trial set are required for comparing completed inputs.
+
+## Native repair loop
+
+For trusted local pre-submission checks, configure the following fields under `runtimes.native`. Replace the example program with a reviewed executable outside the worker tree.
+
+```yaml
+checks:
+  smoke: [python3, -I, -B, /trusted/smoke.py]
+repair_checks: [smoke]
+max_repairs: 1
+```
+
+On proposed completion the runtime reruns the named checks in order. The first failing check can trigger another turn with up to 4,000 characters of diagnostic output. Review what the command prints before enabling it. Every retry starts the checks from the beginning and shares the lease, model, tool and token limits. Tool failures, timeout or budget exhaustion stop execution. With the default empty list no automatic checks run. A failed configured check with zero repairs stops for owner intervention. Successful local checks never replace independent evidence. Inspect local check exit codes and repair rounds in `runtime inspect TASK`.
+
+Named workers also receive the task's subtasks, resolved decisions, dependency revisions and any [approved handoff](execution.md). Other tasks' conversations are excluded.

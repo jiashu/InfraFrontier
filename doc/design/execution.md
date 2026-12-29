@@ -18,3 +18,13 @@ Ready tasks inherit urgency and deadlines from eligible downstream work. Sorting
 A pending change holds affected work and descendants. Approval binds to the proposal revision and prior requirement, then invalidates affected results. Rejection preserves the earlier requirement. Managed decision rejection keeps the gate closed. The planning pilot clears its gate on any nonempty resolution.
 
 Start with [managed transitions](../../pm/engineering.py), [reset propagation](../../pm/actions.py) and [dependency and recovery tests](../../tests/test_engineering.py). For rationale see [change management](InfraFrontier.html#part06D) and [long-running work](InfraFrontier.html#part09).
+
+## Continuing work across attempts
+
+The v2.5 [handoff implementation](../../pm/continuity.py) stores scoped changes as binary Git patches under `.project/artifacts/handoffs/`. A normal checkpoint still stores only the revision and note. Add the optional `snapshot` argument to retain a restorable patch. Quiesce writes during capture. Snapshotting compares the current files against the task input, including non-ignored new files, using a temporary Git index. It does not preserve the distinction between staged and unstaged edits. Only regular file changes and deletions are supported.
+
+Use `runtime history TASK` for the current cycle's checkpoint, owner and submission records. The owner selects either the latest explicit snapshot digest on the paused lease or the present worktree. Returning a Verification or Review candidate requires the exact clean candidate. This rejects the candidate, invalidates evidence and queues the owner-reviewed changes. The owner can discard a pending handoff before dispatch. The archive remains available for audit. Do not store secrets in patches or notes.
+
+A fresh dispatch verifies the digest, requirement and decision revisions, dependencies, scope, baseline and input tree. It stages the restored patch on the new lease and provides its paths and the owner's note to the worker. Normal retry remains clean. No provider session, review authority or attempt credit transfers. See [operator commands](../user/en/managed-workflow.html#dispatch-and-recovery).
+
+The ready queue is refreshed after each worker completion. Dispatch still acquires the project lock and checks all gates. A worker failure or L1 handoff stops new claims. In-flight workers may finish. The scheduler does not revise the dependency graph or change policy autonomously.

@@ -18,7 +18,7 @@ def reset(p, seeds, reason):
             if t["state"]!="Backlog" or t["evidence"]:
                 p["events"].append(dict(at=now(),action="invalidate",id=i,detail=reason,
                                         previous=t["revision"],evidence=t["evidence"]))
-            for field in ("diff","attestation","checkpoint","lease","worker"):
+            for field in ("diff","attestation","checkpoint","previous_checkpoint","lease","worker","pending_handoff","handoff"):
                 t.pop(field,None)
             t.update(state="Backlog",revision="",evidence={},reviewer="",approved=False,
                      waiting=now(),started="")

@@ -41,6 +41,8 @@ class Endpoint(BaseHTTPRequestHandler):
                 if getattr(self.server,"route_by_task",False) and "src/other.py" in history[0]["content"]:
                     target = "src/other.py"
                 args = dict(path=target, old="", new=self.server.code)
+                if len(history)>1 and getattr(self.server,"replacement",None):
+                    args.update(old=self.server.code,new=self.server.replacement)
                 fn = dict(name="apply_patch", arguments=json.dumps(args))
                 msg.update(tool_calls=[dict(type="function",id="write1",function=fn)])
             choice = dict(message=msg,finish_reason="tool_calls" if first else "stop")

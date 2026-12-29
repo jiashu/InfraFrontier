@@ -1,5 +1,5 @@
 """Run a worker outside the project lock and submit through the normal managed gates."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -30,7 +30,18 @@ def runtime(root, args):
         return diagnose(root,args[1],call(root,"status"))
     if len(args) == 2 and args[0] == "inspect":
         return dict(task=args[1], attempts=supervisor.inspect(root, args[1]))
-    raise ValueError("Use runtime list, doctor NAME, inspect TASK or diagnose TASK")
+    if len(args)==2 and args[0]=="history":
+        view = call(root,"status")
+        task = view["tasks"][args[1]]
+        actions = {"dispatch","checkpoint","recover","handoff","discard-handoff","reject",
+                   "submit","invalidate","resume","review","approve"}
+        events = view["events"]
+        current = max((i+1 for i,e in enumerate(events) if e["action"]=="cycle"), default=0)
+        history = [event for event in events[current:]
+                   if event.get("id")==args[1] and event["action"] in actions]
+        return dict(task=args[1], attempts=task.get("attempt",0),
+                    pending=task.get("pending_handoff"), events=history)
+    raise ValueError("Use runtime list, doctor NAME, inspect TASK, history TASK or diagnose TASK")
 
 
 def run(root, args, selected=None, stop=None):
@@ -44,6 +55,9 @@ def run(root, args, selected=None, stop=None):
     data = call(root, "dispatch", task, worker)
     lease = data["result"]
     row = data["tasks"][task]
+    if not command:
+        row["decisions_context"] = {key:data["decisions"][key]["resolution"] for key in row["decisions"]}
+        row["dependency_revisions"] = {key:data["tasks"][key]["revision"] for key in row["deps"]}
     ctx = TaskContext(task, row, {k:data["trace"][k] for k in row["requirements"]})
     folder = supervisor.directory(root)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -74,19 +88,28 @@ def run_ready(root, selected):
     require(type(limit) is int and limit > 0, "Invalid max_parallel_tasks")
     results = {}
     stop = Event()
+    jobs = {}
     with ThreadPoolExecutor(max_workers=limit) as pool:
-        while True:
-            view = call(root, "status")
-            require("trace" in view, "Managed project required")
-            batch = view["batch"][:limit]
-            if not batch:
-                return results
-            try:
-                jobs = {i:pool.submit(run, root, [i, "agent-"+i], name, stop) for i in batch}
-                for task, job in jobs.items():
-                    results[task] = job.result()
-            except KeyboardInterrupt:
-                stop.set()
-                raise ValueError("Batch interrupted. Inspect active leases before recovery.") from None
-            if any("status" in results[i] for i in batch):
-                return results
+        try:
+            while True:
+                view = call(root, "status")
+                require("trace" in view, "Managed project required")
+                # A submitted future may not have acquired its lease yet.
+                busy = set(jobs.values()) | set(results)
+                eligible = [i for i in view["batch"] if i not in busy]
+                for task in eligible[:limit-len(jobs)]:
+                    job = pool.submit(run,root,[task,"agent-"+task],name,stop)
+                    jobs[job] = task
+                if not jobs:
+                    break
+                done, _ = wait(jobs,return_when=FIRST_COMPLETED)
+                for job in done:
+                    results[jobs.pop(job)] = job.result()
+                if any("status" in result for result in results.values()):
+                    for job,task in jobs.items():
+                        results[task] = job.result()
+                    break
+        except KeyboardInterrupt:
+            stop.set()
+            raise ValueError("Batch interrupted. Inspect active leases before recovery.") from None
+    return results

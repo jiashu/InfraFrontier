@@ -15,7 +15,7 @@ from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover finish attest review integrate release rollback close".split()
+COMMANDS = "bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -280,6 +280,9 @@ def dispatch(root,p,i,worker):
     require(min(t["autonomy"],p["policy"]["autonomy"])>="L1","Inspection only")
     require(t["attempt"]<t["budget"]["attempts"],"Attempt budget exhausted")
     require(not any(r.get("worker")==worker and r["state"]=="Running" for r in p["tasks"].values()),"Worker busy")
+    from .continuity import read_patch, restore
+    patch = read_patch(root,p,t,t["pending_handoff"]) if "pending_handoff" in t else None
+    t.pop("handoff",None)
     apply(p,"start",i,worker,False)
     t["attempt"]+=1
     token=secrets.token_hex(10)
@@ -290,6 +293,13 @@ def dispatch(root,p,i,worker):
         sha=p["tasks"][dep]["revision"]
         git(path,"merge","--no-edit",sha)
     input_commit=head(path)
+    if patch is not None:
+        try:
+            restore(path,t,patch)
+        except (ValueError,OSError):
+            # This fresh worktree has never been assigned to a worker.
+            git(root,"worktree","remove","--force",str(path))
+            raise
     t["effective_autonomy"]=min(t["autonomy"],p["policy"]["autonomy"])
     t["lease"]=dict(id=token,base=p["base"],input_commit=input_commit,inputs=refs(p,t),path=str(path),
                     expires=(datetime.now(timezone.utc)+timedelta(minutes=t["budget"]["minutes"])).isoformat())
@@ -461,6 +471,15 @@ def control(root,p,cmd,args,authorized,key):
     if cmd=="dispatch":
         require(not any(p["decisions"][d].get("outcome")=="reject" for d in t["decisions"]),"Rejected decision")
         return dispatch(root,p,*args)
+    if cmd=="handoff":
+        from .continuity import handoff
+        require(authorized,"Owner key required")
+        return handoff(root,p,*args)
+    if cmd=="discard-handoff":
+        require(authorized and t["state"]=="Backlog" and "pending_handoff" in t,
+                "Owner and queued handoff required")
+        require(t["pending_handoff"]["source_lease"]==args[1],"Stale handoff")
+        return dict(discarded=t.pop("pending_handoff")["sha256"])
     if cmd=="recover":
         require(authorized and t["state"]=="Running" and args[1].strip(),"Owner must confirm stopped worker and inspect side effects")
         expired=datetime.now(timezone.utc)>=datetime.fromisoformat(t["lease"]["expires"])
@@ -471,7 +490,12 @@ def control(root,p,cmd,args,authorized,key):
         require(head(root)==p["base"],"Project HEAD changed")
         sha=head(directory)
         if cmd=="checkpoint":
+            require(args[3:] in ([],["snapshot"]),"Optional checkpoint mode is snapshot")
             t["checkpoint"]=dict(at=now(),revision=sha,note=args[2],path=str(directory))
+            if args[3:]:
+                from .continuity import capture
+                t["checkpoint"]["snapshot"] = capture(root,p,t)
+                check_lease(p,t,args[1])
             return t["checkpoint"]
         require(min(t["autonomy"],p["policy"]["autonomy"])>="L2" or authorized,"L1 requires owner handoff for a commit")
         if args[2:]==["commit-scoped"]:
