@@ -111,6 +111,16 @@ manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty in
 
 [GitHub 集成](../../design/github.md)为可选功能。议题同步只产生提案。基线配置了 GitHub 策略的项目需要 CI 角色提供匹配的 Actions 运行记录和独立证据清单。
 
+## 运行检查
+
+使用 health 检查协调器故障，使用 metrics 导出 Prometheus 指标。集成后运行 release-check 核验本地证据。检查未通过时退出码为 2。发布授权和实际部署须分别执行。权限设置和恢复步骤见[运维指南](../../design/operations.md)。
+
+```sh
+"$IF" --root "$ROOT" health
+"$IF" --root "$ROOT" metrics
+"$IF" --root "$ROOT" release-check
+```
+
 ## 独立验证证据
 
 恢复前可用 `runtime diagnose TASK` 对照当前租约、工作树和最近事件。该命令无法确认进程是否停止。

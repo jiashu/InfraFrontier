@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -61,8 +61,10 @@ def main():
         print(json.dumps(result,ensure_ascii=False,indent=2))
         return
     if cmd=="init":
-        root.mkdir(parents=True,exist_ok=True)
+        root.mkdir(mode=0o700,parents=True,exist_ok=True)
     require(root.is_dir(),"Initialize a project first")
+    require(not root.is_symlink() and not path.is_symlink() and not (root/".lock").is_symlink(),
+            "Expected local coordinator files")
     github_report = None
     if cmd=="github-attest":
         from pm import github
@@ -88,6 +90,20 @@ def main():
             changed=True
         else:
             p=yaml.safe_load(path.read_text())
+        if cmd in ("health","metrics","release-check"):
+            from pm.operations import assess, metrics
+            require(not args,"Unexpected operational command arguments")
+            report_data=assess(a.root,p)
+            if cmd=="metrics" and not a.json:
+                print(metrics(report_data))
+            else:
+                value=report_data["release_check"] if cmd=="release-check" else report_data
+                print(json.dumps(value,indent=2) if a.json else yaml.safe_dump(value,sort_keys=False))
+            if cmd=="release-check" and not report_data["release_check"]["ready"]:
+                sys.exit(2)
+            if cmd=="health" and not report_data["healthy"]:
+                sys.exit(2)
+            return
         result=None
         authorized=eng.owner(p,a.owner_key)
         if cmd in eng.COMMANDS:
@@ -112,7 +128,7 @@ def main():
                 value=json.loads(value)
             owner=False
             if a.owner_key:
-                owner=secrets.compare_digest(hashlib.sha256(a.owner_key.read_text().strip().encode()).hexdigest(),p["authority"])
+                owner=authorized
                 require(owner,"Invalid owner key")
             eng.guard(p,action,i,owner)
             if p.get("managed") and action=="reopen":

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>托管工程流程 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
 <body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html" aria-current="page">托管工程流程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/managed-workflow.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#managed-engineering">托管工程</a><a href="#trust-boundary">信任边界</a><a href="#start-a-managed-project">初始化托管项目</a><a href="#baseline-and-planning">基线与计划</a><a href="#decisions-and-change-control">决策与变更管理</a><a href="#dispatch-and-recovery">分派和恢复</a><a href="#independent-evidence">独立验证证据</a><a href="#integration-and-release">集成与发布</a><a href="#evaluation">评估</a><a href="#start-the-next-cycle">开始下一周期</a></aside>
+<div class="layout"><aside><strong>本页内容</strong><a href="#managed-engineering">托管工程</a><a href="#trust-boundary">信任边界</a><a href="#start-a-managed-project">初始化托管项目</a><a href="#baseline-and-planning">基线与计划</a><a href="#decisions-and-change-control">决策与变更管理</a><a href="#dispatch-and-recovery">分派和恢复</a><a href="#operational-checks">运行检查</a><a href="#independent-evidence">独立验证证据</a><a href="#integration-and-release">集成与发布</a><a href="#evaluation">评估</a><a href="#start-the-next-cycle">开始下一周期</a></aside>
 <main><header><small>用户文档 &nbsp; / &nbsp; 04 — 05</small>
 <h1>托管工程流程</h1></header>
 <section id="managed-engineering"><h2>托管工程</h2><p>托管模式适用于本地 Git 仓库中按版本管理的工程任务。只需要安排项目进度时，可先<a href="quick-start.html#try-the-planning-pilot">体验规划试点</a>。两个流程使用不同的根目录。导入托管基线后，任务分派、评审和验收遵循托管规则。</p>
@@ -71,6 +71,11 @@ manage_project handoff T01 LEASE_ID &quot;preserve copy semantics and handle emp
 <h3>远程执行与 GitHub</h3>
 <p>使用 <a href="../../design/remote.md">SSH 工作节点</a>时，请在已批准的基线中声明节点，并单独配置远端执行程序。使用 <code>next remote</code> 预览可执行的远程任务。连接中断时，请先确认远程进程已经停止，再恢复租约。</p>
 <p><a href="../../design/github.md">GitHub 集成</a>为可选功能。议题同步只产生提案。基线配置了 GitHub 策略的项目需要 CI 角色提供匹配的 Actions 运行记录和独立证据清单。</p>
+</section><section id="operational-checks"><h2>运行检查</h2><p>使用 health 检查协调器故障，使用 metrics 导出 Prometheus 指标。集成后运行 release-check 核验本地证据。检查未通过时退出码为 2。发布授权和实际部署须分别执行。权限设置和恢复步骤见<a href="../../design/operations.md">运维指南</a>。</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; health
+&quot;$IF&quot; --root &quot;$ROOT&quot; metrics
+&quot;$IF&quot; --root &quot;$ROOT&quot; release-check
+</code></pre>
 </section><section id="independent-evidence"><h2>独立验证证据</h2><p>恢复前可用 <code>runtime diagnose TASK</code> 对照当前租约、工作树和最近事件。该命令无法确认进程是否停止。</p>
 <p>使用<a href="../../design/domain-checks.md">领域检查</a>时，请在已批准的需求中为检查项指定验证规则，并在采集计划中使用同一规则。检查程序只输出一个 JSON 对象，协调器在签认结果时会再次验证。</p>
 <p>使用干净的仓库副本，将审核过的检查计划放在副本之外。下面以 CI 契约检查为例，请按项目实际情况替换检查名、环境、版本和命令。运行 <code>collect CHECKOUT PLAN OUTPUT</code> 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。</p>

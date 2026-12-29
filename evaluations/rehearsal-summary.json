@@ -1,0 +1,33 @@
+{
+  "pypto": {
+    "source": "tests/st/fuzz/src/core/shape_utils.py",
+    "revision": "60938b0b07f71500257dabfae9d1f3c0980fa0eb",
+    "sha256": "a23f4a4f9acbafc57338e0c3e70c7aa0ab562bbc4f40ff5bcfb3dc554e43444e",
+    "cases": 512,
+    "failures_before": 113,
+    "simulated_roles": true,
+    "failures_after": 0,
+    "outcome": "accepted deterministic change",
+    "deployment": false,
+    "rollback_invalidated": true,
+    "closed": true,
+    "archived_objects": 2,
+    "local_checks": true
+  },
+  "simpler": {
+    "source": "python/simpler/errors.py",
+    "revision": "99486e7efeff6eb10b3c09b6c1fdb7429fc8c1a9",
+    "sha256": "7077e042524f542b839701ee953ad3e7ccce6f0cf6f3ae8226d67541134e77df",
+    "cases": 16,
+    "failures_before": 16,
+    "simulated_roles": true,
+    "failures_after": 0,
+    "outcome": "accepted deterministic change",
+    "deployment": false,
+    "rollback_invalidated": true,
+    "closed": true,
+    "archived_objects": 2,
+    "local_checks": true
+  },
+  "deployed": false
+}

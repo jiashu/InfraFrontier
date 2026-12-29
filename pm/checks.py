@@ -58,7 +58,7 @@ def collect(directory,plan_path,out_path,environment=None):
         require(isinstance(argv,list) and argv and all(isinstance(a,str) for a in argv),"Provide an argument array")
         run=uuid.uuid4().hex
         path=out.parent/(run+".log")
-        with path.open("xb") as log:
+        with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as log:
             log.write((json.dumps(dict(revision=sha,argv=argv,run=run,check=name))+"\n").encode())
             log.flush()
             proc=subprocess.run(argv,cwd=directory,stdout=log,stderr=subprocess.STDOUT,

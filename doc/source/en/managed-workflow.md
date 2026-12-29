@@ -111,6 +111,16 @@ For [SSH workers](../../design/remote.md), declare nodes in the approved baselin
 
 [GitHub integration](../../design/github.md) is optional. Issue synchronization produces proposals only. A project with a GitHub baseline policy requires the CI actor to submit both matching Actions runs and the independent evidence manifest.
 
+## Operational checks
+
+Run health to inspect coordinator faults. Metrics exports Prometheus gauges. Run release-check after integration to verify local evidence. A failed check exits with code 2. Authorization and deployment are separate steps. See the [operations guide](../../design/operations.md) for permissions and recovery.
+
+```sh
+"$IF" --root "$ROOT" health
+"$IF" --root "$ROOT" metrics
+"$IF" --root "$ROOT" release-check
+```
+
 ## Independent evidence
 
 Use `runtime diagnose TASK` to compare the active lease, worktree and latest events before recovery. It cannot confirm that a process stopped.

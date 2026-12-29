@@ -21,11 +21,14 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Optional transfer example | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../../tests/test_protocol.py) |
 | Performance and hardware | Partial | The harness checks submitted metadata and thresholds. Optional [domain checks](domain-checks.md) recompute medians from raw samples and validate device identity. Actual device runs, workload selection and calibration belong to the target project. |
 | GitHub and CI | Partial | [Read-only GitHub discovery and an optional candidate gate](github.md) use the GitHub CLI. PR verification was tested with fixtures. Publishing and protected CI remain external. |
-| Rollout and operations | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
+| [Operational checks](operations.md) | Local | Health, Prometheus gauges, exact reviewed tree comparison and release evidence verification. |
+| Rollout execution | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
 
 ## Verification record
 
-The v2.7 DSH-enabled run passed **72 tests**. The base installation passed 71 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The v3.0 DSH-enabled run passed **75 tests**. The base installation passed 74 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+
+The [two-module rehearsal](operations.md) repeated both release cycles with simulated rollback and fresh integration evidence.
 
 The [PyPTO shape pilot](../../evaluations/pypto-shapes.json) observed 113 failures in 512 bounded probes before the deterministic repair and zero afterwards. It operated on a temporary copy of a single source module with simulated review. The upstream checkout was unchanged.
 

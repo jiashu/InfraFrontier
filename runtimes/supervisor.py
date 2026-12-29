@@ -41,7 +41,7 @@ def execute(root, ctx, name, options, command, log, stop=None):
         return RuntimeResult("interrupted","not started")
     if command:
         out = root / ".project" / ("worker-" + lease["id"] + ".log")
-        with out.open("xb") as stream:
+        with os.fdopen(os.open(out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as stream:
             proc = adapter.execute(ctx, dict(command=command, env=env, log=stream), None)
         payload = None
     else:

@@ -14,7 +14,7 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 | [Managed workflow](doc/user/en/managed-workflow.html) | [托管工程流程](doc/user/zh-CN/managed-workflow.html) |
 | [Troubleshooting](doc/user/en/troubleshooting.html) | [故障排查](doc/user/zh-CN/troubleshooting.html) |
 
-**Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md)
+**Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
 
 ## Start with your project
 

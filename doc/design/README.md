@@ -11,6 +11,7 @@ Start with [implementation status](implementation-status.md) to identify what th
 | Which runtime should execute a task? | [Runtime decision](runtimes.md) and [survey](harness-survey.md) | [Adapter tests](../../tests/test_runtimes.py) |
 | How are measurements validated? | [Domain checks](domain-checks.md) | [Validator tests](../../tests/test_validators.py) |
 | What proves acceptance, integration and release? | [Verification](verification.md) | [Evidence tests](../../tests/test_controls.py), [workflow tests](../../tests/test_engineering.py) |
+| How do I check coordinator health and release readiness? | [Operations](operations.md) | [Gate tests](../../tests/test_operations.py) |
 | Which capabilities still require another system? | [Implementation status](implementation-status.md) | [Test workflow](../../.github/workflows/validate.yml) |
 
 For user-facing procedures see the [English manual](../user/en/user-manual.html) or [中文用户手册](../user/zh-CN/user-manual.html). Keep command syntax and examples in the user documentation.

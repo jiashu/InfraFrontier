@@ -6,11 +6,13 @@ import json
 import os
 import re
 import secrets
+import stat
+import tempfile
 import subprocess
 import yaml
 
 from .actions import apply, reset, task
-from . import fleet, github
+from . import fleet, github, operations
 from .validators import from_artifact, valid_spec, number
 from .model import now, require, snapshot, validate
 from .render import save
@@ -39,13 +41,24 @@ def load(path):
     return data
 
 
+def key_digest(path):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path,flags),"rb") as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and info.st_uid==os.geteuid() and not info.st_mode & 0o077,
+                "Use a private regular key file owned by the current account (chmod 600)")
+        raw = stream.read(1024)
+        require(len(raw)<1024 and raw.strip(),"Invalid key file")
+        return digest(raw.strip())
+
+
 def owner(p, key):
-    return bool(key and secrets.compare_digest(digest(key.read_text().strip().encode()),p["authority"]))
+    return bool(key and secrets.compare_digest(key_digest(key),p["authority"]))
 
 
 def role(p, key, expected):
     require(key, "Provide --actor-key for " + expected)
-    fingerprint = digest(key.read_text().strip().encode())
+    fingerprint = key_digest(key)
     for name, record in p["actors"].items():
         if record["role"] == expected and secrets.compare_digest(record["key"], fingerprint):
             return name
@@ -345,9 +358,14 @@ def artifacts(root,p,t,sha,manifest):
             measured = from_artifact(data,rules[name],env,sha,info["run"],name)
             require(all(info.get(k)==v for k,v in measured.items()),"Reported evidence differs from measured output")
         out=root/".project"/"artifacts"/digest(data)
+        require(out.resolve()==root.resolve()/".project"/"artifacts"/digest(data),"Unexpected link in evidence archive")
         out.parent.mkdir(exist_ok=True,parents=True)
         if not out.exists():
-            out.write_bytes(data)
+            with tempfile.NamedTemporaryFile(dir=out.parent) as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+                os.link(stream.name,out)
         require(digest(out.read_bytes())==out.name,"Corrupt archive")
         results[name]=out.name
     return results
@@ -369,6 +387,7 @@ def integration(root,p,path,actor):
     from .checks import architecture
     architecture(root,p["policy"],sha)
     require(changed_paths(root,p["base"],sha)<=paths,"Unlinked integrated changes")
+    operations.reviewed_tree(root,p,sha)
     return dict(revision=sha,actor=actor,at=now(),manifest=data)
 
 
@@ -458,10 +477,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         record=p.get("integration")
         require(record and record["revision"]==head(root)==data["revision"],"No current integrated evidence")
         require(data["scenario"]=="pass" and data["rollback"] and data["monitor"] and data["stop"],"Missing rollout gates")
-        for info in record["manifest"]["tasks"].values():
-            for check in info["checks"].values():
-                sha=check["sha256"]
-                require(digest((root/".project"/"artifacts"/sha).read_bytes())==sha,"Corrupt release evidence")
+        operations.verify_release(root,p)
         result=dict(actor=actor,at=now(),status="authorized",plan=data,integration=record,trace=trace(p))
         p["releases"][tag]=result
         return result

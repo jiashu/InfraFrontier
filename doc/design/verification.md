@@ -23,3 +23,5 @@ All managed changes require evidence for the check set mapped from their approve
 The [finite trace checker](../../examples/transfer/protocol.py) distinguishes source read completion from destination visibility. Only the initiator observes completion after both proofs. Early source release requires independent read evidence. A new overwrite also requires closed reader admission, no outstanding readers, drained old writes, retirement and an exclusive writer.
 
 Use the [Pull fixture](../../examples/reference/pull.yaml) and [negative cases](../../tests/test_protocol.py) to review changes. Finite replay cannot establish liveness under arbitrary scheduling or validate a device's physical ordering guarantees. See [protocol rationale](InfraFrontier.html#part07) and [acceptance cases](InfraFrontier.html#part19).
+
+See [operations](operations.md) for reviewed tree composition, archive verification and recovery.
