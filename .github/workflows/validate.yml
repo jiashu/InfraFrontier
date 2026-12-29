@@ -11,3 +11,5 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install -r requirements.txt
       - run: make test
+      - run: python3 -m pip install mistune==3.2.0
+      - run: python3 doc/build.py --check

@@ -105,6 +105,12 @@ manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty in
 
 原生运行时可在 `runtimes.native.checks` 配置可信命令，在 `repair_checks` 列出检查名，将 `max_repairs` 设为较小的正整数以允许失败后继续修复。若修复次数为零，配置的检查失败时停止执行。通过本地检查后仍需独立 CI 验证。检查失败的输出可能发送给模型。
 
+### 远程执行与 GitHub
+
+使用 [SSH 工作节点](../../design/remote.md)时，请在已批准的基线中声明节点，并单独配置远端执行程序。使用 `next remote` 预览可执行的远程任务。连接中断时，请先确认远程进程已经停止，再恢复租约。
+
+[GitHub 集成](../../design/github.md)为可选功能。议题同步只产生提案。基线配置了 GitHub 策略的项目需要 CI 角色提供匹配的 Actions 运行记录和独立证据清单。
+
 ## 独立验证证据
 
 恢复前可用 `runtime diagnose TASK` 对照当前租约、工作树和最近事件。该命令无法确认进程是否停止。

@@ -105,6 +105,12 @@ Omit the digest to capture the current stopped workspace instead. A handoff queu
 
 For native workers, define trusted check commands under `runtimes.native.checks`, list their names in `repair_checks` and set `max_repairs` to a small positive integer to permit another model turn on failure. With zero repairs, a configured failed check stops execution. A passing check still requires independent CI. Failure output may be sent to the model.
 
+### Remote execution and GitHub
+
+For [SSH workers](../../design/remote.md), declare nodes in the approved baseline and configure the worker separately. Use `next remote` to preview eligible remote tasks. Check the remote process before recovering a disconnected lease.
+
+[GitHub integration](../../design/github.md) is optional. Issue synchronization produces proposals only. A project with a GitHub baseline policy requires the CI actor to submit both matching Actions runs and the independent evidence manifest.
+
 ## Independent evidence
 
 Use `runtime diagnose TASK` to compare the active lease, worktree and latest events before recovery. It cannot confirm that a process stopped.

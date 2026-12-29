@@ -23,8 +23,14 @@ def portfolio(paths, output):
     return projects
 
 def issues(path, milestone):
+    return issue_rows(json.loads(Path(path).read_text()),milestone)
+
+
+def issue_rows(rows,milestone):
     proposals={}
-    for x in json.loads(Path(path).read_text()):
+    for x in rows:
+        if "pull_request" in x:
+            continue
         if x.get("state","OPEN").upper()!="OPEN":
             continue
         number=int(x["number"])

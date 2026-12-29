@@ -20,14 +20,16 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../../tests/test_controls.py) |
 | Optional transfer example | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../../tests/test_protocol.py) |
 | Performance and hardware | Partial | The harness checks submitted metadata and thresholds. Optional [domain checks](domain-checks.md) recompute medians from raw samples and validate device identity. Actual device runs, workload selection and calibration belong to the target project. |
-| GitHub and CI | Partial | Issue exports produce task proposals. Issue templates and a repository validation workflow are included. Live bidirectional sync and protected target CI are external. |
+| GitHub and CI | Partial | [Read-only GitHub discovery and an optional candidate gate](github.md) use the GitHub CLI. PR verification was tested with fixtures. Publishing and protected CI remain external. |
 | Rollout and operations | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
 
 ## Verification record
 
-The v2.5 DSH-enabled run passed **61 tests**. The base installation passed 60 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The v2.7 DSH-enabled run passed **72 tests**. The base installation passed 71 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
 The [PyPTO shape pilot](../../evaluations/pypto-shapes.json) observed 113 failures in 512 bounded probes before the deterministic repair and zero afterwards. It operated on a temporary copy of a single source module with simulated review. The upstream checkout was unchanged.
+
+The SSH protocol exercised concurrent temporary workers, device reservation, replay protection and stale responses using a local transport substitute. No remote GPU was accessed. Live GET requests confirmed issue, workflow and run discovery on the public origin. Its successful historical run for `d83c2cd` predates these changes. No open PR was available, so candidate gating used local fixtures.
 
 Reproduce the checks from the repository root after [installing the CLI dependencies](../user/en/quick-start.html#install-and-check-the-cli). Choose an unused directory for the demo.
 

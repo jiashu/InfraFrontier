@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -49,6 +49,12 @@ def main():
             result=eng.load(eng.HOME/"workflows"/(eng.identifier(args[0])+".yaml"))
         print(json.dumps(result,indent=2,ensure_ascii=False) if a.json else yaml.safe_dump(result,allow_unicode=True))
         return
+    if cmd in ("github-sync","github-pr","github-runs","github-workflows"):
+        from pm import github
+        action = {"github-sync":github.proposals,"github-pr":github.pull,"github-runs":github.inspect_runs,"github-workflows":github.workflows}
+        result = action[cmd](*args)
+        print(json.dumps(result,indent=2,ensure_ascii=False))
+        return
     if cmd in ("portfolio","github-issues"):
         from pm.adapters import portfolio, issues
         result=portfolio(args,a.root/"portfolio.html") if cmd=="portfolio" else issues(args[0],args[1])
@@ -57,6 +63,17 @@ def main():
     if cmd=="init":
         root.mkdir(parents=True,exist_ok=True)
     require(root.is_dir(),"Initialize a project first")
+    github_report = None
+    if cmd=="github-attest":
+        from pm import github
+        task,manifest,number = args
+        # Read an atomic snapshot outside the project lock. Revalidate on entry to control().
+        project_view = eng.load(path)
+        eng.role(project_view,a.actor_key,"ci")
+        row = project_view["tasks"][task]
+        require(project_view.get("github") and row["state"]=="Verification","Expected GitHub policy and candidate")
+        github_report = github.verify(project_view["github"],number,row["revision"])
+        github_report["lease"] = row["lease"]["id"]
     with (root/".lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         changed=False
@@ -74,7 +91,7 @@ def main():
         result=None
         authorized=eng.owner(p,a.owner_key)
         if cmd in eng.COMMANDS:
-            result=eng.control(a.root,p,cmd,args,authorized,a.actor_key)
+            result=eng.control(a.root,p,cmd,args,authorized,a.actor_key,github_report)
             if cmd not in ("trace","architecture"):
                 p["events"].append(dict(at=now(),action=cmd,id=args[0] if args else "generic",detail=result))
                 changed=True

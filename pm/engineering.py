@@ -10,13 +10,13 @@ import subprocess
 import yaml
 
 from .actions import apply, reset, task
-from . import fleet
+from . import fleet, github
 from .validators import from_artifact, valid_spec, number
 from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest review integrate release rollback close".split()
+COMMANDS = "bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -177,6 +177,7 @@ def baseline(root,p,b):
         p["milestones"][identifier(k)]=dict(m,committed=True)
     for name,count in b.get("capacity",{}).items():
         p["capacity"][identifier(name)]=count
+    p["github"] = github.policy(b["github"]) if "github" in b else None
     fleet.configure(p,b)
     for i,raw in b["tasks"].items():
         spec=dict(raw)
@@ -371,7 +372,7 @@ def integration(root,p,path,actor):
     return dict(revision=sha,actor=actor,at=now(),manifest=data)
 
 
-def control(root,p,cmd,args,authorized,key):
+def control(root,p,cmd,args,authorized,key,github_report=None):
     root=root.resolve()
     if cmd=="bootstrap":
         require(authorized and not p.get("managed"),"Bootstrap requires owner and fresh project")
@@ -389,6 +390,7 @@ def control(root,p,cmd,args,authorized,key):
         archive=p.setdefault("cycles",{})
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
+        archive[args[0]]["github"]=p.get("github")
         archive[args[0]]["nodes"]=p.get("nodes",{})
         actors,releases=p["actors"],p["releases"]
         p.update(tasks={},decisions={},milestones={},risks={},managed=False)
@@ -512,16 +514,24 @@ def control(root,p,cmd,args,authorized,key):
         t["diff"]=check_diff(root,p,t,sha)
         apply(p,"submit",i,sha,False)
         return dict(revision=sha,paths=t["diff"])
-    if cmd in ("attest","review"):
+    if cmd in ("attest","github-attest","review"):
         require(not held(p,i) and head(root)==p["base"],"Change pending or baseline moved")
         require(t["lease"]["inputs"]==refs(p,t),"Inputs changed")
-        if cmd=="attest":
+        if cmd in ("attest","github-attest"):
             actor=role(p,key,"ci")
             require(t["state"]=="Verification","Task is not awaiting checks")
+            if p.get("github") or cmd=="github-attest":
+                require(cmd=="github-attest" and github_report and p.get("github")
+                        and github_report["policy"]==p["github"]
+                        and github_report["pr"]["revision"]==t["revision"]
+                        and github_report["lease"]==t["lease"]["id"],
+                        "Use github-attest TASK MANIFEST PR with current workflow evidence")
             data=load(args[1])
             result=artifacts(root,p,t,t["revision"],data)
             apply(p,"verify",i,dict(revision=t["revision"],checks=result),False)
             t["attestation"]=dict(actor=actor,manifest=data)
+            if github_report:
+                t["attestation"]["github"] = github_report
             return t["attestation"]
         actor=role(p,key,"review")
         require(args[1]==t["revision"] and actor!=t["worker"],"Stale or dependent review")
