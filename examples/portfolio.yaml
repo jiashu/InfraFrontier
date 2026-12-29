@@ -1,0 +1,6 @@
+projects:
+  compiler: ../pypto
+  runtime: ../simpler
+capacity: {agents: 3, devices: 2}
+requires:
+  compiler/T02: [runtime/T01]

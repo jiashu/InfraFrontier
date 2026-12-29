@@ -2,6 +2,8 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
+[Release guide for v3.5 through v4.0](doc/design/releases.md)
+
 ## Documentation
 
 [Offline documentation · 文档中心](doc/index.html) · [Document directory](doc/README.md)

@@ -17,13 +17,18 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd=="fleet":
+        from pm.portfolio import command
+        result=command(args)
+        print(json.dumps(result,indent=2) if a.json else yaml.safe_dump(result,sort_keys=False))
+        return
     if cmd=="decompose":
         from pm.proposals import decompose
         require(len(args)==2,"Use decompose BASELINE TASK")
