@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from .base import RuntimeEvent, RuntimeResult
 from .registry import ADAPTERS
 
@@ -35,12 +36,19 @@ def execute(root, ctx, name, options, command, log, stop=None):
     env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","TMPDIR","VIRTUAL_ENV")}
     end = datetime.fromisoformat(lease["expires"])
     record(log, ctx, name, "started", input_commit=lease["input_commit"], model=options.get("model"))
+    deadline = time.monotonic() + (end - datetime.now(timezone.utc)).total_seconds()
+    if deadline <= time.monotonic() or (stop and stop.is_set()):
+        return RuntimeResult("interrupted","not started")
     if command:
         out = root / ".project" / ("worker-" + lease["id"] + ".log")
         with out.open("xb") as stream:
             proc = adapter.execute(ctx, dict(command=command, env=env, log=stream), None)
         payload = None
     else:
+        if name in ("dsh","native"):
+            private = log.with_suffix(".user")
+            private.mkdir(mode=0o700)
+            env["HOME"] = env["TMPDIR"] = str(private)
         payload = json.dumps([name, asdict(ctx), options, str(log)]).encode()
         proc = subprocess.Popen([sys.executable, "-m", "runtimes.child"],
                                 cwd=Path(__file__).resolve().parents[1], env=env,
@@ -48,7 +56,7 @@ def execute(root, ctx, name, options, command, log, stop=None):
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     try:
         while True:
-            seconds = (end - datetime.now(timezone.utc)).total_seconds()
+            seconds = min(deadline-time.monotonic(),(end - datetime.now(timezone.utc)).total_seconds())
             if seconds <= 0 or (stop and stop.is_set()):
                 adapter.cancel(proc)
                 return RuntimeResult("interrupted", "timeout or interrupt")

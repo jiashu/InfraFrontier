@@ -35,7 +35,8 @@ def resolve(data, name):
         require(os.environ.get(key), f"Missing credential environment variable {key}")
         options["api_key"] = os.environ[key]
         url = urlsplit(options.setdefault("base_url", "https://api.deepseek.com"))
-        require(url.hostname and not url.username and not url.password and
+        require(url.hostname and url.username is None and url.password is None and
+                not url.query and not url.fragment and url.port != 0 and
                 (url.scheme == "https" or (url.scheme == "http" and url.hostname in ("localhost","127.0.0.1","::1"))),
                 "Use HTTPS or a loopback endpoint")
     ADAPTERS[name].preflight(options)

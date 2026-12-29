@@ -25,9 +25,12 @@ def runtime(root, args):
     if len(args) == 2 and args[0] == "doctor":
         registry.resolve(registry.config(root), args[1])
         return dict(runtime=args[1], preflight="passed")
+    if len(args) == 2 and args[0] == "diagnose":
+        from runtimes.diagnostics import diagnose
+        return diagnose(root,args[1],call(root,"status"))
     if len(args) == 2 and args[0] == "inspect":
         return dict(task=args[1], attempts=supervisor.inspect(root, args[1]))
-    raise ValueError("Use runtime list, doctor NAME or inspect TASK")
+    raise ValueError("Use runtime list, doctor NAME, inspect TASK or diagnose TASK")
 
 
 def run(root, args, selected=None, stop=None):

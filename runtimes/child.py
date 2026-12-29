@@ -4,6 +4,7 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 import sys
 from .base import RuntimeResult, TaskContext
 from .registry import ADAPTERS
@@ -23,6 +24,10 @@ def main():
     try:
         with redirect_stdout(sys.stderr):
             result = ADAPTERS[name].execute(ctx, options, emit)
+    except HTTPError as error:
+        result = RuntimeResult("failed", f"provider HTTP {error.code}")
+    except (URLError, TimeoutError):
+        result = RuntimeResult("failed", "provider connection failed or timed out")
     except Exception as error:
         result = RuntimeResult("failed", type(error).__name__)
     print(json.dumps(asdict(result)))

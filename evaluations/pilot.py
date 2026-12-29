@@ -1,6 +1,6 @@
 """Local CPU contract pilot. Use only trusted workers and disposable environments."""
 import argparse
-from collections import Counter
+from .metrics import summarize
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -83,7 +83,8 @@ def trial(folder, case, runtime, rep, config):
             if runtime == "codex":
                 settings = dict(enabled=True,model="gpt-5.4",fixture_port=server.server_port)
             config = dict(runtimes={runtime:settings})
-        (repo/".project/runtimes.yaml").write_text(yaml.safe_dump(config))
+        selected = dict(runtimes={runtime:config["runtimes"][runtime]},execution=config.get("execution",{}))
+        (repo/".project/runtimes.yaml").write_text(yaml.safe_dump(selected))
         row["model"] = config["runtimes"][runtime].get("model","default")
         row["stage"] = "execution"
         sha = cli("--runtime",runtime,"run","T01","worker")["revision"]
@@ -103,8 +104,8 @@ def trial(folder, case, runtime, rep, config):
         row["stage"] = "review"
         cli("review","T01",sha,actor="review")
         row.update(accepted=True,stage="done")
-    except RuntimeError as error:
-        row["failure"] = str(error)
+    except (RuntimeError, subprocess.CalledProcessError) as error:
+        row["failure"] = type(error).__name__
     finally:
         row["elapsed_seconds"] = round(time.monotonic()-start,3)
         if server:
@@ -148,25 +149,20 @@ def main():
         os.environ["IF_SCRIPTED"] = "local-test"
         from runtimes.registry import DSH
         DSH().preflight({})
-    if len(names)<2 or min(args.repeats,args.jobs)<1:
-        parser.error("Use two or more runtimes and positive jobs/repeats")
+    if not names or min(args.repeats,args.jobs)<1:
+        parser.error("Enable at least one runtime and positive jobs/repeats")
     folder = args.output.resolve()
     folder.mkdir(mode=0o700,parents=True,exist_ok=False)
     trials = [(folder,c,n,i,config) for c in ([args.case] if args.case else CASES)
               for i in range(args.repeats) for n in names]
     random.Random(42).shuffle(trials)
-    summary = dict(scripted=config is None,simulated_review=True,cohorts={})
+
     with ThreadPoolExecutor(args.jobs) as pool, (folder/"trials.jsonl").open("x") as log:
         rows = []
         for row in pool.map(lambda a:trial(*a),trials):
             print(json.dumps(row),file=log,flush=True)
             rows.append(row)
-    for n in names:
-        cohort = [r for r in rows if r["runtime"]==n]
-        passed = sum(r["accepted"] for r in cohort)
-        summary["cohorts"][n] = dict(attempts=len(cohort),accepted=passed,acceptance_rate=passed/len(cohort),
-            failures=dict(Counter(r.get("stage","setup") for r in cohort if not r["accepted"])),
-            total_seconds=round(sum(r["elapsed_seconds"] for r in cohort),3))
+    summary = summarize(rows,config is None,(config or {}).get("usd_per_million_tokens"))
     (folder/"summary.json").write_text(json.dumps(summary,indent=2))
     print(json.dumps(summary,indent=2))
     if not config and not all(r["accepted"] for r in rows):

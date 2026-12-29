@@ -121,6 +121,10 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=9))))
         logs = self.cli("runtime","inspect","T01")["attempts"][0]
         self.assertEqual(logs[-2]["details"]["reason"],"worker exit 17")
         self.assertEqual(logs[-1]["event"],"stopped")
+        report = self.cli("runtime","diagnose","T01")
+        self.assertIn("owner recovery", report["action"])
+        self.assertTrue(report["inputs_current"])
+        self.assertFalse(report["dirty"])
         self.cli("recover","T01","confirmed stopped",actor="owner")
 
     def test_malformed_response(self):
@@ -152,6 +156,7 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=9))))
         result = self.cli("run-ready")
         self.assertEqual(result["T01"]["status"],"owner handoff")
         self.assertEqual(result["T02"]["paths"],["src/other.py"])
+        self.assertTrue(self.cli("runtime","diagnose","T01")["dirty"])
         self.assertTrue(self.git("status","--porcelain",root=result["T01"]["worktree"]))
 
     def test_zero_acceptance(self):

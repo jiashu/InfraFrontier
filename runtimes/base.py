@@ -70,7 +70,9 @@ class Adapter:
 
     @staticmethod
     def inspect(path):
-        return [json.loads(line) for line in path.read_text().splitlines() if line.endswith("}")]
+        # Interrupted appends can leave a partial final line, even midway through UTF-8.
+        with path.open("rb") as stream:
+            return [json.loads(line) for line in stream if line.endswith(b"\n")]
 
 
 class Subprocess(Adapter):
