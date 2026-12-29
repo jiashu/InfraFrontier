@@ -28,3 +28,5 @@ jobs:
       - run: python3 -m pip install -r requirements.txt -r requirements-dsh.txt
       - name: Exercise native and DSH with loopback fixtures
         run: python3 -m evaluations.pilot "$RUNNER_TEMP/pair" --matched-pair --case alignment --repeats 1
+      - name: Exercise concurrent native and DSH routing
+        run: python3 -m unittest tests.test_coordination.Coordination.test_native_and_dsh

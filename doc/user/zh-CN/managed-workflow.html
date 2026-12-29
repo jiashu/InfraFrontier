@@ -58,6 +58,21 @@ manage_project enroll operator release &quot;$KEYS/operator&quot;
 <p>以上命令分别演示独立操作。<code>run-ready</code> 在并行名额空出时重新检查任务就绪状态。遇到失败或 L1 移交时停止领取新任务，等待正在执行的任务完成。可显式指定运行时，也可设置 <code>default_runtime</code>。<code>--</code> 后的命令仍使用原有的程序执行方式，不能同时指定 <code>--runtime</code>。</p>
 <p>具名智能体保留未提交的修改。L2 及以上由协调器检查路径、生成本地提交并按既有流程送验。L1 必须由负责人接手。发生失败时，请先检查执行记录和保留的工作树，再由负责人恢复任务。新尝试使用新的租约和会话。</p>
 <p>模型服务会收到任务及仓库上下文。工作树共享 Git 元数据，程序使用当前账号权限。请将凭据及独立评审系统与执行环境隔离。SDK 历史可能包含敏感源码和工具输出，请限制对 <code>.project/artifacts/runtimes/</code> 的访问。</p>
+<h3>协调多个运行时</h3>
+<p>将以下字段合并到私有 runtimes.yaml 的 execution 部分。分别启用对应的运行时，并将任务编号替换为当前基线中的任务。</p>
+<pre><code class="language-yaml">execution:
+  routes: {T01: native, T02: dsh}
+  max_parallel_tasks: 2
+  max_tasks_per_run: 4
+  checkpoint_seconds: 120
+</code></pre>
+<p>分派前可为指定版本的需求保存经审核的说明。将文件参数换成单个短横线即可删除说明。具名工作进程可能将内容发给外部服务，请勿包含密钥等敏感信息。</p>
+<pre><code class="language-sh">manage_project guidance FR-01 1 ./reviewed-note.txt
+&quot;$IF&quot; --root &quot;$ROOT&quot; coordinate plan
+&quot;$IF&quot; --root &quot;$ROOT&quot; coordinate run
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime diagnose T01
+</code></pre>
+<p>plan 预览下一批任务。run 重新检查就绪条件，只分派已配置的任务。遇到失败或需要负责人接手时停止领取新任务。仍须独立验证和评审。正数间隔为本地具名工作进程启用定期快照，设为零即可关闭。恢复前请检查保存的摘要和补丁。详见<a href="../../design/execution.md">协调和恢复</a>。</p>
 <h3>将工作移交至新尝试</h3>
 <p>使用 snapshot 选项保存当前范围内的修改，包括未被忽略的新文件。请使用返回的快照摘要。恢复前，负责人须确认工作进程已停止并检查副作用。以下命令演示保存检查点以及之后的重启操作。</p>
 <pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; checkpoint T01 LEASE_ID &quot;partial implementation&quot; snapshot

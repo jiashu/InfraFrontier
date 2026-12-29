@@ -30,7 +30,7 @@ def record(log, ctx, name, event, **details):
         print(json.dumps(asdict(item)), file=stream)
 
 
-def execute(root, ctx, name, options, command, log, stop=None):
+def execute(root, ctx, name, options, command, log, stop=None, periodic=None):
     adapter = ADAPTERS[name]
     lease = ctx.task["lease"]
     env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","TMPDIR","VIRTUAL_ENV")}
@@ -54,12 +54,20 @@ def execute(root, ctx, name, options, command, log, stop=None):
                                 cwd=Path(__file__).resolve().parents[1], env=env,
                                 start_new_session=True, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    next_save = time.monotonic()+periodic[0] if periodic else None
     try:
         while True:
             seconds = min(deadline-time.monotonic(),(end - datetime.now(timezone.utc)).total_seconds())
             if seconds <= 0 or (stop and stop.is_set()):
                 adapter.cancel(proc)
                 return RuntimeResult("interrupted", "timeout or interrupt")
+            if periodic:
+                until_save = next_save-time.monotonic()
+                if until_save<=0:
+                    periodic[1](seconds)
+                    next_save = time.monotonic()+periodic[0]
+                    continue
+                seconds = min(seconds,until_save)
             try:
                 output, _ = proc.communicate(payload, timeout=min(seconds, 0.5) if stop else seconds)
                 break

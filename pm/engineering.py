@@ -18,7 +18,7 @@ from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
+COMMANDS = "guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -242,6 +242,7 @@ def change(p,args,authorized):
     require(op in ("approve","reject","withdraw"),"Unknown change operation")
     if op=="approve":
         p["requirements"][old["requirement"]]=old["proposed"]
+        p.get("guidance",{}).pop(old["requirement"],None)
         reset(p,old["affected"],"Approved "+key)
         for i in old["affected"]:
             t=p["tasks"][i]
@@ -286,7 +287,15 @@ def commit_scoped(directory,p,t,i):
     git(directory,"commit","-qm","Implement "+i+" via InfraFrontier")
 
 
-def dispatch(root,p,i,worker,node=None):
+def coordination_id(p):
+    inputs = [p["base"], sorted(p.get("cycles",{})), p["requirements"],p.get("guidance",{})]
+    return digest(json.dumps(inputs,sort_keys=True).encode())
+
+
+def dispatch(root,p,i,worker,node=None,expected_plan=None):
+    if expected_plan is not None:
+        require(coordination_id(p)==expected_plan,"Project inputs changed. Plan again.")
+        node = node or None
     t=p["tasks"][i]
     identifier(worker)
     require(t.get("node")==node,"Worker node mismatch. Use --runtime ssh for remote tasks")
@@ -401,6 +410,23 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         baseline(root,p,load(args[0]))
         return trace(p)
     require(p.get("managed"),"Import a managed baseline first")
+    if cmd=="guidance":
+        req,revision,file = args
+        require(authorized,"Owner key required")
+        require(str(p["requirements"][req]["revision"])==revision and head(root)==p["base"],
+                "Expected current requirement revision and base")
+        require(not any(req in t["requirements"] and t["state"]=="Running" for t in p["tasks"].values()),
+                "Finish or recover affected workers first")
+        notes = p.setdefault("guidance",{})
+        if file=="-":
+            require(req in notes,"No guidance to remove")
+            del notes[req]
+            return dict(removed=req)
+        with Path(file).open(encoding="utf8") as stream:
+            note = stream.read(2001)
+        require(len(note)<=2000 and note.strip(),"Provide 1 to 2000 characters of guidance")
+        notes[req] = dict(revision=int(revision),note=note.strip(),at=now())
+        return dict(requirement=req,revision=int(revision),sha256=digest(note.strip().encode()))
     if cmd=="cycle":
         require(authorized and p.get("integration"),"Owner and integrated baseline required")
         record=p["releases"][args[0]]
@@ -409,6 +435,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         archive=p.setdefault("cycles",{})
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
+        archive[args[0]]["guidance"]=p.pop("guidance",{})
         archive[args[0]]["github"]=p.get("github")
         archive[args[0]]["nodes"]=p.get("nodes",{})
         actors,releases=p["actors"],p["releases"]
@@ -427,6 +454,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         old=p["base"]
         p["base"]=head(root)
         require(old!=p["base"],"Unchanged base")
+        p.pop("guidance",None)
         reset(p,list(p["tasks"]),"Reconciled base")
         for t in p["tasks"].values():
             t["attempt"]=0
@@ -514,12 +542,17 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         require(head(root)==p["base"],"Project HEAD changed")
         sha=head(directory)
         if cmd=="checkpoint":
-            require(args[3:] in ([],["snapshot"]),"Optional checkpoint mode is snapshot")
-            t["checkpoint"]=dict(at=now(),revision=sha,note=args[2],path=str(directory))
+            require(args[3:] in ([],["snapshot"],["periodic"]),"Invalid checkpoint mode")
+            saved = t.get("checkpoint",{}).get("snapshot")
             if args[3:]:
                 from .continuity import capture
-                t["checkpoint"]["snapshot"] = capture(root,p,t)
+                saved = capture(root,p,t,periodic=args[3]=="periodic")
                 check_lease(p,t,args[1])
+                if saved is None:
+                    return dict(unchanged=True)
+            t["checkpoint"]=dict(at=now(),revision=sha,note=args[2],path=str(directory))
+            if saved:
+                t["checkpoint"]["snapshot"]=saved
             return t["checkpoint"]
         require(min(t["autonomy"],p["policy"]["autonomy"])>="L2" or authorized,"L1 requires owner handoff for a commit")
         if args[2:]==["commit-scoped"]:

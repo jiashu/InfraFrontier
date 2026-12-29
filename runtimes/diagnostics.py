@@ -11,6 +11,9 @@ def diagnose(root, task, snapshot):
     row = snapshot["tasks"][task]
     lease = row.get("lease")
     result = dict(task=task, state=row["state"], status=row["status"])
+    saved = row.get("checkpoint",{}).get("snapshot")
+    if saved and lease and saved["source_lease"]==lease["id"]:
+        result["snapshot"] = {k:saved[k] for k in ("at","paths","sha256")}
     if row.get("pending_handoff"):
         result["pending_handoff"] = row["pending_handoff"]["sha256"]
     if not lease:

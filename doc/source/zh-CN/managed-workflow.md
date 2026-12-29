@@ -89,6 +89,29 @@ manage_project enroll operator release "$KEYS/operator"
 
 模型服务会收到任务及仓库上下文。工作树共享 Git 元数据，程序使用当前账号权限。请将凭据及独立评审系统与执行环境隔离。SDK 历史可能包含敏感源码和工具输出，请限制对 `.project/artifacts/runtimes/` 的访问。
 
+### 协调多个运行时
+
+将以下字段合并到私有 runtimes.yaml 的 execution 部分。分别启用对应的运行时，并将任务编号替换为当前基线中的任务。
+
+```yaml
+execution:
+  routes: {T01: native, T02: dsh}
+  max_parallel_tasks: 2
+  max_tasks_per_run: 4
+  checkpoint_seconds: 120
+```
+
+分派前可为指定版本的需求保存经审核的说明。将文件参数换成单个短横线即可删除说明。具名工作进程可能将内容发给外部服务，请勿包含密钥等敏感信息。
+
+```sh
+manage_project guidance FR-01 1 ./reviewed-note.txt
+"$IF" --root "$ROOT" coordinate plan
+"$IF" --root "$ROOT" coordinate run
+"$IF" --root "$ROOT" runtime diagnose T01
+```
+
+plan 预览下一批任务。run 重新检查就绪条件，只分派已配置的任务。遇到失败或需要负责人接手时停止领取新任务。仍须独立验证和评审。正数间隔为本地具名工作进程启用定期快照，设为零即可关闭。恢复前请检查保存的摘要和补丁。详见[协调和恢复](../../design/execution.md)。
+
 ### 将工作移交至新尝试
 
 使用 snapshot 选项保存当前范围内的修改，包括未被忽略的新文件。请使用返回的快照摘要。恢复前，负责人须确认工作进程已停止并检查副作用。以下命令演示保存检查点以及之后的重启操作。

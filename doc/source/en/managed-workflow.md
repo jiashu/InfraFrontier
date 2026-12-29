@@ -89,6 +89,29 @@ Named agents leave uncommitted edits. At L2 and above the coordinator checks the
 
 The provider receives task and repository context. Worktrees share Git metadata and run with local user privileges. Keep credentials and independent review infrastructure outside the worker's reach. Restrict access to `.project/artifacts/runtimes/` because SDK history may contain sensitive source and tool output.
 
+### Coordinate multiple runtimes
+
+Merge these fields into the existing execution section of your private runtimes.yaml. Enable the named adapters separately and replace the task IDs with current baseline tasks.
+
+```yaml
+execution:
+  routes: {T01: native, T02: dsh}
+  max_parallel_tasks: 2
+  max_tasks_per_run: 4
+  checkpoint_seconds: 120
+```
+
+Optionally save reviewed guidance for a requirement revision before dispatch. Replace the file argument with a single dash to remove the note. Named workers may send this text to external services. Exclude secrets.
+
+```sh
+manage_project guidance FR-01 1 ./reviewed-note.txt
+"$IF" --root "$ROOT" coordinate plan
+"$IF" --root "$ROOT" coordinate run
+"$IF" --root "$ROOT" runtime diagnose T01
+```
+
+Plan previews the next batch. Run rechecks readiness and dispatches only mapped tasks. Failure or an owner handoff stops new claims. Independent verification and review remain required. The interval enables periodic snapshots for named local workers. Set it to zero to disable them. Inspect the saved digest and patch before recovery. See [coordination and recovery](../../design/execution.md).
+
 ### Carry work into a new attempt
 
 The snapshot option records the current scoped edits, including new non-ignored files. Use the returned snapshot digest. The owner must confirm the worker stopped and inspect its side effects before recovery. The following commands illustrate a saved checkpoint and a later restart.

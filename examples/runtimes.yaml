@@ -2,6 +2,10 @@
 # default_runtime: native
 execution:
   max_parallel_tasks: 2
+  # Set routes only for reviewed task IDs in the current project.
+  # routes: {T01: native, T02: dsh}
+  max_tasks_per_run: 2
+  checkpoint_seconds: 0
   max_model_calls: 40
   max_tool_calls: 100
   max_tokens: 64000

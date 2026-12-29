@@ -11,10 +11,10 @@ from runtimes import registry, supervisor
 from runtimes.base import TaskContext
 
 
-def call(root, *argv):
+def call(root, *argv, timeout=None):
     cli = [sys.executable, str(Path(__file__).resolve().parents[1]/"infrafrontier"),
            "--root", str(root), "--json"]
-    p = subprocess.run(cli + list(argv), capture_output=True, text=True)
+    p = subprocess.run(cli + list(argv), capture_output=True, text=True, timeout=timeout)
     require(p.returncode == 0, p.stderr.strip())
     return json.loads(p.stdout)
 
@@ -52,23 +52,38 @@ def runtime(root, args):
     raise ValueError("Use runtime list, doctor NAME, gpu-inventory NODE, inspect TASK, history TASK or diagnose TASK")
 
 
-def run(root, args, selected=None, stop=None):
+def checkpoint_interval(config):
+    seconds = config.get("execution",{}).get("checkpoint_seconds",0)
+    require(type(seconds) is int and seconds>=0,"Expected nonnegative checkpoint_seconds")
+    return seconds
+
+
+def run(root, args, selected=None, stop=None, prepared=None):
     root = root.resolve()
     task, worker, *command = args
     require(not (command and selected), "Choose either an executable or --runtime")
-    if command:
-        name, options = "subprocess", {}
+    if prepared is not None:
+        name = selected
+        options,interval,plan_id = prepared
+    elif command:
+        name, options, interval = "subprocess", {}, 0
     else:
-        name, options = registry.resolve(registry.config(root), selected)
+        config = registry.config(root)
+        interval = checkpoint_interval(config)
+        name, options = registry.resolve(config, selected)
     placement = []
     if name=="ssh":
         node = call(root,"status")["tasks"][task].get("node")
         require(node in options["hosts"],"No SSH host configured for this task")
         placement = [node]
+    if prepared is not None:
+        placement = [placement[0] if placement else "",plan_id]
     data = call(root, "dispatch", task, worker, *placement)
     lease = data["result"]
     row = data["tasks"][task]
     if not command:
+        row["owner_guidance"] = {k:v["note"] for k,v in data["guidance"].items()
+                                 if lease["inputs"].get(k)==v["revision"]}
         row["decisions_context"] = {key:data["decisions"][key]["resolution"] for key in row["decisions"]}
         row["dependency_revisions"] = {key:data["tasks"][key]["revision"] for key in row["deps"]}
     ctx = TaskContext(task, row, {k:data["trace"][k] for k in row["requirements"]})
@@ -77,7 +92,15 @@ def run(root, args, selected=None, stop=None):
     log = folder / (lease["id"] + ".jsonl")
     log.touch(mode=0o600, exist_ok=False)
     try:
-        result = supervisor.execute(root, ctx, name, options, command, log, stop)
+        def save_progress(remaining):
+            try:
+                info = call(root,"checkpoint",task,lease["id"],"Automatic progress","periodic",timeout=min(remaining,10))["result"]
+                if "snapshot" in info:
+                    supervisor.record(log,ctx,name,"snapshot",sha256=info["snapshot"]["sha256"])
+            except (ValueError,OSError,subprocess.TimeoutExpired):
+                supervisor.record(log,ctx,name,"snapshot_failed")
+        periodic = (interval,save_progress) if interval and name!="ssh" else None
+        result = supervisor.execute(root, ctx, name, options, command, log, stop, periodic)
         supervisor.record(log, ctx, name, "execution", **asdict(result))
         require(result.outcome == "completed", f"{name} {result.outcome} {result.reason}")
         note = "Worker finished. Log " + ("worker-"+lease["id"]+".log" if command else log.name)
@@ -94,34 +117,99 @@ def run(root, args, selected=None, stop=None):
         raise ValueError(f"{error}. Inspect {log} and task {task} before recovery") from error
 
 
+def coordinate(root, mode):
+    """Route an explicit subset of managed tasks through the normal dispatch gates."""
+    from .engineering import load, coordination_id
+    from .model import snapshot
+    require(mode in ("plan","run"),"Use coordinate plan or coordinate run")
+    config = registry.config(root)
+    limits = config.get("execution",{})
+    routes = limits.get("routes")
+    require(isinstance(routes,dict) and routes,"Configure execution.routes by task ID")
+    parallel = limits.get("max_parallel_tasks",2)
+    budget = limits.get("max_tasks_per_run",parallel)
+    require(all(type(n) is int and n>0 for n in (parallel,budget)),"Invalid coordination limits")
+    project = root/".project/project.yaml"
+    require(not project.parent.is_symlink() and not project.is_symlink(),"Expected local coordinator files")
+    initial = load(project)
+    require(initial.get("managed") and routes.keys()<=initial["tasks"].keys(),"Unknown or unmanaged route")
+    prepared = {}
+    for task,name in routes.items():
+        require(isinstance(name,str) and name,"Specify a named runtime for each task")
+        if name not in prepared:
+            prepared[name] = registry.resolve(config,name)[1]
+        node = initial["tasks"][task].get("node")
+        require((name=="ssh")==bool(node),"Runtime placement mismatch for "+task)
+        if node:
+            require(node in prepared[name]["hosts"],"Missing SSH alias for "+task)
+    interval = checkpoint_interval(config)
+
+    plan_id = coordination_id(initial)
+
+    def current():
+        state = load(project)
+        require(coordination_id(state)==plan_id,"Project inputs changed. Plan again.")
+        return snapshot(state,eligible=routes)
+
+    view = current()
+    plan = dict(parallel=parallel,budget=budget,routes=routes,
+                next=view["batch"][:min(parallel,budget)],
+                states={key:view["tasks"][key]["status"] for key in routes})
+    if mode=="plan":
+        return plan
+
+    def submit(pool,task,stop):
+        name = routes[task]
+        return pool.submit(run,root,[task,"agent-"+task],name,stop,(prepared[name],interval,plan_id))
+
+    results = drain(parallel,lambda:current()["batch"],submit,budget)
+    final = snapshot(load(project))
+    return dict(results=results,failed=any("error" in r for r in results.values()),
+                states={k:final["tasks"][k]["status"] for k in routes if k in final["tasks"]})
+
+
 def run_ready(root, selected):
     config = registry.config(root)
     name, _ = registry.resolve(config, selected)
     limit = config.get("execution", {}).get("max_parallel_tasks", 2)
     require(type(limit) is int and limit > 0, "Invalid max_parallel_tasks")
+
+    def batch():
+        view = call(root, "next", "remote" if name=="ssh" else "local")
+        require("trace" in view, "Managed project required")
+        return view["batch"]
+
+    return drain(limit,batch,lambda pool,task,stop:pool.submit(run,root,[task,"agent-"+task],name,stop))
+
+
+def drain(limit,batch,submit,budget=None):
     results = {}
     stop = Event()
     jobs = {}
+    halted = False
     with ThreadPoolExecutor(max_workers=limit) as pool:
         try:
             while True:
-                view = call(root, "next", "remote" if name=="ssh" else "local")
-                require("trace" in view, "Managed project required")
-                # A submitted future may not have acquired its lease yet.
                 busy = set(jobs.values()) | set(results)
-                eligible = [i for i in view["batch"] if i not in busy]
-                for task in eligible[:limit-len(jobs)]:
-                    job = pool.submit(run,root,[task,"agent-"+task],name,stop)
-                    jobs[job] = task
+                available = limit-len(jobs)
+                if budget is not None:
+                    available = min(available,budget-len(busy))
+                if available and not halted:
+                    eligible = [i for i in batch() if i not in busy]
+                    for task in eligible[:available]:
+                        jobs[submit(pool,task,stop)] = task
                 if not jobs:
                     break
                 done, _ = wait(jobs,return_when=FIRST_COMPLETED)
                 for job in done:
-                    results[jobs.pop(job)] = job.result()
-                if any("status" in result for result in results.values()):
-                    for job,task in jobs.items():
+                    task = jobs.pop(job)
+                    try:
                         results[task] = job.result()
-                    break
+                    except (ValueError,OSError) as error:
+                        if budget is None:
+                            raise
+                        results[task] = dict(error=str(error))
+                    halted |= "status" in results[task] or "error" in results[task]
         except KeyboardInterrupt:
             stop.set()
             raise ValueError("Batch interrupted. Inspect active leases before recovery.") from None

@@ -13,6 +13,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Project setup and skills | Local | One generic profile, eight subsystem profiles, six workflow outlines and nineteen shared skills. The transfer skill lives with its example. Bootstrap installs reviewed files in a target checkout. Workflow outlines guide the operator. |
 | Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
 | Worker execution and recovery | Local | Explicit programs, isolated Git worktrees, lease expiry, attempt budgets and checkpoints. An owner recovers abandoned work after inspecting side effects. |
+| Multi-runtime coordination | Local | [Task routes, owner guidance and periodic draft recovery](execution.md). [Coordination tests](../../tests/test_coordination.py) cover mixed adapters, budget limits, stale plans and interrupted work. |
 | Continuity and repair | Local | [Owner-approved snapshot replay](execution.md), per-completion queue refresh and opt-in native repair. [Continuity tests](../../tests/test_continuity.py) |
 | Remote workers | Partial | [SSH and node reservations](remote.md) tested over local transport with simulated device identifiers. Host isolation and real accelerators remain external. |
 | Agent runtimes | Partial | Native, DSH and Codex local workers with named selection, batch execution and inspection. [Scripted comparisons](runtimes.md) exercise integration. Live model quality and remote infrastructure remain unverified. |
@@ -26,7 +27,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 
 ## Verification record
 
-The v3.1 DSH-enabled run passed **79 tests**. The base installation passed 78 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The v3.2 DSH-enabled run passed **85 tests**. The base installation passed 83 and skipped two optional SDK cases. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
 The [full checkout rehearsal](operations.md) passed both scoped CPU contracts. A [matched benchmark](runtimes.md) passed 72 scripted trials. The NVIDIA inventory check used a simulated SSH worker and GPU query. Hosted execution of the new CI jobs remains unverified.
 

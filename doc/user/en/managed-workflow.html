@@ -58,6 +58,21 @@ manage_project enroll operator release &quot;$KEYS/operator&quot;
 <p>These commands illustrate separate operations. <code>run-ready</code> rechecks readiness as each slot opens. It stops claiming work on failure or L1 handoff and lets active workers finish. Choose a named runtime explicitly or set <code>default_runtime</code>. A command after <code>--</code> selects the original executable worker. Do not combine it with <code>--runtime</code>.</p>
 <p>Named agents leave uncommitted edits. At L2 and above the coordinator checks the paths, creates a local commit and submits it through the normal gates. L1 always leaves the edits to the owner. On failure inspect the recorded attempt and retained worktree before owner recovery. A fresh attempt has a new lease and session.</p>
 <p>The provider receives task and repository context. Worktrees share Git metadata and run with local user privileges. Keep credentials and independent review infrastructure outside the worker's reach. Restrict access to <code>.project/artifacts/runtimes/</code> because SDK history may contain sensitive source and tool output.</p>
+<h3>Coordinate multiple runtimes</h3>
+<p>Merge these fields into the existing execution section of your private runtimes.yaml. Enable the named adapters separately and replace the task IDs with current baseline tasks.</p>
+<pre><code class="language-yaml">execution:
+  routes: {T01: native, T02: dsh}
+  max_parallel_tasks: 2
+  max_tasks_per_run: 4
+  checkpoint_seconds: 120
+</code></pre>
+<p>Optionally save reviewed guidance for a requirement revision before dispatch. Replace the file argument with a single dash to remove the note. Named workers may send this text to external services. Exclude secrets.</p>
+<pre><code class="language-sh">manage_project guidance FR-01 1 ./reviewed-note.txt
+&quot;$IF&quot; --root &quot;$ROOT&quot; coordinate plan
+&quot;$IF&quot; --root &quot;$ROOT&quot; coordinate run
+&quot;$IF&quot; --root &quot;$ROOT&quot; runtime diagnose T01
+</code></pre>
+<p>Plan previews the next batch. Run rechecks readiness and dispatches only mapped tasks. Failure or an owner handoff stops new claims. Independent verification and review remain required. The interval enables periodic snapshots for named local workers. Set it to zero to disable them. Inspect the saved digest and patch before recovery. See <a href="../../design/execution.md">coordination and recovery</a>.</p>
 <h3>Carry work into a new attempt</h3>
 <p>The snapshot option records the current scoped edits, including new non-ignored files. Use the returned snapshot digest. The owner must confirm the worker stopped and inspect its side effects before recovery. The following commands illustrate a saved checkpoint and a later restart.</p>
 <pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; checkpoint T01 LEASE_ID &quot;partial implementation&quot; snapshot

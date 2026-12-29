@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -27,9 +27,12 @@ def main():
     if cmd=="remote-worker":
         from runtimes.remote import serve
         return serve(args)
-    if cmd in ("runtime","run-ready","scorecard","collect","run","protocol","workflow"):
+    if cmd in ("coordinate","runtime","run-ready","scorecard","collect","run","protocol","workflow"):
         from pm import worker
-        if cmd=="scorecard":
+        if cmd=="coordinate":
+            require(len(args)==1,"Use coordinate plan or coordinate run")
+            result=worker.coordinate(a.root,args[0])
+        elif cmd=="scorecard":
             from pm.scorecard import compare
             result=compare(eng.load(args[0]))
         elif cmd=="collect":
@@ -48,6 +51,8 @@ def main():
         else:
             result=eng.load(eng.HOME/"workflows"/(eng.identifier(args[0])+".yaml"))
         print(json.dumps(result,indent=2,ensure_ascii=False) if a.json else yaml.safe_dump(result,allow_unicode=True))
+        if cmd=="coordinate" and result.get("failed"):
+            sys.exit(2)
         return
     if cmd in ("github-sync","github-pr","github-runs","github-workflows"):
         from pm import github
@@ -108,6 +113,9 @@ def main():
         authorized=eng.owner(p,a.owner_key)
         if cmd in eng.COMMANDS:
             result=eng.control(a.root,p,cmd,args,authorized,a.actor_key,github_report)
+            if cmd=="checkpoint" and result.get("unchanged"):
+                print(json.dumps(dict(result=result)) if a.json else yaml.safe_dump(result))
+                return
             if cmd not in ("trace","architecture"):
                 p["events"].append(dict(at=now(),action=cmd,id=args[0] if args else "generic",detail=result))
                 changed=True
@@ -138,14 +146,14 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("integrate","release","rollback","close","enroll"):
+        if changed and cmd not in ("integrate","release","rollback","close","enroll","guidance"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):
             placement = args==["remote"]
         s=snapshot(p,remote=placement)
         if p.get("managed"):
-            s.update(trace=eng.trace(p),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))
+            s.update(trace=eng.trace(p),guidance=p.get("guidance",{}),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))
         if result is not None:
             s["result"]=result
         if changed:

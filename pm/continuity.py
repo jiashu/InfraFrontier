@@ -50,13 +50,18 @@ def snapshot_patch(directory, base, p, task):
         return paths, patch
 
 
-def capture(root,p,t):
+def capture(root,p,t,periodic=False):
     lease = t["lease"]
     directory = Path(lease["path"])
     paths, patch = snapshot_patch(directory,lease["input_commit"],p,t)
+    sha = digest(patch)
+    if periodic:
+        previous = t.get("checkpoint",{}).get("snapshot")
+        if not paths or (previous and previous["source_lease"]==lease["id"] and previous["sha256"]==sha):
+            return None
     record = dict(at=now(), source_lease=lease["id"], attempt=t["attempt"],
                   inputs=fingerprint(p,t), input_tree=git(root,"rev-parse",lease["input_commit"]+"^{tree}"),
-                  paths=paths, sha256=digest(patch))
+                  paths=paths, sha256=sha)
     folder = root/".project/artifacts/handoffs"
     folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=folder,delete=False) as stream:

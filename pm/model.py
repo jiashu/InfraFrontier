@@ -50,7 +50,7 @@ def validate(p):
     except CycleError as exc:
         raise ValueError(f"Dependency cycle {exc.args[1]}") from exc
 
-def snapshot(p, remote=None):
+def snapshot(p, remote=None, eligible=None):
     order = validate(p)
     tasks, ms = p["tasks"], p["milestones"]
     remaining = dict(p["capacity"])
@@ -138,6 +138,8 @@ def snapshot(p, remote=None):
                       -rows[i]["unlocks"],rows[i]["waiting"],i))
     free, running, batch = remaining.copy(), active.copy(), []
     for i in queue:
+        if eligible is not None and i not in eligible:
+            continue
         r = rows[i]
         if remote is not None and ("node" in r)!=remote:
             continue
