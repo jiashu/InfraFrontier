@@ -42,3 +42,13 @@ The runner fetches a shallow copy of each committed tree into a private temporar
 The [recorded run](../../evaluations/onboarding-summary.json) covers 625 PyPTO entries and 604 Simpler entries. All 512 alignment probes and 16 serializer cases passed through simulated review, rollback, fresh integration and closure. Submodules were left uninitialized. The run covers scoped CPU contracts only. Production adoption still requires project builds, independent upstream tests, physical hardware checks where applicable and deployment controls.
 
 The [validation workflow](../../.github/workflows/validate.yml) exercises an isolated Git fixture, checks the reference project's health and release evidence, and runs a separate native and DSH smoke test with local model fixtures. It requires no provider or deployment credentials.
+
+## Offline project control in v3.4
+
+The dashboard command generates a private HTML snapshot at `.project/reports/index.html`. Open the file locally. The Dependencies tab shows the task graph and can isolate upstream and downstream work or the union of milestone critical paths. Fit to width provides a compact overview. Return to normal scale to read dense graphs.
+
+For managed projects, explicitly generating the dashboard also evaluates coordinator health, local release readiness and [current-cycle runtime measurements](improvement.md). These checks read logs and evidence while the coordinator lock is held. Ordinary state changes regenerate a lighter page to keep dispatch responsive. Run dashboard again and reload the file for updated metrics. Existing browser tabs retain their previous snapshot. Treat reports as private because they include task descriptions, worktree paths, history and checkpoint metadata.
+
+The Recovery tab prepares a JSON request offline. The browser never needs a key. For a running lease, independently verify the worker has stopped and inspect local and remote side effects. Prepare a recovery request, inspect the downloaded file and supply it to the owner CLI. A successful recovery pauses the task. Refresh the page from a new dashboard command. A paused task with a saved patch and remaining attempts can prepare a separate handoff request after patch review. Approval queues the patch for the next dispatch.
+
+The [request validator](../../pm/dashboard.py) matches the current state file digest, task, lease, action and applicable snapshot digest under the project lock. Any state change requires a new request. Recovery notes can be edited and must be reviewed by the owner. File matching grants no authority. Normal owner, snapshot and scope checks still apply. A successful request neither stops an external process nor starts a new worker.

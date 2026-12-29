@@ -163,6 +163,23 @@ manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty in
 
 [GitHub 集成](../../design/github.md)为可选功能。议题同步只产生提案。基线配置了 GitHub 策略的项目需要 CI 角色提供匹配的 Actions 运行记录和独立证据清单。
 
+## 离线仪表盘
+
+生成仪表盘并打开命令输出的 HTML 文件。Dependencies 可聚焦单个任务或显示里程碑关键路径。Performance 可比较当前周期的验收率、执行耗时、从分派到验收的耗时和令牌用量。更新后重新运行此命令。
+
+```sh
+"$IF" --root "$ROOT" dashboard
+```
+
+在 Recovery 中准备请求之前，请确认工作进程已停止并检查其副作用。下载 JSON 文件，核对任务、租约、操作和备注，将 REQUEST_FILE 设为文件路径。请勿在浏览器中输入密钥。
+
+```sh
+manage_project apply-recovery "$REQUEST_FILE"
+"$IF" --root "$ROOT" dashboard
+```
+
+重新加载生成的页面。恢复操作会将任务暂停。若要复用已保存的草稿，请检查补丁后使用新的移交请求重复上述步骤。过期的请求需要重新生成。详见[离线操作指南](../../design/operations.md)。
+
 ## 运行检查
 
 使用 health 检查协调器故障，使用 metrics 导出 Prometheus 指标。集成后运行 release-check 核验本地证据。检查未通过时退出码为 2。发布授权和实际部署须分别执行。权限设置和恢复步骤见[运维指南](../../design/operations.md)。

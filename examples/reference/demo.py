@@ -67,6 +67,7 @@ subprocess.run(["git","commit","-qm","Independent copy"],check=True)"""
     observed=cli("performance")["overall"]
     if observed["outcomes"]!={"accepted":1} or observed["submitted"]!=1:
         raise ValueError("Reference performance record differs from the release")
+    cli("dashboard")
     print(repo/".project/reports/index.html")
 
 

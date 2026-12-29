@@ -75,6 +75,7 @@ def render(root,s):
             tasks={k:dict(revision=t["revision"],checks=t["evidence"],requirements=t["requirements"],
                          reviewer=t["reviewer"],status=t["status"]) for k,t in s["tasks"].items()}),indent=2,ensure_ascii=False))
     template=Path(__file__).with_name("board.html").read_text()
+    template=template.replace("__CONTROLS__",Path(__file__).with_name("board.js").read_text())
     save(out/"index.html",template.replace("__SNAPSHOT__",json.dumps(s,ensure_ascii=False).replace("<",r"\u003c")))
     for k in KINDS:
         md=report(s,k)

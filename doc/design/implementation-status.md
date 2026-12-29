@@ -9,6 +9,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 | Capability | Status | Evidence and limits |
 |---|---|---|
 | Project planning and reporting | Local | Milestones, iteration budgets, priority inheritance, resource checks, Kanban and five reports. [Planning tests](../../tests/test_harness.py) |
+| Offline dashboard | Local | [Graph navigation, runtime comparisons and owner-reviewed recovery](operations.md). Browser and coordinator tests cover request preparation and stale lease rejection. |
 | Multi-project view | Local | Portfolio links to local dashboards. Concurrent claims coordinate within one shared project directory. [Adapter tests](../../tests/test_adapters.py) |
 | Project setup and skills | Local | One generic profile, eight subsystem profiles, six workflow outlines and nineteen shared skills. The transfer skill lives with its example. Bootstrap installs reviewed files in a target checkout. Workflow outlines guide the operator. |
 | Requirements and changes | Local | Versioned requirements, decisions, affected-task holds and bidirectional trace records. [Managed tests](../../tests/test_engineering.py) |
@@ -28,7 +29,7 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 
 ## Verification record
 
-The v3.3 DSH-enabled run passed **90 tests**. The base installation passed 88 and skipped two optional SDK cases. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The v3.4 DSH-enabled run passed **93 tests**. The base installation passed 91 and skipped two optional SDK cases. Both used Chrome for [dashboard interaction tests](../../tests/test_dashboard.py). Set IF_BROWSER to a Chrome executable to enable that test. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 
 The [full checkout rehearsal](operations.md) passed both scoped CPU contracts. A [matched benchmark](runtimes.md) passed 72 scripted trials. The NVIDIA inventory check used a simulated SSH worker and GPU query. Hosted execution of the new CI jobs remains unverified.
 

@@ -16,6 +16,8 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
 
+Open the [interactive dependency graph](examples/transfer/reports/index.html#dependencies) for a simulated project. For managed projects, run `./infrafrontier --root PROJECT dashboard` and open the printed file to compare runtimes, inspect local release readiness and prepare owner-reviewed recovery requests.
+
 For v3.3, see [task decomposition, guidance transfer and adaptive runtime selection](doc/design/improvement.md).
 
 For v3.2, see [coordinating named workers](doc/design/execution.md), [runtime settings](examples/runtimes.yaml) and the [managed workflow](doc/user/en/managed-workflow.html).

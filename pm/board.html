@@ -16,6 +16,36 @@ select{display:block;max-width:200px}button[aria-pressed=true]{background:#106a6
 .lane.Blocked details{border-left-color:#cf663b}.lane.Done details,.lane.Ready details{border-left-color:#118477}
 summary{cursor:pointer;font-weight:600}em{display:inline-block;font:600 11px system-ui;color:#0c6164;background:#e3f4f2;padding:2px 6px;border-radius:4px}
 p{margin:6px 0}.warning{color:#a64221}a{color:#08736c}article{margin-bottom:10px}details+details{margin-top:8px}
+
+body{font-variant-numeric:tabular-nums}
+header{background:linear-gradient(110deg,#102e43,#104b58);padding:24px max(4vw,20px) 42px}
+main{max-width:1660px;margin:auto;padding-inline:max(4vw,16px)}
+#stats{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:-22px}
+#stats section{box-shadow:0 3px 12px #1834490a}
+nav{gap:4px;border-bottom:1px solid #c8d8df;padding-bottom:12px}
+nav button{background:transparent;border-color:transparent;padding:7px 10px;font-weight:550}
+button:hover{border-color:#087e79}
+.tools,.pulse,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+.pulse{justify-content:space-between;border-left:4px solid #10867e}
+.hint{color:#53697b;margin:16px 0}
+.map{overflow:auto;max-height:64vh;background:radial-gradient(#d5e3ea 1px,transparent 1px) 0 0/18px 18px,#fafdff;border:1px solid #c8d8df;border-radius:12px}
+#canvas{position:relative;min-width:100%}
+.node{position:absolute;width:202px;height:92px;text-align:left;border-left:4px solid #7897af;box-shadow:0 3px 8px #1834490d;overflow:hidden;font-size:12px;overflow-wrap:anywhere}
+.node span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;margin-top:5px}
+.node.Done,.node.Ready{border-left-color:#07927d}.node.Blocked,.node.Paused{border-left-color:#db7241}.node.Running{border-left-color:#2666e5}
+#inspector,#byRuntime,#cases section{margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(65px,1fr) 5fr minmax(96px,1fr)}
+.bar div{height:13px;background:#e6edf1;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#14827c;border-radius:8px}
+.bar span{text-align:right}
+#metric,#focus{max-width:min(80vw,400px)}
+form{max-width:680px;margin-top:14px}
+textarea{display:block;font:14px system-ui;width:100%;padding:10px;min-height:76px;margin:5px 0 10px;border-radius:7px;border:1px solid #bacbd4}
+pre,code{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#edf3f6;padding:12px}
+:focus-visible{outline:3px solid #2774bc;outline-offset:2px}
+@media(max-width:960px){#stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#stats section{padding:10px}nav{flex-wrap:nowrap;overflow:auto}.tools button{flex:auto}.bar{gap:6px;font-size:12px}#board{max-width:100%}}
 </style>
 <header><b>InfraFrontier &nbsp; / &nbsp; PROJECT CONTROL</b><h1 id="name"></h1><small id="stamp"></small></header>
 <main><div class="grid" id="stats"></div><nav></nav><div id="view"></div></main>
@@ -43,7 +73,6 @@ const views={
  Overview:()=>roadmap()+'<h2>Iteration · '+esc(p.iteration.id)+'</h2><section>'+p.iteration.done+'/'+p.iteration.tasks.length+' accepted · '+(p.iteration.planned??'?')+'/'+esc(p.iteration.hours)+'h planned · '+list(p.iteration.tasks)+'</section>'+'<h2>Next allocation</h2><div class="grid">'+(p.batch.map(i=>'<section>'+card(p.tasks[i])+'</section>').join('')||'No ready work')+'</div><h2>Risks and blockers</h2>'+Object.values(p.risks).map(v=>'<p>'+esc(v)+'</p>').join('')+blocked.map(t=>'<p>'+esc(t.id)+' · '+list(t.reasons)+'</p>').join(''),
  Kanban:()=>'<div id="filters"></div><small id="count"></small><div id="board"></div>',
  Roadmap:()=>roadmap()+'<h2>Scope</h2>Baseline '+list(p.baseline)+'<p>Added after commitment '+list(tasks.filter(t=>p.milestones[t.milestone].committed&&!p.baseline.includes(t.id)).map(t=>t.id))+'</p>',
- Dependencies:()=>tasks.map(t=>'<article><b>'+esc(t.id)+'</b> ← '+list(t.deps)+' · '+t.unlocks+' downstream · '+list(t.reasons)+'</article>').join(''),
  Resources:()=>'<section>Capacity '+pairs(p.capacity)+'<p>Free '+pairs(p.free)+'</p></section>'+tasks.filter(t=>t.status==='Running').map(card).join(''),
  Decisions:()=>decisions.map(([k,d])=>'<section><b>'+list([k,d.question])+'</b><p>'+list([d.owner,d.due,d.resolution||'Open'])+'</p>Gates '+list(tasks.filter(t=>t.decisions.includes(k)).map(t=>t.id))+'</section>').join(''),
  Quality:()=>tasks.map(t=>'<article>'+esc(t.id)+' · Missing '+list(t.checks.filter(k=>!t.evidence[k]))+card(t)+'</article>').join(''),
@@ -55,6 +84,7 @@ if(p.trace){
  views.Workers=()=>tasks.filter(t=>t.lease).map(t=>'<section><em>'+list([t.id,t.status,t.risk,t.autonomy])+'</em> '+esc(t.worker)+'<p>Attempt '+esc(t.attempt)+' / '+esc(t.budget.attempts)+' · Lease ends '+esc(t.lease.expires)+'</p><p>'+esc(t.lease.path)+'</p><p>Checkpoint · '+esc(t.checkpoint?.note||'None')+'</p></section>').join('');
  views.Releases=()=>'<section>Integrated revision · '+esc(p.integration?.revision||'Pending')+'</section>'+Object.entries(p.releases).map(([k,r])=>'<section><em>'+list([k,r.status])+'</em> '+esc(r.plan.revision)+'<p>Monitor · '+esc(r.plan.monitor)+'</p><p>Stop · '+esc(r.plan.stop)+'</p>Rollback · '+esc(r.plan.rollback)+'</section>').join('');
 }
+__CONTROLS__
 function board(){
  const filters=['milestone','epic','component','owner','priority','high','status','blocker'];
  const field=(t,k)=>k==='blocker'?t.reasons.map(s=>s.split(' ')[0]):[String(t[k])];
@@ -73,10 +103,22 @@ function show(k){
  document.querySelector('nav').innerHTML=Object.keys(views).map(v=>'<button aria-pressed="'+(k===v)+'">'+v+'</button>').join('');
  $('view').innerHTML=views[k]()||'No records';
  if(k==='Kanban')board();
+ if(k==='Dependencies')graph();
+ if(k==='Recovery')recovery();
+ if(k==='Performance'&&$('metric')){$('metric').onchange=charts;charts()}
+ document.querySelector('nav [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+
 }
-document.querySelector('nav').onclick=e=>{if(e.target.tagName==='BUTTON')show(e.target.textContent)};
+function navigate(k){
+ if(location.hash==='#'+k.toLowerCase())show(k);
+ else location.hash=k.toLowerCase();
+}
+document.querySelector('nav').onclick=e=>{if(e.target.tagName==='BUTTON')navigate(e.target.textContent)};
+$('view').onclick=e=>{if(e.target.dataset.view)navigate(e.target.dataset.view)};
+function fromHash(){show(Object.keys(views).find(k=>k.toLowerCase()===location.hash.slice(1))||'Overview')}
+window.addEventListener('hashchange',fromHash);
 const links=document.createElement('p');
 links.innerHTML=['daily','weekly','milestone','management','engineering'].map(k=>'<a href="'+k+'.html">'+k+' report</a>').join(' &nbsp; / &nbsp; ');
 document.querySelector('main').append(links);
-show(Object.keys(views).find(k=>k.toLowerCase()===location.hash.slice(1))||'Overview');
+fromHash();
 </script></html>

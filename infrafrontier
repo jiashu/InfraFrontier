@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -129,6 +129,9 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="apply-recovery":
+            from pm.dashboard import recovery
+            cmd,args=recovery(p,path,args,authorized)
         if cmd in eng.COMMANDS:
             result=eng.control(a.root,p,cmd,args,authorized,a.actor_key,github_report)
             if cmd=="checkpoint" and result.get("unchanged"):
@@ -178,11 +181,19 @@ def main():
             json.dumps(s,allow_nan=False)
             save(path,yaml.safe_dump(p,sort_keys=False,allow_unicode=True))
         git=subprocess.run(["git","-C",str(a.root),"rev-parse","--short","HEAD"],capture_output=True,text=True)
-        s["source"]=(git.stdout.strip() or "local")+" / "+hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        state_hash=hashlib.sha256(path.read_bytes()).hexdigest()
+        s["source"]=(git.stdout.strip() or "local")+" / "+state_hash[:12]
+        if cmd=="dashboard" and p.get("managed"):
+            from pm.dashboard import enrich
+            enrich(a.root,p,s,state_hash,True)
         if cmd=="report":
             require(args and args[0] in KINDS,"Choose "+", ".join(KINDS))
         if changed or cmd in ("dashboard","report","replan"):
-            render(root,s)
+            page = {k:v for k,v in s.items() if k not in ("guidance","result")}
+            if p.get("managed") and "recovery" not in page:
+                from pm.dashboard import enrich
+                enrich(a.root,p,page,state_hash,False)
+            render(root,page)
         if cmd=="claim":
             s["claimed"]=chosen
         if a.json:

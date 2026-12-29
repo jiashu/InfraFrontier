@@ -11,6 +11,10 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install -r requirements.txt
       - run: make test
+      - name: Exercise offline dashboard controls
+        run: |
+          command -v google-chrome
+          IF_BROWSER=google-chrome python3 -m unittest tests.test_dashboard.Dashboard.test_browser
       - run: python3 -m pip install mistune==3.2.0
       - run: python3 doc/build.py --check
       - name: Verify managed release evidence

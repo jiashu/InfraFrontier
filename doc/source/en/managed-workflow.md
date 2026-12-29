@@ -163,6 +163,23 @@ For [SSH workers](../../design/remote.md), declare nodes in the approved baselin
 
 [GitHub integration](../../design/github.md) is optional. Issue synchronization produces proposals only. A project with a GitHub baseline policy requires the CI actor to submit both matching Actions runs and the independent evidence manifest.
 
+## Offline dashboard
+
+Generate the dashboard and open the printed HTML path. Dependencies lets you focus a task or show milestone critical paths. Performance compares current-cycle acceptance, execution time, time to acceptance and token usage. Refresh with this command after updates.
+
+```sh
+"$IF" --root "$ROOT" dashboard
+```
+
+In Recovery, confirm the worker stopped and inspect its side effects before preparing a request. Download the JSON, review its task, lease, action and note, then set REQUEST_FILE to its path. Keep keys outside the browser.
+
+```sh
+manage_project apply-recovery "$REQUEST_FILE"
+"$IF" --root "$ROOT" dashboard
+```
+
+Reload the regenerated page. Recovery pauses the task. To reuse a saved draft, inspect the patch and repeat the procedure with a new handoff request. A stale request requires a fresh snapshot. See [offline controls](../../design/operations.md).
+
 ## Operational checks
 
 Run health to inspect coordinator faults. Metrics exports Prometheus gauges. Run release-check after integration to verify local evidence. A failed check exits with code 2. Authorization and deployment are separate steps. See the [operations guide](../../design/operations.md) for permissions and recovery.

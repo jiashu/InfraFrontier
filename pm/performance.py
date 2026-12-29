@@ -103,7 +103,10 @@ def summary(rows):
 
 
 def report(root,project):
-    rows = attempts(root,project)
+    return summary_by_runtime(attempts(root,project))
+
+
+def summary_by_runtime(rows):
     groups = defaultdict(list)
     for row in rows:
         groups[row["runtime"]].append(row)
