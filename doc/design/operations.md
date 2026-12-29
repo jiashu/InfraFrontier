@@ -28,3 +28,17 @@ Quiesce workers before backup. Preserve the coordinator directory, evidence arch
 Run `python3 -m evaluations.rehearsal PY_PTO_CHECKOUT SIMPLER_CHECKOUT` from the harness root with trusted checkouts at the [recorded revisions](../../evaluations/rehearsal-summary.json). The program executes one copied module from each HEAD in temporary repositories with deterministic workers and simulated roles.
 
 PyPTO alignment failures fell from 113 of 512 to zero. The Simpler exercise added a JSON serializer and checked nested causes for 16 exception classes. Its initial failures represent an absent feature. Both runs exercised review, integration, simulated rollback, invalidation, new evidence and closure. Full upstream suites, live models, remote hardware and deployment remain outside this rehearsal.
+
+## Full checkout rehearsal in v3.1
+
+Run the following from InfraFrontier with trusted local checkouts. It executes code from each committed HEAD. Local edits stay outside the rehearsal.
+
+```sh
+python3 -m evaluations.onboarding "$PYPTO" "$SIMPLER"
+```
+
+The runner fetches a shallow copy of each committed tree into a private temporary repository. It rejects pre-existing coordinator state and engineering inputs, checks that bootstrap preserves tracked files, and confines each change to one new Python module. The PyPTO helper normalizes unaligned columns without modifying the protected upstream test generator. The Simpler serializer exercises nested error causes. The probes invoke these helpers directly.
+
+The [recorded run](../../evaluations/onboarding-summary.json) covers 625 PyPTO entries and 604 Simpler entries. All 512 alignment probes and 16 serializer cases passed through simulated review, rollback, fresh integration and closure. Submodules were left uninitialized. The run covers scoped CPU contracts only. Production adoption still requires project builds, independent upstream tests, physical hardware checks where applicable and deployment controls.
+
+The [validation workflow](../../.github/workflows/validate.yml) exercises an isolated Git fixture, checks the reference project's health and release evidence, and runs a separate native and DSH smoke test with local model fixtures. It requires no provider or deployment credentials.

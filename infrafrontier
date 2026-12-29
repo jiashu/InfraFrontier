@@ -26,7 +26,7 @@ def main():
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
     if cmd=="remote-worker":
         from runtimes.remote import serve
-        return serve()
+        return serve(args)
     if cmd in ("runtime","run-ready","scorecard","collect","run","protocol","workflow"):
         from pm import worker
         if cmd=="scorecard":

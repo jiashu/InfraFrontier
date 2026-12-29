@@ -121,6 +121,12 @@ Run health to inspect coordinator faults. Metrics exports Prometheus gauges. Run
 "$IF" --root "$ROOT" release-check
 ```
 
+For a configured NVIDIA worker, check the [remote inventory](../../design/remote.md) before dispatch. Replace lab with the baseline node. The check leaves the task queue unchanged.
+
+```sh
+"$IF" --root "$ROOT" runtime gpu-inventory lab
+```
+
 ## Independent evidence
 
 Use `runtime diagnose TASK` to compare the active lease, worktree and latest events before recovery. It cannot confirm that a process stopped.

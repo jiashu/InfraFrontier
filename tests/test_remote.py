@@ -51,15 +51,27 @@ path.write_text('device = '+os.environ['CUDA_VISIBLE_DEVICES'])
         ssh = self.tmp/"ssh"
         ssh.write_text(f"""#!{sys.executable}
 import sys,os
-assert sys.argv[-3:]==['test-host','infrafrontier','remote-worker']
+extra = sys.argv[-1:] if sys.argv[-1]=='inventory' else []
+assert sys.argv[-3-len(extra):][:3]==['test-host','infrafrontier','remote-worker']
 assert '-oStrictHostKeyChecking=yes' in sys.argv
 os.environ['HOME']={str(self.remote)!r}
-os.execv(sys.executable,[sys.executable,{str(test_engineering.BASE/'infrafrontier')!r},'remote-worker'])
+os.execv(sys.executable,[sys.executable,{str(test_engineering.BASE/'infrafrontier')!r},'remote-worker']+extra)
 """)
         ssh.chmod(0o700)
         env = patch.dict(os.environ, PATH=str(self.tmp)+os.pathsep+os.environ["PATH"],IF_USER_SECRET="private")
         env.start()
         self.addCleanup(env.stop)
+
+    def test_inventory(self):
+        gpu = self.tmp/"nvidia-smi"
+        gpu.write_text("#!/bin/sh\necho '2, GPU-abcd'\necho '3, GPU-1234'\n")
+        gpu.chmod(0o700)
+        report = self.cli("runtime","gpu-inventory","builder")
+        self.assertEqual(report["devices"],["2","3"])
+        self.assertEqual(self.cli("status")["tasks"]["T01"]["status"],"Ready")
+        settings = self.remote/".config/infrafrontier/worker.yaml"
+        settings.write_text(yaml.safe_dump(dict(self.config,slots=1)))
+        self.assertIn("differs",self.cli("runtime","gpu-inventory","builder",fail=True))
 
     def test_baseline(self):
         data = load(test_engineering.EX/"baseline.yaml")

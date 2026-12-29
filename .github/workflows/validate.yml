@@ -13,3 +13,18 @@ jobs:
       - run: make test
       - run: python3 -m pip install mistune==3.2.0
       - run: python3 doc/build.py --check
+      - name: Verify managed release evidence
+        run: |
+          python3 examples/reference/demo.py "$RUNNER_TEMP/rehearsal"
+          ./infrafrontier --root "$RUNNER_TEMP/rehearsal/project" health
+          ./infrafrontier --root "$RUNNER_TEMP/rehearsal/project" release-check
+  runtime-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r requirements.txt -r requirements-dsh.txt
+      - name: Exercise native and DSH with loopback fixtures
+        run: python3 -m evaluations.pilot "$RUNNER_TEMP/pair" --matched-pair --case alignment --repeats 1

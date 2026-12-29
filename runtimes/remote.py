@@ -129,8 +129,45 @@ def execute_worker(request, config, state):
         return dict(version=1,lease=lease,changes=changes)
 
 
-def serve():
+def inventory(config):
+    """Read NVIDIA inventory without accepting a command or transferring a workspace."""
+    result = subprocess.run(["nvidia-smi","--query-gpu=index,uuid","--format=csv,noheader,nounits"],
+                            capture_output=True,text=True,timeout=10,check=False)
+    require(result.returncode==0,"GPU query failed")
+    by_id = {}
+    for line in result.stdout.splitlines():
+        index,uuid = map(str.strip,line.split(","))
+        require(index.isdecimal() and re.fullmatch(r"GPU-[0-9a-fA-F-]+",uuid)
+                and index not in by_id and uuid not in by_id,"Invalid GPU inventory")
+        by_id[index] = by_id[uuid] = uuid
+    devices = device_ids(config["devices"])
+    require(devices and all(key in by_id for key in devices),"Configured GPU missing")
+    require(len({by_id[key] for key in devices})==len(devices),"Duplicate physical GPU")
+    return dict(version=1,node=config["node"],slots=config["slots"],devices=devices)
+
+
+def ssh_command(host):
+    return ["ssh","-T","-oBatchMode=yes","-oStrictHostKeyChecking=yes","-oForwardAgent=no",
+            "-oClearAllForwardings=yes","-oConnectTimeout=15",host,"infrafrontier","remote-worker"]
+
+
+def probe(host,node,expected):
+    result = subprocess.run(ssh_command(host)+["inventory"],stdin=subprocess.DEVNULL,
+                            capture_output=True,text=True,timeout=30)
+    require(result.returncode==0,"Remote GPU query failed")
+    report = json.loads(result.stdout)
+    require(report["version"]==1 and report["node"]==node and report["slots"]==expected["slots"]
+            and report["devices"] and device_ids(report["devices"])==expected.get("devices"),
+            "Remote inventory differs from baseline")
+    return dict(node=node,slots=report["slots"],devices=report["devices"],inventory="verified")
+
+
+def serve(args=()):
     config = load(Path.home()/".config/infrafrontier/worker.yaml")
+    if args==["inventory"]:
+        print(json.dumps(inventory(config)))
+        return
+    require(not args,"Unexpected worker arguments")
     data = sys.stdin.buffer.read(2*LIMIT+1)
     require(len(data)<=2*LIMIT,"Oversized remote request")
     result = execute_worker(json.loads(data),config,Path.home()/".local/state/infrafrontier")
@@ -154,8 +191,7 @@ class SSH(Adapter):
         emit("remote",node=lease["node"],slot=lease["slot"],devices=lease["devices"])
         assignment = dict(id=context.task_id,paths=task["paths"],prompt=context.prompt())
         payload = dict(version=1,lease=lease,assignment=assignment,files=checkout(context.workspace))
-        cmd = ["ssh","-T","-oBatchMode=yes","-oStrictHostKeyChecking=yes","-oForwardAgent=no",
-               "-oClearAllForwardings=yes","-oConnectTimeout=15",host,"infrafrontier","remote-worker"]
+        cmd = ssh_command(host)
         with tempfile.TemporaryFile() as out:
             proc = subprocess.run(cmd,input=json.dumps(payload).encode(),stdout=out,stderr=subprocess.DEVNULL)
             if proc.returncode:

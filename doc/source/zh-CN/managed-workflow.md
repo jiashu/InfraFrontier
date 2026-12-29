@@ -121,6 +121,12 @@ manage_project handoff T01 LEASE_ID "preserve copy semantics and handle empty in
 "$IF" --root "$ROOT" release-check
 ```
 
+如果已配置 NVIDIA 工作节点，请在调度前核对[远程设备清单](../../design/remote.md)。将 lab 替换为基线中的节点名。检查不会改变任务队列。
+
+```sh
+"$IF" --root "$ROOT" runtime gpu-inventory lab
+```
+
 ## 独立验证证据
 
 恢复前可用 `runtime diagnose TASK` 对照当前租约、工作树和最近事件。该命令无法确认进程是否停止。

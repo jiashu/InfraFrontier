@@ -20,6 +20,14 @@ def call(root, *argv):
 
 
 def runtime(root, args):
+    if len(args)==2 and args[0]=="gpu-inventory":
+        from pm.engineering import load
+        from runtimes.remote import probe
+        node = args[1]
+        expected = load(root/".project/project.yaml").get("nodes",{}).get(node)
+        require(expected and expected.get("devices"),"Select a baseline node with GPUs")
+        _,options = registry.resolve(registry.config(root),"ssh")
+        return probe(options["hosts"][node],node,expected)
     if args == ["list"]:
         return {name:list(adapter.capabilities) for name,adapter in registry.ADAPTERS.items()}
     if len(args) == 2 and args[0] == "doctor":
@@ -41,7 +49,7 @@ def runtime(root, args):
                    if event.get("id")==args[1] and event["action"] in actions]
         return dict(task=args[1], attempts=task.get("attempt",0),
                     pending=task.get("pending_handoff"), events=history)
-    raise ValueError("Use runtime list, doctor NAME, inspect TASK, history TASK or diagnose TASK")
+    raise ValueError("Use runtime list, doctor NAME, gpu-inventory NODE, inspect TASK, history TASK or diagnose TASK")
 
 
 def run(root, args, selected=None, stop=None):

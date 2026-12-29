@@ -26,7 +26,9 @@ This snapshot describes the local implementation accompanying [design guide 1.8]
 
 ## Verification record
 
-The v3.0 DSH-enabled run passed **75 tests**. The base installation passed 74 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+The v3.1 DSH-enabled run passed **79 tests**. The base installation passed 78 and skipped the optional SDK case. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
+
+The [full checkout rehearsal](operations.md) passed both scoped CPU contracts. A [matched benchmark](runtimes.md) passed 72 scripted trials. The NVIDIA inventory check used a simulated SSH worker and GPU query. Hosted execution of the new CI jobs remains unverified.
 
 The [two-module rehearsal](operations.md) repeated both release cycles with simulated rollback and fresh integration evidence.
 

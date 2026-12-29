@@ -76,6 +76,9 @@ manage_project handoff T01 LEASE_ID &quot;preserve copy semantics and handle emp
 &quot;$IF&quot; --root &quot;$ROOT&quot; metrics
 &quot;$IF&quot; --root &quot;$ROOT&quot; release-check
 </code></pre>
+<p>如果已配置 NVIDIA 工作节点，请在调度前核对<a href="../../design/remote.md">远程设备清单</a>。将 lab 替换为基线中的节点名。检查不会改变任务队列。</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; runtime gpu-inventory lab
+</code></pre>
 </section><section id="independent-evidence"><h2>独立验证证据</h2><p>恢复前可用 <code>runtime diagnose TASK</code> 对照当前租约、工作树和最近事件。该命令无法确认进程是否停止。</p>
 <p>使用<a href="../../design/domain-checks.md">领域检查</a>时，请在已批准的需求中为检查项指定验证规则，并在采集计划中使用同一规则。检查程序只输出一个 JSON 对象，协调器在签认结果时会再次验证。</p>
 <p>使用干净的仓库副本，将审核过的检查计划放在副本之外。下面以 CI 契约检查为例，请按项目实际情况替换检查名、环境、版本和命令。运行 <code>collect CHECKOUT PLAN OUTPUT</code> 执行参数数组中的命令、保留日志并生成新清单。检查失败时必须返回非零退出码。退出码为零时，执行器无法判断测试是否被跳过。检查计划属于可信的可执行输入，切勿直接执行来自工作进程或议题的计划。</p>

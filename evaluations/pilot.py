@@ -86,6 +86,8 @@ def trial(folder, case, runtime, rep, config):
         selected = dict(runtimes={runtime:config["runtimes"][runtime]},execution=config.get("execution",{}))
         (repo/".project/runtimes.yaml").write_text(yaml.safe_dump(selected))
         row["model"] = config["runtimes"][runtime].get("model","default")
+        row["input_commit"] = subprocess.check_output(
+            ["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
         row["stage"] = "execution"
         sha = cli("--runtime",runtime,"run","T01","worker")["revision"]
         lease = cli("status")["tasks"]["T01"]["lease"]
@@ -120,9 +122,19 @@ def trial(folder, case, runtime, rep, config):
     return row
 
 
+def require_pair(options):
+    if set(options)!={"native","dsh"}:
+        raise ValueError("Enable exactly native and dsh")
+    for key in ("model","base_url"):
+        if options["native"][key]!=options["dsh"][key]:
+            raise ValueError("Matched pair requires the same "+key)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--matched-pair",action="store_true",help="Require identical native and DSH model and endpoint")
+    parser.add_argument("--preflight",action="store_true",help="Check configuration without starting trials")
     parser.add_argument("--live-config",type=Path,help="Use real providers and execute generated code locally")
     parser.add_argument("--repeats",type=int,default=3)
     parser.add_argument("--jobs",type=int,default=1)
@@ -135,12 +147,23 @@ def main():
     if config:
         from runtimes.registry import resolve
         names = [n for n in ("native","dsh","codex") if config["runtimes"].get(n,{}).get("enabled")]
+        resolved = {}
         for n in names:
             if "fixture_port" in config["runtimes"][n]:
                 parser.error("Fixture ports are reserved for scripted runs")
-            resolve(config,n)
+            try:
+                resolved[n] = resolve(config,n)[1]
+            except ValueError as error:
+                parser.error(str(error))
+        if args.matched_pair:
+            try:
+                require_pair(resolved)
+            except ValueError as error:
+                parser.error(str(error))
     else:
         names = ["native","dsh"]
+        if args.include_codex and args.matched_pair:
+            parser.error("Matched comparisons use only native and DSH")
         if args.include_codex:
             import shutil
             if not shutil.which("codex"):
@@ -151,6 +174,10 @@ def main():
         DSH().preflight({})
     if not names or min(args.repeats,args.jobs)<1:
         parser.error("Enable at least one runtime and positive jobs/repeats")
+    if args.preflight:
+        print(json.dumps(dict(runtimes=names,scripted=config is None,matched_pair=args.matched_pair,
+                              trials=len(names)*args.repeats*(1 if args.case else len(CASES)))))
+        return
     folder = args.output.resolve()
     folder.mkdir(mode=0o700,parents=True,exist_ok=False)
     trials = [(folder,c,n,i,config) for c in ([args.case] if args.case else CASES)
@@ -163,9 +190,11 @@ def main():
             print(json.dumps(row),file=log,flush=True)
             rows.append(row)
     summary = summarize(rows,config is None,(config or {}).get("usd_per_million_tokens"))
+    summary["matched_pair"] = args.matched_pair
+    summary["models"] = {r["runtime"]:r.get("model") for r in rows}
     (folder/"summary.json").write_text(json.dumps(summary,indent=2))
     print(json.dumps(summary,indent=2))
-    if not config and not all(r["accepted"] for r in rows):
+    if (not config or args.matched_pair) and not all(r["accepted"] for r in rows):
         sys.exit(1)
 
 

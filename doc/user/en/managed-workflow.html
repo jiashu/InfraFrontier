@@ -76,6 +76,9 @@ manage_project handoff T01 LEASE_ID &quot;preserve copy semantics and handle emp
 &quot;$IF&quot; --root &quot;$ROOT&quot; metrics
 &quot;$IF&quot; --root &quot;$ROOT&quot; release-check
 </code></pre>
+<p>For a configured NVIDIA worker, check the <a href="../../design/remote.md">remote inventory</a> before dispatch. Replace lab with the baseline node. The check leaves the task queue unchanged.</p>
+<pre><code class="language-sh">&quot;$IF&quot; --root &quot;$ROOT&quot; runtime gpu-inventory lab
+</code></pre>
 </section><section id="independent-evidence"><h2>Independent evidence</h2><p>Use <code>runtime diagnose TASK</code> to compare the active lease, worktree and latest events before recovery. It cannot confirm that a process stopped.</p>
 <p>For <a href="../../design/domain-checks.md">domain checks</a>, bind the validator to the check in the approved requirement and repeat it in the collection plan. Print one JSON object. The coordinator validates it again when attesting the result.</p>
 <p>Use a clean checkout and reviewed check plan outside it. The sample below illustrates a CI contract check. Substitute the check name, environment, revision and command from your project. Run <code>collect CHECKOUT PLAN OUTPUT</code> to execute a list of argument arrays, retain logs and produce a new manifest. A check must fail with a nonzero exit code on failed assertions. The runner cannot infer a skipped test from a zero exit code. Test plans are trusted executable input. Do not evaluate a plan from a worker or an issue.</p>

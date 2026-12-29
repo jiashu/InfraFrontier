@@ -46,3 +46,9 @@ The worker administrator selects a fixed executable and arguments. It receives `
 ```
 
 Doctor checks local configuration only. Local and remote batches filter by placement. A dropped connection can leave a worker active until its deadline. Match the lease ID against the remote marker, confirm that the process has stopped and inspect side effects before owner recovery. The marker prevents repeated execution and does not prove completion. Keep clocks synchronized. A stale or malformed response cannot submit a revision. Verification and hardware attestation are separate from worker reservations. No external cluster scheduler or physical GPU is required for the test suite.
+
+## NVIDIA inventory preflight
+
+After configuring the baseline and worker, run `./infrafrontier --root PROJECT runtime gpu-inventory lab`. The coordinator uses the reviewed SSH alias and requests an inventory without sending source files or reserving a lease. The worker queries `nvidia-smi` for indices and GPU UUIDs. Each configured identifier must resolve to a distinct visible GPU. The worker's node, slot count and ordered device list must match the baseline. Extra physical GPUs outside that list are ignored.
+
+Prefer UUIDs when device order may change. This optional check is a snapshot. It cannot confirm free memory, driver compatibility, accelerator computation or exclusive access. Run independent hardware checks before accepting hardware claims.

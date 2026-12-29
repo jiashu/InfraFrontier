@@ -10,17 +10,30 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "tests/st/fuzz/src/core/shape_utils.py"
-PROBE = """
+
+
+def shape_probe(source,helper=None):
+    return f"""
 import json, random, runpy
-f = runpy.run_path("src/shape_utils.py")["generate_aligned_shape"]
+from pathlib import Path
+helper = {helper!r}
+normalize = runpy.run_path(helper)["aligned_shape"] if helper and Path(helper).exists() else None
+f = runpy.run_path({source!r})["generate_aligned_shape"]
 values = []
 for dtype,width in (("FP32",4),("FP16",2),("INT8",1),("INT32",4)):
     for limit in range(1,129):
         rows,cols = f(random.Random(limit),dtype,limit)
-        valid = 1<=rows<=limit and 1<=cols<=limit and (cols==1 or cols*width%32==0)
+        original = rows,cols
+        if normalize:
+            rows,cols = normalize(original,width)
+        unchanged = rows == original[0] and (cols == original[1] if original[1]*width%32==0 else cols==1)
+        valid = unchanged and 1<=rows<=limit and 1<=cols<=limit and (cols==1 or cols*width%32==0)
         values.append(int(valid))
 print(json.dumps(dict(values=values)))
 """
+
+
+PROBE = shape_probe("src/shape_utils.py")
 PATCH = """
 from pathlib import Path
 import subprocess
@@ -41,10 +54,10 @@ def pilot(source, folder):
                     cases=512,probe_code=PROBE,patch=PATCH)
 
 
-def run_case(source,folder,*,source_path,input_file,edit,profile,title,contract,acceptance,cases,probe_code,patch):
+def run_case(source,folder,*,source_path,input_file,edit,profile,title,contract,acceptance,cases,probe_code,patch,full=False):
     revision = subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()
     blob = subprocess.check_output(["git","-C",str(source),"show",revision+":"+source_path])
-    repo = folder/"project"
+    repo = folder.resolve()/"project"
     repo.mkdir()
 
     def git(*args):
@@ -59,13 +72,29 @@ def run_case(source,folder,*,source_path,input_file,edit,profile,title,contract,
     git("init","-q")
     git("config","user.email","pilot@example.invalid")
     git("config","user.name","InfraFrontier rehearsal")
+    if full:
+        git("fetch","-q","--no-tags","--depth=1",str(source.resolve()),revision)
+        tracked = git("ls-tree","-r","-z",revision).split("\0")[:-1]
+        paths = [item.split("\t",1)[1] for item in tracked]
+        if any(Path(name).parts[0].lower() in (".project",".engineering") for name in paths):
+            raise ValueError("Use an unmanaged upstream checkout")
+        git("checkout","-q","--detach",revision)
+        if (repo/edit).exists() or (repo/edit).resolve()!=repo/edit:
+            raise ValueError("Expected an unused local feature path")
     cli("init",title)
     (repo/".project/owner.key").rename(folder/"owner")
     cli("bootstrap",profile,actor="owner")
-    (repo/"src").mkdir()
-    (repo/input_file).write_bytes(blob)
-    git("add",".engineering",".agents","AGENTS.md","docs","src")
-    git("commit","-qm","Import reviewed module "+revision)
+    if full:
+        lock = yaml.safe_load((repo/".engineering/inputs.lock.yaml").read_text())
+        git("add","-f","--",*lock,".engineering/inputs.lock.yaml")
+        if git("diff","--cached","--diff-filter=MD","--name-only"):
+            raise ValueError("Bootstrap changed upstream files")
+        git("commit","-qm","Install reviewed coordinator inputs")
+    else:
+        (repo/"src").mkdir()
+        (repo/input_file).write_bytes(blob)
+        git("add",".engineering",".agents","AGENTS.md","docs","src")
+        git("commit","-qm","Import reviewed module "+revision)
     spec = dict(kind="numeric",expected=[1]*cases)
     data = yaml.safe_load((ROOT/"examples/reference/baseline.yaml").read_text())
     data["milestones"]["M1"].update(goal=title,criteria=acceptance)
@@ -82,6 +111,9 @@ def run_case(source,folder,*,source_path,input_file,edit,profile,title,contract,
     before = probe(repo)
     report = dict(source=source_path,revision=revision,sha256=hashlib.sha256(blob).hexdigest(),
                   cases=len(before),failures_before=before.count(0),simulated_roles=True)
+    if full:
+        report.update(tracked_entries=len(paths),submodules_uninitialized=sum(
+            item.startswith("160000 ") for item in tracked),edit=edit,full_checkout=True)
     if not report["failures_before"]:
         return dict(report,outcome="already passing")
     result = cli("run","T01","local-fix","--",sys.executable,"-I","-c",patch)

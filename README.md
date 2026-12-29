@@ -16,6 +16,8 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
 
+For v3.1 adoption, see [full checkout rehearsals](doc/design/operations.md), [matched runtime comparisons](doc/design/runtimes.md) and [GPU inventory checks](doc/design/remote.md).
+
 ## Start with your project
 
 Use `init` for a blank planner. For managed engineering, follow the [setup instructions](doc/user/en/managed-workflow.html#start-a-managed-project) and use `bootstrap generic` or a subsystem profile. Define the task graph, resources, check environments and repository policy for your project. See [project configuration](doc/design/architecture.md).

@@ -51,3 +51,15 @@ max_repairs: 1
 On proposed completion the runtime reruns the named checks in order. The first failing check can trigger another turn with up to 4,000 characters of diagnostic output. Review what the command prints before enabling it. Every retry starts the checks from the beginning and shares the lease, model, tool and token limits. Tool failures, timeout or budget exhaustion stop execution. With the default empty list no automatic checks run. A failed configured check with zero repairs stops for owner intervention. Successful local checks never replace independent evidence. Inspect local check exit codes and repair rounds in `runtime inspect TASK`.
 
 Named workers also receive the task's subtasks, resolved decisions, dependency revisions and any [approved handoff](execution.md). Other tasks' conversations are excluded.
+
+## Matched comparisons in v3.1
+
+Enable only native and DSH in a private copy of the runtime configuration. Both must use the same model and base URL. Review quotas and isolate generated code before running trials.
+
+```sh
+python3 -m evaluations.pilot "$OUTPUT" --live-config "$CONFIG" --matched-pair --case alignment --repeats 1 --preflight
+```
+
+Preflight checks local settings, installed adapters and the presence of credentials. It creates no trial directory and makes no provider request. Remove `--preflight` to run the two billable trials. A failed matched trial produces a nonzero exit after reporting the cohort. Inspect per-trial records for the actual inputs, failure stages and usage coverage.
+
+The [scripted comparison](../../evaluations/matched-summary.json) used `--matched-pair --jobs 4` without a live configuration. Both adapters passed 36 trials across 12 tasks. Each adapter used its own loopback fixture with the same scripted solution. The timings include setup under concurrent load. They cannot establish a live model quality, cost or latency advantage.
