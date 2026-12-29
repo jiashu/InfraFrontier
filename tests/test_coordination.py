@@ -70,6 +70,21 @@ pathlib.Path('src/other.py').write_text('value=1')""")
         self.assertEqual(result["results"]["T01"]["paths"],["src/copy.py"])
         self.assertEqual(result["results"]["T02"]["paths"],["src/other.py"])
 
+        # Simulate different review outcomes to verify routing, independent of model quality.
+        self.cli("task","reject","T02","simulated rejection",actor="owner")
+        candidate = result["results"]["T01"]["revision"]
+        checkout = self.cli("status")["tasks"]["T01"]["lease"]["path"]
+        plan,manifest = self.tmp/"checks",self.tmp/"manifest"
+        code = 'import runpy; f=runpy.run_path("src/copy.py")["copy"]; assert f(bytearray(b"x"))==b"x"'
+        check = dict(environment="simulator",argv=[sys.executable,"-c",code])
+        plan.write_text(json.dumps(dict(revision=candidate,requirements={"FR-01":1},checks={"contract":check})))
+        self.cli("collect",checkout,plan,manifest)
+        self.cli("attest","T01",manifest,actor="ci")
+        self.cli("review","T01",candidate,actor="review")
+        self.configure(routes={"T02":["native","dsh"]},minimum_outcomes=1)
+        self.assertEqual(self.cli("coordinate","plan")["routes"]["T02"],"dsh")
+        self.assertEqual(self.cli("performance")["overall"]["acceptance_rate"],0.5)
+
     def test_guidance_lifecycle(self):
         note = self.tmp/"note"
         note.write_text("x"*2001)

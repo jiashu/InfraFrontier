@@ -112,6 +112,35 @@ manage_project guidance FR-01 1 ./reviewed-note.txt
 
 plan 预览下一批任务。run 重新检查就绪条件，只分派已配置的任务。遇到失败或需要负责人接手时停止领取新任务。仍须独立验证和评审。正数间隔为本地具名工作进程启用定期快照，设为零即可关闭。恢复前请检查保存的摘要和补丁。详见[协调和恢复](../../design/execution.md)。
 
+### 审阅拆分提案和运行结果
+
+导入基线之前，可按独立写入路径将任务拆分为多个子任务。请选择新的输出文件名。负责人导入前应检查每个子任务的依赖、继承的检查项和预算。
+
+```sh
+"$IF" decompose baseline.yaml T01 > proposed.yaml
+```
+
+以私有文件导出一条有效说明。导入前请审阅内容并核实来源。将 TARGET 和 TARGET_OWNER 分别设为目标项目和负责人密钥路径。替换目标需求编号、版本及 REVIEWED_SHA256，使用已审阅的载荷摘要。导入将替换该需求的现有说明。
+
+```sh
+umask 077
+manage_project guidance-export FR-01 > guidance.json
+"$IF" --root "$TARGET" --owner-key "$TARGET_OWNER" guidance-import FR-02 1 guidance.json REVIEWED_SHA256
+```
+
+如需自适应选择，请将以下字段合并到私有运行时配置中。在两个候选运行时均积累足够的匹配结果之前，默认选择第一个。分派前请阅读[指标说明](../../design/improvement.md)并查看计划。
+
+```yaml
+execution:
+  routes: {T01: [native, dsh]}
+  minimum_outcomes: 3
+```
+
+```sh
+"$IF" --root "$ROOT" --json performance
+"$IF" --root "$ROOT" coordinate plan
+```
+
 ### 将工作移交至新尝试
 
 使用 snapshot 选项保存当前范围内的修改，包括未被忽略的新文件。请使用返回的快照摘要。恢复前，负责人须确认工作进程已停止并检查副作用。以下命令演示保存检查点以及之后的重启操作。

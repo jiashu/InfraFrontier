@@ -133,15 +133,29 @@ def coordinate(root, mode):
     require(not project.parent.is_symlink() and not project.is_symlink(),"Expected local coordinator files")
     initial = load(project)
     require(initial.get("managed") and routes.keys()<=initial["tasks"].keys(),"Unknown or unmanaged route")
-    prepared = {}
-    for task,name in routes.items():
-        require(isinstance(name,str) and name,"Specify a named runtime for each task")
-        if name not in prepared:
-            prepared[name] = registry.resolve(config,name)[1]
+    from .performance import attempts,select
+    minimum = limits.get("minimum_outcomes",3)
+    require(type(minimum) is int and minimum>0,"Invalid minimum_outcomes")
+    prepared,choices,selection = {},{},{}
+    history = None
+    for task,route in routes.items():
         node = initial["tasks"][task].get("node")
-        require((name=="ssh")==bool(node),"Runtime placement mismatch for "+task)
-        if node:
-            require(node in prepared[name]["hosts"],"Missing SSH alias for "+task)
+        pool = route if isinstance(route,list) else [route]
+        require(pool and all(isinstance(n,str) and n for n in pool) and len(set(pool))==len(pool),
+                "Specify distinct named runtimes for "+task)
+        for name in pool:
+            require((name=="ssh")==bool(node),"Runtime placement mismatch for "+task)
+            if name not in prepared:
+                prepared[name] = registry.resolve(config,name)[1]
+            if node:
+                require(node in prepared[name]["hosts"],"Missing SSH alias for "+task)
+        if len(pool)>1:
+            if history is None:
+                history = attempts(root,initial)
+            choices[task],selection[task] = select(initial,task,pool,prepared,history,minimum)
+        else:
+            choices[task] = pool[0]
+    routes = choices
     interval = checkpoint_interval(config)
 
     plan_id = coordination_id(initial)
@@ -152,7 +166,7 @@ def coordinate(root, mode):
         return snapshot(state,eligible=routes)
 
     view = current()
-    plan = dict(parallel=parallel,budget=budget,routes=routes,
+    plan = dict(parallel=parallel,budget=budget,routes=routes,selection=selection,
                 next=view["batch"][:min(parallel,budget)],
                 states={key:view["tasks"][key]["status"] for key in routes})
     if mode=="plan":
@@ -164,7 +178,7 @@ def coordinate(root, mode):
 
     results = drain(parallel,lambda:current()["batch"],submit,budget)
     final = snapshot(load(project))
-    return dict(results=results,failed=any("error" in r for r in results.values()),
+    return dict(results=results,routes=routes,selection=selection,failed=any("error" in r for r in results.values()),
                 states={k:final["tasks"][k]["status"] for k in routes if k in final["tasks"]})
 
 

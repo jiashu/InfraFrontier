@@ -16,6 +16,8 @@ InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees a
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Bilingual design guide](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
 
+For v3.3, see [task decomposition, guidance transfer and adaptive runtime selection](doc/design/improvement.md).
+
 For v3.2, see [coordinating named workers](doc/design/execution.md), [runtime settings](examples/runtimes.yaml) and the [managed workflow](doc/user/en/managed-workflow.html).
 
 For v3.1 adoption, see [full checkout rehearsals](doc/design/operations.md), [matched runtime comparisons](doc/design/runtimes.md) and [GPU inventory checks](doc/design/remote.md).

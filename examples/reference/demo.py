@@ -64,6 +64,9 @@ subprocess.run(["git","commit","-qm","Independent copy"],check=True)"""
     plan.write_text(json.dumps(dict(revision=sha,scenario="pass",rollback="restore prior revision",monitor="copy failures",stop="any mismatch")))
     cli("release","example",plan,actor="release")
     cli("close","example","Simulation complete. No deployment.",actor="release")
+    observed=cli("performance")["overall"]
+    if observed["outcomes"]!={"accepted":1} or observed["submitted"]!=1:
+        raise ValueError("Reference performance record differs from the release")
     print(repo/".project/reports/index.html")
 
 

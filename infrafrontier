@@ -17,13 +17,19 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd=="decompose":
+        from pm.proposals import decompose
+        require(len(args)==2,"Use decompose BASELINE TASK")
+        result = decompose(eng.load(args[0]),args[1])
+        print(json.dumps(result,indent=2,ensure_ascii=False) if a.json else yaml.safe_dump(result,sort_keys=False,allow_unicode=True))
+        return
     if cmd=="remote-worker":
         from runtimes.remote import serve
         return serve(args)
@@ -95,6 +101,18 @@ def main():
             changed=True
         else:
             p=yaml.safe_load(path.read_text())
+        if cmd in ("guidance-export","performance"):
+            if cmd=="performance":
+                from pm.performance import report as performance_report
+                require(not args,"Use performance without arguments")
+                value = performance_report(a.root,p)
+            else:
+                from pm.proposals import export_note
+                require(eng.owner(p,a.owner_key) and len(args)==1,"Owner and one requirement required")
+                value = export_note(p,args[0])
+            print(json.dumps(value,indent=2,ensure_ascii=False) if a.json or cmd=="guidance-export"
+                  else yaml.safe_dump(value,sort_keys=False))
+            return
         if cmd in ("health","metrics","release-check"):
             from pm.operations import assess, metrics
             require(not args,"Unexpected operational command arguments")
@@ -146,7 +164,7 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("integrate","release","rollback","close","enroll","guidance"):
+        if changed and cmd not in ("integrate","release","rollback","close","enroll","guidance","guidance-import"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):

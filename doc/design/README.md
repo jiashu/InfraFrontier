@@ -8,6 +8,7 @@ Start with [implementation status](implementation-status.md) to identify what th
 | What makes work eligible, and how does a worker recover? | [Execution](execution.md) | [Task actions](../../pm/actions.py), [managed controls](../../pm/engineering.py) |
 | How are remote devices reserved? | [SSH workers](remote.md) | [Protocol tests](../../tests/test_remote.py) |
 | How does GitHub gate candidates? | [GitHub and CI](github.md) | [Gate tests](../../tests/test_github.py) |
+| How do I split proposed work and evaluate runtime outcomes? | [Planning and evaluation](improvement.md) | [Workflow tests](../../tests/test_improvement.py) |
 | Which runtime should execute a task? | [Runtime decision](runtimes.md) and [survey](harness-survey.md) | [Adapter tests](../../tests/test_runtimes.py) |
 | How are measurements validated? | [Domain checks](domain-checks.md) | [Validator tests](../../tests/test_validators.py) |
 | What proves acceptance, integration and release? | [Verification](verification.md) | [Evidence tests](../../tests/test_controls.py), [workflow tests](../../tests/test_engineering.py) |

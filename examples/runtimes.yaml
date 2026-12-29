@@ -4,6 +4,8 @@ execution:
   max_parallel_tasks: 2
   # Set routes only for reviewed task IDs in the current project.
   # routes: {T01: native, T02: dsh}
+  # Optional adaptive route for a local task: {T01: [native, dsh]}
+  minimum_outcomes: 3
   max_tasks_per_run: 2
   checkpoint_seconds: 0
   max_model_calls: 40

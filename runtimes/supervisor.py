@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from pm.performance import runtime_signature
 from .base import RuntimeEvent, RuntimeResult
 from .registry import ADAPTERS
 
@@ -35,7 +36,8 @@ def execute(root, ctx, name, options, command, log, stop=None, periodic=None):
     lease = ctx.task["lease"]
     env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","TMPDIR","VIRTUAL_ENV")}
     end = datetime.fromisoformat(lease["expires"])
-    record(log, ctx, name, "started", input_commit=lease["input_commit"], model=options.get("model"))
+    record(log, ctx, name, "started", input_commit=lease["input_commit"], model=options.get("model"),
+           signature=runtime_signature(options))
     deadline = time.monotonic() + (end - datetime.now(timezone.utc)).total_seconds()
     if deadline <= time.monotonic() or (stop and stop.is_set()):
         return RuntimeResult("interrupted","not started")

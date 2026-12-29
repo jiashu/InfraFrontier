@@ -18,7 +18,7 @@ from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
+COMMANDS = "guidance-import guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -410,23 +410,32 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         baseline(root,p,load(args[0]))
         return trace(p)
     require(p.get("managed"),"Import a managed baseline first")
-    if cmd=="guidance":
-        req,revision,file = args
+    if cmd in ("guidance","guidance-import"):
+        require(len(args)==(4 if cmd=="guidance-import" else 3),"Expected requirement, revision, file and optional import digest")
+        req,revision,file = args[:3]
         require(authorized,"Owner key required")
         require(str(p["requirements"][req]["revision"])==revision and head(root)==p["base"],
                 "Expected current requirement revision and base")
         require(not any(req in t["requirements"] and t["state"]=="Running" for t in p["tasks"].values()),
                 "Finish or recover affected workers first")
         notes = p.setdefault("guidance",{})
-        if file=="-":
+        if cmd=="guidance" and file=="-":
             require(req in notes,"No guidance to remove")
             del notes[req]
             return dict(removed=req)
-        with Path(file).open(encoding="utf8") as stream:
-            note = stream.read(2001)
+        source = None
+        if cmd=="guidance-import":
+            from .proposals import import_note
+            note,source = import_note(p["requirements"][req],file,args[3])
+        else:
+            with Path(file).open(encoding="utf8") as stream:
+                note = stream.read(2001)
         require(len(note)<=2000 and note.strip(),"Provide 1 to 2000 characters of guidance")
         notes[req] = dict(revision=int(revision),note=note.strip(),at=now())
-        return dict(requirement=req,revision=int(revision),sha256=digest(note.strip().encode()))
+        result = dict(requirement=req,revision=int(revision),sha256=digest(note.strip().encode()))
+        if source:
+            notes[req]["source"] = result["source"] = source
+        return result
     if cmd=="cycle":
         require(authorized and p.get("integration"),"Owner and integrated baseline required")
         record=p["releases"][args[0]]

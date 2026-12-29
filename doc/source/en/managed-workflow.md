@@ -112,6 +112,35 @@ manage_project guidance FR-01 1 ./reviewed-note.txt
 
 Plan previews the next batch. Run rechecks readiness and dispatches only mapped tasks. Failure or an owner handoff stops new claims. Independent verification and review remain required. The interval enables periodic snapshots for named local workers. Set it to zero to disable them. Inspect the saved digest and patch before recovery. See [coordination and recovery](../../design/execution.md).
 
+### Review proposals and runtime outcomes
+
+Before importing a baseline, split a task with multiple independent paths into a proposal. Choose a new output filename. Review each child's dependencies, inherited checks and budget before owner import.
+
+```sh
+"$IF" decompose baseline.yaml T01 > proposed.yaml
+```
+
+To share one active note, export it privately. Inspect the text and verify its source before importing. Set TARGET and TARGET_OWNER to the receiving project and its owner key. Replace the target requirement, revision and REVIEWED_SHA256 with the intended values and the reviewed payload digest. Import replaces existing guidance for that requirement.
+
+```sh
+umask 077
+manage_project guidance-export FR-01 > guidance.json
+"$IF" --root "$TARGET" --owner-key "$TARGET_OWNER" guidance-import FR-02 1 guidance.json REVIEWED_SHA256
+```
+
+To allow adaptive selection, merge these fields into your private runtime configuration. The first candidate stays selected until both have enough matching outcomes. Review the [measurement rules](../../design/improvement.md) and inspect the plan before dispatch.
+
+```yaml
+execution:
+  routes: {T01: [native, dsh]}
+  minimum_outcomes: 3
+```
+
+```sh
+"$IF" --root "$ROOT" --json performance
+"$IF" --root "$ROOT" coordinate plan
+```
+
 ### Carry work into a new attempt
 
 The snapshot option records the current scoped edits, including new non-ignored files. Use the returned snapshot digest. The owner must confirm the worker stopped and inspect its side effects before recovery. The following commands illustrate a saved checkpoint and a later restart.
