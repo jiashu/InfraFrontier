@@ -57,13 +57,13 @@ def archive_valid(root, key):
         return False
 
 
-def verify_release(root, project):
+def verify_release(root, project, active_tag=None):
     """Recheck the immutable inputs of an existing integration. Never authorize a rollout."""
     from .engineering import head, refs
     record = project.get("integration")
     require(project.get("managed") and record,"No current integrated evidence")
     require(head(root)==record["revision"],"Integrated revision changed")
-    require(not any(r["status"]=="authorized" for r in project["releases"].values()),"Another rollout is active")
+    require(not any(r["status"]=="authorized" and tag!=active_tag for tag,r in project["releases"].items()),"Another rollout is active")
     require(not any(c["state"]=="pending" for c in project["changes"].values()),"Open changes")
     require(set(record["manifest"]["tasks"])==set(project["tasks"]),"Incomplete integration record")
     for task in project["tasks"].values():

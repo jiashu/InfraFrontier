@@ -35,6 +35,15 @@ class GitHub(unittest.TestCase):
             with self.assertRaises(ValueError):
                 github.repository(bad)
 
+    def test_auto(self):
+        pr,run = responses()
+        pages = [dict(total_count=1,workflow_runs=[run])]
+        with patch.object(github,"get",side_effect=[[[pr]],pr,pages,pr]):
+            self.assertEqual(github.verify(CONFIG,"auto",SHA)["pr"]["number"],5)
+        with patch.object(github,"get",return_value=[[pr,dict(pr,number=6)]]):
+            with self.assertRaisesRegex(ValueError,"exactly one"):
+                github.verify(CONFIG,"auto",SHA)
+
     def test_latest_run(self):
         pr,run = responses()
         later = dict(run,id=501,run_number=3,conclusion="failure")

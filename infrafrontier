@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -141,6 +141,12 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="deployment-export":
+            from pm.deployment import export
+            eng.role(p,a.actor_key,"release")
+            require(len(args)==1,"Supply a release tag")
+            print(json.dumps(export(a.root.resolve(),p,args[0]),indent=2))
+            return
         if cmd=="apply-recovery":
             from pm.dashboard import recovery
             cmd,args=recovery(p,path,args,authorized)
@@ -179,7 +185,7 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("integrate","release","rollback","close","enroll","guidance","guidance-import"):
+        if changed and cmd not in ("integrate","release","rollback","close","deployment-result","enroll","guidance","guidance-import"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):

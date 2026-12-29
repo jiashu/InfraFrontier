@@ -72,6 +72,15 @@ def inspect_runs(repo,sha):
 
 def verify(config, number, sha):
     repo = policy(config)["repository"]
+    if number=="auto":
+        require(re.fullmatch("[0-9a-f]{40}",sha),"Expected candidate SHA")
+        pages = get(repo,f"commits/{sha}/pulls?per_page=100",pages=True)
+        matches = [pr["number"] for page in pages for pr in page
+                   if pr["state"]=="open" and pr["draft"] is False and pr["head"]["sha"]==sha
+                   and pr["base"]["ref"]==config["base_branch"]
+                   and (pr["head"]["repo"] or {}).get("full_name","").lower()==repo.lower()]
+        require(len(matches)==1,"Expected exactly one matching open PR")
+        number = matches[0]
     pr = pull(repo,number)
     require(pr["state"]=="open" and pr["draft"] is False and pr["base"]==config["base_branch"]
             and pr["revision"]==sha and (pr["source"] or "").lower()==repo.lower(),

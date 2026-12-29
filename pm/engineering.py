@@ -18,7 +18,7 @@ from .model import now, require, snapshot, validate
 from .render import save
 
 HOME = Path(__file__).resolve().parents[1]
-COMMANDS = "guidance-import guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
+COMMANDS = "deployment-result guidance-import guidance bootstrap baseline cycle decide change trace reconcile architecture enroll dispatch checkpoint recover handoff discard-handoff finish attest github-attest review integrate release rollback close".split()
 
 
 def digest(value):
@@ -514,15 +514,29 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         record=p.get("integration")
         require(record and record["revision"]==head(root)==data["revision"],"No current integrated evidence")
         require(data["scenario"]=="pass" and data["rollback"] and data["monitor"] and data["stop"],"Missing rollout gates")
+        if "deployment" in data:
+            from .deployment import validate_target
+            validate_target(data["deployment"])
         operations.verify_release(root,p)
         result=dict(actor=actor,at=now(),status="authorized",plan=data,integration=record,trace=trace(p))
         p["releases"][tag]=result
         return result
+    if cmd=="deployment-result":
+        from .deployment import receipt
+        actor=role(p,key,"release")
+        tag,file=args
+        data=receipt(root,p,tag,load(file))
+        record=p["releases"][tag]
+        if data["status"]=="rolled_back":
+            p.pop("integration",None)
+        record.update(receipt=data,status=data["status"],operator=actor,outcome=data["observation"])
+        return dict(tag=tag,receipt=data,operator=actor)
     if cmd in ("rollback","close"):
         actor=role(p,key,"release")
         tag,observation=args
         rec=p["releases"][tag]
         require(rec["status"]=="authorized" and observation.strip(),"Missing observation or inactive release")
+        require(cmd=="rollback" or "deployment" not in rec["plan"],"Provide a deployment receipt")
         if cmd=="rollback":
             p.pop("integration",None)
         rec.update(status="rolled_back" if cmd=="rollback" else "closed",outcome=observation,operator=actor)

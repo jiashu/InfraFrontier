@@ -19,3 +19,11 @@ Set routes in the portfolio to an explicit list of project/task IDs and configur
 Fleet operations take exclusive per-project fleet locks in path order. Use one portfolio for each shared pool. Direct project operations and external edits are outside this lock. Freeze upstream decisions during a batch. Cross-project prerequisites are scheduling constraints and do not transfer source files or invalidate prior evidence.
 
 The persisted project backlogs and leases are the durable queue. `fleet status FILE` adds the last launch journal for each project. After an interruption inspect dispatching entries and reconcile side effects before another launch. Running leases consume capacity until recovery. No background daemon or automatic replay is installed.
+
+## v3.8 CI discovery and deployment receipts
+
+Use auto as the PR number in github-attest for automatic discovery. Only one open, same-repository, non-draft PR may match the candidate commit and target branch. The existing CI role, check manifest and latest exact workflow gates still apply.
+
+For an external controller, add a deployment mapping with environment and artifact (sha256 followed by a colon and 64 lowercase hex digits) to a rollout plan. The release role runs deployment-export TAG after authorization and passes its JSON to a trusted deployment system. Verify the artifact's build provenance independently. The controller must authenticate requests, deduplicate request_id and confirm current authorization before acting. No cloud action is executed here.
+
+The release role records deployment-result TAG FILE using a mapping with request_id, run_id, observation and status (closed or rolled_back). Closure rechecks the integration and archives. A rollback invalidates readiness and can still be recorded when checks are broken. These are operator assertions. The receipt digest alone does not authenticate an external service.
