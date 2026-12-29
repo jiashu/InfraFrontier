@@ -152,7 +152,7 @@ def coordinate(root, mode):
         if len(pool)>1:
             if history is None:
                 history = attempts(root,initial)
-            choices[task],selection[task] = select(initial,task,pool,prepared,history,minimum)
+            choices[task],selection[task] = select(initial,task,pool,prepared,history,minimum,config.get("usd_per_million_tokens"))
         else:
             choices[task] = pool[0]
     routes = choices

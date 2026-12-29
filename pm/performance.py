@@ -114,7 +114,7 @@ def summary_by_runtime(rows):
                 runtimes={key:summary(group) for key,group in groups.items()})
 
 
-def select(project,task,candidates,options,rows,minimum):
+def select(project,task,candidates,options,rows,minimum,prices=None):
     """Use the first choice until every eligible adapter has comparable history."""
     target = project["tasks"][task]
     comparable = []
@@ -127,12 +127,26 @@ def select(project,task,candidates,options,rows,minimum):
         if row["inputs"]!={k:project["requirements"][k]["revision"] for k in target["requirements"]}:
             continue
         comparable.append(row)
-    scores = {}
+    scores,costs = {},{}
     for name in candidates:
         signature = runtime_signature(options[name])
         cohort = [r for r in comparable if r["runtime"]==name and r.get("signature")==signature]
         stats = summary(cohort)
+        if prices:
+            from .validators import number
+            price = prices.get(name)
+            require(number(price) and price>=0,"Specify a nonnegative blended price for each candidate")
+            completed = summary([r for r in cohort if r["outcome"] in RESOLVED])
+            accepted = completed["outcomes"].get("accepted",0)
+            if accepted and completed["total_tokens"] is not None:
+                costs[name] = price*completed["total_tokens"]/1_000_000/accepted
         scores[name] = dict(resolved=stats["resolved"],acceptance_rate=stats["acceptance_rate"])
     ready = all(s["resolved"]>=minimum for s in scores.values())
     choice = max(candidates,key=lambda k:scores[k]["acceptance_rate"]) if ready else candidates[0]
-    return choice,dict(reason="acceptance rate" if ready else "insufficient history",scores=scores)
+    reason = "acceptance rate" if ready else "insufficient history"
+    if ready:
+        tied = [k for k in candidates if scores[k]["acceptance_rate"]==scores[choice]["acceptance_rate"]]
+        if len(tied)>1 and all(k in costs for k in tied):
+            choice = min(tied,key=costs.get)
+            reason = "estimated cost per accepted attempt"
+    return choice,dict(reason=reason,scores=scores,estimated_usd_per_accepted=costs)
