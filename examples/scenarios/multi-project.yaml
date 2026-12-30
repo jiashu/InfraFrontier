@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: multi-project, name: multi-project, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: multi-project, file: plans/multi-project.yaml, sha256: cd8a734921585d514c37015e2924194b44dc3198fa5de27250e79875969597ec}

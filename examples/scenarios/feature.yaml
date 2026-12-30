@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: feature, name: feature, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: feature, file: plans/feature.yaml, sha256: 0ddaaaca1421f9a21fb462f28cf1ef12c9e55d1152700bf9f3b191d2eb74ae75}

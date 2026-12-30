@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鉴定场景 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html">验证工程</a><a href="lifecycle.html">生命周期编排</a><a href="independence.html">项目独立性</a><a href="onboarding.html">隔离接入</a><a href="scenarios.html" aria-current="page">鉴定场景</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/scenarios.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#run-a-simulation">运行模拟</a><a href="#human-review">人工审核</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.9.3 · 23 / 24</small>
+<h1>鉴定场景</h1></header>
+<section id="run-a-simulation"><h2>运行模拟</h2><pre><code class="language-sh">./infrafrontier scenario validate examples/scenarios/feature.yaml
+./infrafrontier scenario preview examples/scenarios/feature.yaml
+./infrafrontier scenario run examples/scenarios/feature.yaml results/one
+./infrafrontier scenario status results/one
+./infrafrontier scenario resume results/one
+./infrafrontier scenario report results/one
+./infrafrontier scenario compare results/one results/two
+</code></pre>
+<p>比较前先创建第二次运行。每次选择新的私有输出目录。退出码 0 表示成功，1 表示输入无效，2 表示受阻或失败。恢复时核对输入，跳过已完成检查并保留最终结果。运行中断时需使用新目录，避免重复副作用。</p>
+<p>十个样例覆盖特性、修复、优化、需求变更、设计变更、拒绝、中断、集成失败、恢复和并发项目。独立计划选择内置测试。审核测试和计划后固定计划文件的 SHA-256。摘要标识内容，不能认证审核人。不会执行 YAML 提供的代码。</p>
+</section><section id="human-review"><h2>人工审核</h2><p>将场景放在<a href="onboarding.html">接入配置</a>旁，托管目标位于此目录下。接入时导入同一基线。独立审核后替换示例摘要。</p>
+<pre><code class="language-yaml">version: 1
+scenario: {id: release, name: Release review, workflow: feature}
+inputs: {project: project.yaml, baseline: baseline.yaml}
+requirements: {minimum_tasks: 1, require_traceability: true, require_change_rehearsal: true, require_recovery_drill: true}
+verification:
+  plans:
+    - {id: unit, file: checks.yaml, sha256: REPLACE_AFTER_REVIEW}
+acceptance: {required_coverage: 1.0, unresolved_critical_defects: 0, unauthorized_approvals: 0}
+review: {mode: human}
+</code></pre>
+<p>单独的 <code>checks.yaml</code> 将任务映射到所需的已认证检查编号。使用审核过的执行计划采集并认证结果。场景读取托管证据，不启动任意命令。</p>
+<pre><code class="language-yaml">version: 1
+checks: {Filter: [filtering]}
+</code></pre>
+<p>签署前请完成生命周期并解决门禁缺口。发布人员恢复时提供私钥。恢复检查需要备份及可信摘要。三个可选要求默认开启。当前失败用例会阻止完整覆盖。角色检查依赖协调器记录和密钥保管。请人工核验审核人身份和外部缺陷。</p>
+<pre><code class="language-sh">./infrafrontier --actor-key &quot;$RELEASE_KEY&quot; scenario resume results/review &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+</code></pre>
+<p>状态、JSON、Markdown 和离线 HTML 报告包含本地路径，请私密保存。报告仅反映当时状态。证据变更后重新运行。模拟不能替代人工签署。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

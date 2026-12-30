@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: requirements-change, name: requirements-change, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: requirements-change, file: plans/requirements-change.yaml, sha256: e2a1516069713e6626ca44133ba8e1973985b8a286f009d672c358d8e8751ebc}

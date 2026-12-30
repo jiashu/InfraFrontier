@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: design-change, name: design-change, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: design-change, file: plans/design-change.yaml, sha256: 67b760bb28e1feee2eedd865c85a7515a8d44f1e8293d2bf7d6632c6c668bd72}

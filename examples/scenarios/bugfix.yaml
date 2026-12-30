@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: bugfix, name: bugfix, workflow: bugfix}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: bugfix, file: plans/bugfix.yaml, sha256: 0d6d22f8fca70894d6256547597ba1409d791ba7251eb863e2aa916372938660}

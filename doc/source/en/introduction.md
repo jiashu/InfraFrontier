@@ -92,3 +92,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.9.2 · Isolated onboarding
 
 [Isolated onboarding](onboarding.md) · Review a pinned preview before creating an isolated local copy.
+
+## v4.9.3 · Qualification scenarios
+
+[Qualification scenarios](scenarios.md) · Run declarative scenarios against pinned plans and distinguish simulated checks from release sign-off.

@@ -279,3 +279,15 @@
 | `project preview FILE` | 审核指纹 |
 | `project onboard FILE FINGERPRINT` | 安装隔离副本 |
 | `project status` | 显示接入记录 |
+
+## 鉴定场景
+
+| 命令 | 说明 |
+|---|---|
+| `scenario validate FILE` | 校验计划 |
+| `scenario preview FILE` | 查看输入 |
+| `scenario run FILE OUTPUT` | 启动 |
+| `scenario status OUTPUT` | 读取状态 |
+| `scenario resume OUTPUT [ARCHIVE DIGEST]` | 继续 |
+| `scenario report OUTPUT` | 生成报告 |
+| `scenario compare LEFT RIGHT` | 比较缺口 |

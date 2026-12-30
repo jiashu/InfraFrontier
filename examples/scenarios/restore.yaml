@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: restore, name: restore, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: restore, file: plans/restore.yaml, sha256: 72430467da1c60322b5046515f75ffdd2a9a4ec2470247ef85d8bfd2da3e2f00}

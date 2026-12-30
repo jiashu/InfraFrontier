@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.9.3 · Qualification scenarios
+
+Run declarative scenarios against pinned plans and distinguish simulated checks from release sign-off. See [Qualification scenarios](../source/en/scenarios.md).
+
 ## v4.9.2 · Isolated onboarding
 
 Review a pinned preview before creating an isolated local copy. See [Isolated onboarding](../source/en/onboarding.md).

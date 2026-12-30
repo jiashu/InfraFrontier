@@ -19,13 +19,20 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"project assessment lifecycle verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"scenario project assessment lifecycle verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
     path=root/"project.yaml"
     cmd,args=a.command,a.args
     require(not a.runtime or cmd in ("run","run-ready"),"--runtime requires run or run-ready")
+    if cmd=="scenario":
+        from qualification.scenarios import command
+        result=command(args,a.actor_key)
+        print(json.dumps(result,indent=2,ensure_ascii=False))
+        if result.get("status") not in (None,"passed"):
+            sys.exit(2)
+        return
     if cmd=="project":
         from pm.onboard import command
         print(json.dumps(command(a.root,args),indent=2,ensure_ascii=False))

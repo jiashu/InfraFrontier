@@ -279,3 +279,15 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `project preview FILE` | Review fingerprint |
 | `project onboard FILE FINGERPRINT` | Install isolated copy |
 | `project status` | Show installation |
+
+## Qualification scenarios
+
+| Command | Purpose |
+|---|---|
+| `scenario validate FILE` | Validate plans |
+| `scenario preview FILE` | Inspect inputs |
+| `scenario run FILE OUTPUT` | Start |
+| `scenario status OUTPUT` | Read state |
+| `scenario resume OUTPUT [ARCHIVE DIGEST]` | Continue |
+| `scenario report OUTPUT` | Render reports |
+| `scenario compare LEFT RIGHT` | Compare gaps |

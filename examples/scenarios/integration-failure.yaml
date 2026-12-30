@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: integration-failure, name: integration-failure, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: integration-failure, file: plans/integration-failure.yaml, sha256: 4e476aa7e3d964fa09dc534540a5fdaeb1048f6895e41208b4fe165300da5894}

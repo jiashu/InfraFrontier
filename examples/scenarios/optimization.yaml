@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: optimization, name: optimization, workflow: optimization}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: optimization, file: plans/optimization.yaml, sha256: 8b2fc7a966242fe710b62e0798a69df5c2fe10b2c5d32fa75ec9201386e30352}

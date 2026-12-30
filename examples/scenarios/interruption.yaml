@@ -1,0 +1,6 @@
+version: 1
+scenario: {id: interruption, name: interruption, workflow: feature}
+review: {mode: simulated}
+verification:
+  plans:
+    - {id: interruption, file: plans/interruption.yaml, sha256: 97db6866176222dbea401cec98a1e72cb155f8bd87931881782924e4ceeeeb83}
