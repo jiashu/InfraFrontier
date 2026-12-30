@@ -2,7 +2,7 @@
 
 ## Which file to edit
 
-Start from [the reference baseline](../../../examples/reference/baseline.yaml), [default policy](../../../policies/default.yaml), [runtime example](../../../examples/runtimes.yaml) and [portfolio file](../../../examples/portfolio.yaml). Keep the harness checkout separate from the project. Fields below describe the effective inputs read by v5.0.0.
+Start from [the reference baseline](../../../examples/reference/baseline.yaml), [default policy](../../../policies/default.yaml), [runtime example](../../../examples/runtimes.yaml) and [portfolio file](../../../examples/portfolio.yaml). Keep the harness checkout separate from the project. Fields below describe the effective inputs read by v5.0.1.
 
 | File | Lifecycle |
 |---|---|

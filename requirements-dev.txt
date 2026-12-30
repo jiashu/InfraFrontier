@@ -1,0 +1,8 @@
+-r requirements.txt
+-r requirements-console.txt
+PyYAML==6.0.5
+fastapi==0.170.4
+uvicorn==0.58.0
+httpx==0.29.0
+mistune==3.2.0
+playwright==1.66.1

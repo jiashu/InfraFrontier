@@ -4,7 +4,7 @@
 
 InfraFrontier helps a team decide what to work on next, track who owns each task and check which changes have evidence for acceptance. It runs locally from a command line and generates an offline Kanban board and reports.
 
-In v5.0.0, teams review requirements, architecture, design, planning, implementation, verification and integration evidence by stage. Use [lifecycle readiness](lifecycle.md) to identify blockers and pending revisions, then inspect and record decisions in the [local console](console.md).
+In v5.0.1, teams review requirements, architecture, design, planning, implementation, verification and integration evidence by stage. Use [lifecycle readiness](lifecycle.md) to identify blockers and pending revisions, then inspect and record decisions in the [local console](console.md).
 
 Bring your own component layout, task graph and test environments. For example, a compiler team can validate an optimization against a reference and a serving team can review an admission policy against replayed demand. The managed workflow can also record the contract revision, run a worker in a separate Git worktree and require test results for that revision.
 
@@ -106,3 +106,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v5.0.0 · Lifecycle readiness
 
 Use the [readiness view](lifecycle.md) to find blockers, responsible roles and revisions awaiting review. Human sign-off closed the self-management cycle. Production qualification remains separate.
+
+## v5.0.1 · Development baseline
+
+The [contributor guide](development.md) covers setup, dependency checks and documentation verification. The [roadmap](../../../ROADMAP.md) lists future milestones and acceptance criteria. Existing projects need no migration.

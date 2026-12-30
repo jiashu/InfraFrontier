@@ -1,5 +1,9 @@
 # InfraFrontier change log
 
+## v5.0.1 · Development baseline
+
+Use `python3 dev.py bootstrap` for a dedicated environment, `doctor` for prerequisites and `check` for version consistency, bilingual guide validation and a temporary Pages build. The [roadmap](ROADMAP.md) links each milestone to its acceptance criteria. No project state migration is required. Production qualification remains separate.
+
 ## v5.0.0 · Lifecycle readiness
 
 The CLI, authenticated console, API and offline report share a revision-bound view of stage gates, reviewer actions, affected artifacts and integration status. See [Lifecycle orchestration](doc/source/en/lifecycle.md).

@@ -1,5 +1,18 @@
 # Contributor guide
 
+## Bootstrap a checkout
+
+Use a clean Git checkout with Python 3.10+, Git and Node.js 18+. Bootstrap creates or reuses a dedicated .venv at the repository root and installs pinned direct development dependencies. Keep project data elsewhere.
+
+```sh
+python3 dev.py bootstrap
+.venv/bin/python dev.py doctor
+.venv/bin/python dev.py check
+.venv/bin/python dev.py test
+```
+
+The check command validates release metadata, bilingual examples, links and a temporary Pages site. The test command also runs the regression suite. For optional coverage install the DSH SDK separately and set IF_BROWSER to the Chrome executable. Use `.venv/bin/python dev.py browser` for the browser rerun. Inspect skipped cases. These commands never push, sign or deploy.
+
 ## Code map
 
 Follow one managed task from CLI dispatch through the [architecture](architecture.md) and [managed workflow](managed-workflow.md). Keep project mutation inside the coordinator and treat runtime output as input to verification.

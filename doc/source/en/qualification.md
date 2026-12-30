@@ -2,7 +2,7 @@
 
 ## Read the report
 
-In v5.0.0, `qualify` checks ten production conditions. Inspect `missing`, `health_faults`, `integration_reason`, `revision` and `metrics` together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.
+In v5.0.1, `qualify` checks ten production conditions. Inspect `missing`, `health_faults`, `integration_reason`, `revision` and `metrics` together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.
 
 The human-reviewed self-management cycle used revision `d28de2a2`. With its matching archive, `qualify` confirmed health, integration and recovery. Seven gates remain open for that cycle. Independent workflow evidence, hardware checks, benchmarks, a full upstream build, a live runtime comparison, measured pilot results and a closed staging receipt are still required. Evaluate each target project against its own integration and evidence.
 

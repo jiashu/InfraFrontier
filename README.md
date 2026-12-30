@@ -2,7 +2,7 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
-**v5.0.0** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+**v5.0.1** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
 
 Use [Lifecycle readiness](doc/source/en/lifecycle.md) · [生命周期就绪度](doc/source/zh-CN/lifecycle.md) to find the next review, inspect blockers and export a read-only snapshot. See the [change log](CHANGELOG.md).
 
@@ -78,5 +78,9 @@ python3 examples/reference/demo.py /tmp/infrafrontier-example
 The example prints a dashboard path. It runs real local checks and simulates the reviewer and release roles. It never deploys.
 
 ## Contribute
+
+[Development roadmap](ROADMAP.md) · [Milestones](https://github.com/jiashu/InfraFrontier/milestones)
+
+From a fresh checkout, run `python3 dev.py bootstrap` and then `.venv/bin/python dev.py test`. Run `.venv/bin/python dev.py doctor` to check the environment separately.
 
 Install Node.js 18 or newer for the console rendering tests before running `make test`. See the [contributor guide](doc/source/en/development.md) for optional test dependencies. See [maintaining the documents](doc/README.md) for the source files and rebuild command.

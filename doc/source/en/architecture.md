@@ -2,7 +2,7 @@
 
 ## Release boundary
 
-**InfraFrontier 5.0.0** is a local coordinator for AI infrastructure work. Its CLI plans tasks, launches adapters and checks evidence. You bring the source repositories, trusted runners, credentials and deployment system. The qualification command reports gaps for a human reviewer. The current reference run is **not production qualified**.
+**InfraFrontier 5.0.1** is a local coordinator for AI infrastructure work. Its CLI plans tasks, launches adapters and checks evidence. You bring the source repositories, trusted runners, credentials and deployment system. The qualification command reports gaps for a human reviewer. The current reference run is **not production qualified**.
 
 The [lifecycle profile](lifecycle.md) determines the applicable stages. The CLI and authenticated console share a read-only snapshot implementation. The console filters fields by role. Local CLI access follows filesystem permissions. Approval binds to a revision. Exported HTML represents the state at generation time.
 

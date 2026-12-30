@@ -1,5 +1,18 @@
 # 开发者指南
 
+## 初始化开发环境
+
+从干净的 Git 检出目录运行，预先安装 Python 3.10 或更高版本、Git 和 Node.js 18 或更高版本。初始化命令在项目根目录创建或复用专用的 .venv，并安装固定版本的直接开发依赖。不要在该目录保存项目数据。
+
+```sh
+python3 dev.py bootstrap
+.venv/bin/python dev.py doctor
+.venv/bin/python dev.py check
+.venv/bin/python dev.py test
+```
+
+检查命令会验证版本、双语示例、链接和临时 Pages 站点。测试命令还会运行回归套件。安装可选 SDK 后复测 DSH，设置 IF_BROWSER 指向 Chrome 可执行文件后用 `.venv/bin/python dev.py browser` 单独执行浏览器测试。核查所有跳过项。工具不会推送、签署或部署。
+
 ## 代码导航
 
 从命令分发开始，结合[系统架构](architecture.md)与[托管流程](managed-workflow.md)追踪一个任务。项目状态由协调器修改，运行时输出须经验证。

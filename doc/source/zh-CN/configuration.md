@@ -2,7 +2,7 @@
 
 ## 应编辑哪个文件
 
-以[参考基线](../../../examples/reference/baseline.yaml)、[默认策略](../../../policies/default.yaml)、[运行时示例](../../../examples/runtimes.yaml)和[项目组合文件](../../../examples/portfolio.yaml)为起点。工具与目标项目应分开存放。下文描述 v5.0.0 实际读取的输入。
+以[参考基线](../../../examples/reference/baseline.yaml)、[默认策略](../../../policies/default.yaml)、[运行时示例](../../../examples/runtimes.yaml)和[项目组合文件](../../../examples/portfolio.yaml)为起点。工具与目标项目应分开存放。下文描述 v5.0.1 实际读取的输入。
 
 | 文件 | 生命周期 |
 |---|---|

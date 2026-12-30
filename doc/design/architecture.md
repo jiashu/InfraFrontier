@@ -1,6 +1,6 @@
 # Architecture and data ownership
 
-The [v5.0.0 architecture](../source/en/architecture.md) traces state across the project, portfolio, deployment controller and recovery archive. See the [configuration reference](../source/en/configuration.md) for input ownership.
+The [v5.0.1 architecture](../source/en/architecture.md) traces state across the project, portfolio, deployment controller and recovery archive. See the [configuration reference](../source/en/configuration.md) for input ownership.
 
 ## Generic core and project configuration
 
