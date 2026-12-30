@@ -121,6 +121,11 @@ def snapshot(p, remote=None, eligible=None):
         if r["state"]=="Running" and r.get("lease") and datetime.fromisoformat(r["lease"]["expires"])<=datetime.now(timezone.utc):
             r["reasons"].append("Lease expired. Inspect and recover.")
             r["status"]="Blocked"
+    if "lifecycle" in p and "planning" not in p["lifecycle"]["completed"]:
+        for row in rows.values():
+            if row["status"]=="Ready":
+                row["status"]="Blocked"
+                row["reasons"].append("Awaiting lifecycle planning")
     for key,ids in p.get("artifact_holds",{}).items():
         for i in ids:
             rows[i]["reasons"].append("Revising "+key)

@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.9 · Lifecycle orchestration
+
+Seven opt-in profiles gate dispatch, integration and release on reviewed evidence. The coordinator preserves the original workflow for projects that have not enrolled. See [Lifecycle orchestration](../source/en/lifecycle.md).
+
 ## v4.8 · Verification engineering
 
 Formal verification links independently reviewed test cases to attested candidate runs. Integration requires current passing coverage when formal tests are registered. See [Verification engineering](../source/en/verification.md).

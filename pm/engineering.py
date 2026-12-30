@@ -301,6 +301,8 @@ def coordination_id(p):
 
 
 def dispatch(root,p,i,worker,node=None,expected_plan=None):
+    from .lifecycle import guard as stage_guard
+    stage_guard(root,p,"planning")
     if expected_plan is not None:
         require(coordination_id(p)==expected_plan,"Project inputs changed. Plan again.")
         node = node or None
@@ -391,6 +393,8 @@ def artifacts(root,p,t,sha,manifest):
 
 
 def integration(root,p,path,actor):
+    from .lifecycle import guard as stage_guard
+    stage_guard(root,p,"verification")
     from .verification import gate
     gate(root,p)
     data=load(path)
@@ -461,6 +465,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
         from .registry import records
+        archive[args[0]]["lifecycle"]=p.pop("lifecycle",None)
         archive[args[0]]["test_runs"]=p.pop("test_runs",{})
         archive[args[0]]["documents"]={k:rows[-1]["revision"] for k,rows in records(p).items()}
         archive[args[0]]["guidance"]=p.pop("guidance",{})
@@ -539,6 +544,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         p["integration"]=integration(root,p,args[0],role(p,key,"ci"))
         return p["integration"]
     if cmd=="release":
+        from .lifecycle import guard as stage_guard
+        stage_guard(root,p,"integration")
         require(not p.get("artifact_holds"),"Resolve pending artifact revisions")
         actor=role(p,key,"release")
         tag,path=args

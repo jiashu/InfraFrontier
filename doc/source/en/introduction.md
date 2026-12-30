@@ -80,3 +80,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.8 · Verification engineering
 
 [Verification engineering](verification.md) · Formal verification links independently reviewed test cases to attested candidate runs. Integration requires current passing coverage when formal tests are registered.
+
+## v4.9 · Lifecycle orchestration
+
+[Lifecycle orchestration](lifecycle.md) · Seven opt-in profiles gate dispatch, integration and release on reviewed evidence. The coordinator preserves the original workflow for projects that have not enrolled.

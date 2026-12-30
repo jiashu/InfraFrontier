@@ -69,6 +69,17 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Lifecycle"){
+    const flow=await api("lifecycle");
+    if(!flow){add(detail,"h2","No active lifecycle");return}
+    const stages=Object.entries(flow.gates);
+    const done=stages.filter(([k,v])=>v.status==="complete").length;
+    add(detail,"h2",flow.profile.name+" · "+done+" / "+stages.length);
+    for(const [stage,gate] of stages){
+      add(list,"p",stage+" · "+gate.status);
+      if(gate.reason)add(detail,"p",stage+" · "+gate.reason);
+    }
+    add(detail,"h3","Exceptions");json(detail,flow.exceptions);
   }else if(current==="Verification"){
     const report=await api("verification");
     add(detail,"h2","Check coverage");json(detail,report.coverage);
@@ -134,7 +145,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Verification","Trace","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","Lifecycle","My reviews","All reviews","Requirements","Architecture","Design","Verification","Trace","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

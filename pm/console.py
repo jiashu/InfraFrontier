@@ -73,6 +73,9 @@ class Coordinator:
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),
                     releases={k:r["status"] for k,r in p["releases"].items()})
+            case ["lifecycle"]:
+                from .lifecycle import command
+                return command(self.root,p,["status"],False)[0] if "lifecycle" in p else None
             case ["verification"]:
                 from .verification import command
                 return command(self.root,p,["report"])

@@ -250,3 +250,15 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `verification gaps` | Identify incomplete mappings. |
 | `verification defects` | Show failures and retests. |
 | `verification report` | Show readiness and history. |
+
+## Lifecycle orchestration
+
+| Command | Purpose |
+|---|---|
+| `lifecycle init PROFILE` | Owner freezes a built-in name or YAML profile. |
+| `lifecycle status` | Show frozen profile and progress. |
+| `lifecycle validate` | Verify structure and digest. |
+| `lifecycle gates` | Recompute stage readiness. |
+| `lifecycle advance STAGE` | Owner records current stage proof. |
+| `lifecycle except STAGE KIND REASON` | Owner records an optional exception. |
+| `lifecycle history` | Inspect transition history. |

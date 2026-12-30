@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"lifecycle verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -159,6 +159,12 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="lifecycle":
+            from pm.lifecycle import command
+            require(p.get("managed"),"Managed project required")
+            result,changed=command(a.root.resolve(),p,args,authorized)
+            if changed:
+                p["events"].append(dict(at=now(),action=cmd,id=args[0],detail=result))
         if cmd=="verification":
             from pm.verification import command
             require(p.get("managed"),"Managed project required")
@@ -243,7 +249,7 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("reviews","artifact","integrate","release","rollback","close","deployment-result","enroll","rotate","revoke","guidance","guidance-import"):
+        if changed and cmd not in ("lifecycle","reviews","artifact","integrate","release","rollback","close","deployment-result","enroll","rotate","revoke","guidance","guidance-import"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):

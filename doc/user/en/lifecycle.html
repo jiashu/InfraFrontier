@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lifecycle orchestration · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html" aria-current="page">Lifecycle orchestration</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/lifecycle.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#enroll-a-cycle">Enroll a cycle</a><a href="#operate-each-gate">Operate each gate</a><a href="#customize-a-profile">Customize a profile</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9 · 20 / 21</small>
+<h1>Lifecycle orchestration</h1></header>
+<section id="enroll-a-cycle"><h2>Enroll a cycle</h2><p>Managed projects opt in with an owner key while all tasks are in the backlog. Enrollment freezes a validated profile and its digest for this cycle. Keep the current profile with the project records. At the next cycle the owner can enroll a new profile. Existing unenrolled projects keep their previous process.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; lifecycle init feature
+./infrafrontier --root &quot;$ROOT&quot; lifecycle validate
+./infrafrontier --root &quot;$ROOT&quot; lifecycle gates
+./infrafrontier --root &quot;$ROOT&quot; lifecycle status
+</code></pre>
+<p>Greenfield, brownfield, feature, migration and optimization use all seven stages. Bugfix and research omit architecture and design. Use lowercase names. The original workflow command provides advisory outlines. Profiles govern execution. The console Lifecycle page reads GET <code>/api/v1/lifecycle</code>.</p>
+</section><section id="operate-each-gate"><h2>Operate each gate</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>Before owner advancement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>requirements</td>
+  <td>Match <a href="requirements.html">approved requirements</a> to the baseline.</td>
+</tr>
+<tr>
+  <td>architecture</td>
+  <td>Cover requirements with approved <a href="architecture-review.html">models and decisions</a>.</td>
+</tr>
+<tr>
+  <td>design</td>
+  <td>Review the HLD, interfaces and LLD. <a href="design.html">Bind every task</a>.</td>
+</tr>
+<tr>
+  <td>planning</td>
+  <td>Resolve decisions and inspect paths, owners, risk and budgets. Advancing enables dispatch.</td>
+</tr>
+<tr>
+  <td>implementation</td>
+  <td>Finish tasks, independently attest candidates and obtain code approvals.</td>
+</tr>
+<tr>
+  <td>verification</td>
+  <td>Record passing <a href="verification.html">case results</a> for every check. Advancing enables CI integration.</td>
+</tr>
+<tr>
+  <td>integration</td>
+  <td>Merge, rerun CI, integrate and obtain approval of an integration artifact with metadata.revision equal to the integrated Git SHA.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Approve test specifications and cases before candidate attestation. Use a separate documentation branch for the final integration artifact. Review the readiness report before authorizing an external rollout. Release keys remain separate.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; lifecycle advance requirements
+./infrafrontier --root &quot;$ROOT&quot; lifecycle history
+</code></pre>
+<p>Repeat advance using each ready stage ID. A blocked stage displays its missing input. A changed proof requires renewed advancement. Recheck the graph after resolving comments or revising upstream inputs. Earlier history remains available.</p>
+</section><section id="customize-a-profile"><h2>Customize a profile</h2><p>Supply a reviewed YAML path instead of a built-in name. This compact profile permits independent preparation of additional documents while retaining mandatory gates. For a full workflow insert architecture and design before planning and update depends_on accordingly.</p>
+<pre><code class="language-yaml">name: reviewed-fix
+version: 1
+stages:
+  - id: requirements
+    approval_roles: [requirements-reviewer]
+    optional: [srs]
+  - id: planning
+    depends_on: [requirements]
+  - id: implementation
+    depends_on: [planning]
+  - id: verification
+    depends_on: [implementation]
+    require_all_checks: true
+  - id: integration
+    depends_on: [verification]
+    required_artifacts: [integration]
+</code></pre>
+<p>Additional required_artifacts supplement stage defaults. Only explicitly optional inputs can receive a documented owner exception. Mandatory verification remains enforced. Unknown stages, cycles and missing core dependencies fail validation.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>
