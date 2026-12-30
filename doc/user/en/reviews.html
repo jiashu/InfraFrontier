@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human review handbook · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html" aria-current="page">Human review handbook</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/reviews.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#assign-reviewers">Assign reviewers</a><a href="#review-the-exact-revision">Review the exact revision</a><a href="#revision-and-audit">Revision and audit</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.2 · 13 / 14</small>
+<h1>Human review handbook</h1></header>
+<section id="assign-reviewers"><h2>Assign reviewers</h2><p>Start with a registered <a href="artifacts.html">artifact</a>. The owner enrolls independent named accounts with separate private key files outside the checkout. Choose reviewers by artifact type. The original task review command remains separate.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Role</th>
+  <th>Artifact types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>requirements-reviewer</td>
+  <td>Requirements and SRS</td>
+</tr>
+<tr>
+  <td>architecture-reviewer</td>
+  <td>architecture, adr</td>
+</tr>
+<tr>
+  <td>design-reviewer</td>
+  <td>hld, lld, interface</td>
+</tr>
+<tr>
+  <td>verification-reviewer</td>
+  <td>test-specification, test-case</td>
+</tr>
+<tr>
+  <td>integration-reviewer</td>
+  <td>integration, release</td>
+</tr>
+<tr>
+  <td>review</td>
+  <td>implementation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optionally set <code>metadata.reviewers</code> to a list of required names and <code>metadata.review_due</code> to a quoted ISO date on the descriptor. The deadline is advisory. Set <code>metadata.author</code> to the author account if Git uses another display name. The coordinator rejects matching author or owner names. Administrators must verify identities and keep keys separate. Local capabilities cannot rule out aliases or shared credentials.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; enroll ann architecture-reviewer &quot;$KEYS/ann&quot;
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; enroll bob architecture-reviewer &quot;$KEYS/bob&quot;
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact submit ARCH-001 1 ann bob
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews pending
+</code></pre>
+</section><section id="review-the-exact-revision"><h2>Review the exact revision</h2><p>Use the returned review ID in place of RV-1. Inspect the exported snapshot and compare the previous revision when available. Check requirement coverage, design alternatives, component boundaries, failure modes and verification criteria. A new blocking comment clears prior votes. The thread author must resolve each blocking comment.</p>
+<pre><code class="language-yaml">text: Explain the ownership invariant for shared buffers.
+blocking: true
+start: 1
+end: 1
+</code></pre>
+<p>Save as <code>comment.yaml</code>. Omit both line fields for a document comment. Add <code>reply_to: C1</code> to reply. Use the following steps only after the question has been addressed and each reviewer has examined the document independently.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; reviews show RV-1
+./infrafrontier --root &quot;$ROOT&quot; artifact export ARCH-001 1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews comment RV-1 comment.yaml
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews resolve RV-1 C1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews approve RV-1 1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/bob&quot; reviews approve RV-1 1
+</code></pre>
+</section><section id="revision-and-audit"><h2>Revision and audit</h2><p>Defer to leave the review open. Request changes using a YAML file with a nonempty <code>reason</code> or reject with an inline explanation. Both close the current submission. Commit the correction, register the next revision and submit it again. The prior review becomes superseded. Replace retired reviewers in a fresh revision. Rotate compromised keys immediately. Review events preserve decisions, actors, timestamps and approval digests in private coordinator state. Document approval alone cannot authorize implementation or release.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

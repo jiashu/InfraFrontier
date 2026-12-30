@@ -120,7 +120,7 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 
 | Syntax | Behavior |
 |---|---|
-| `enroll NAME ROLE FILE` | Owner creates a new ci, review or release capability. |
+| `enroll NAME ROLE FILE` | Owner creates ci, review, release or a [document reviewer](reviews.md) capability. |
 | `rotate NAME NEW_FILE` | Owner replaces an enrolled key. Use a fresh external path. |
 | `revoke NAME REASON` | Owner retires an actor name permanently. |
 | `health` | Inspect coordinator faults and local release checks. |
@@ -171,3 +171,18 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `artifact diff ID REV1 REV2` | Compare Markdown snapshots. |
 | `artifact validate` | Check snapshots, references and current sources. |
 | `artifact export ID REV` | Print the exact document. |
+
+## Human review handbook
+
+| Command | Purpose |
+|---|---|
+| `artifact submit ID REV [NAMES...]` | Owner submits a draft. |
+| `reviews pending` | List open reviews, optionally scoped by actor key. |
+| `reviews show REVIEW` | Inspect comments and votes. |
+| `reviews history ID` | Inspect artifact audit history. |
+| `reviews comment REVIEW FILE` | Append a comment or reply. |
+| `reviews resolve REVIEW COMMENT` | Resolve your comment. |
+| `reviews approve REVIEW REV` | Approve one exact revision. |
+| `reviews request-changes REVIEW FILE` | Close with required changes. |
+| `reviews reject REVIEW REASON` | Reject this revision. |
+| `reviews defer REVIEW REASON` | Record a deferral. |

@@ -36,6 +36,13 @@ def content(root, row):
     return data.decode()
 
 
+def check_source(root,row):
+    path=root/row["source"]
+    require(path.resolve()==path and path.is_file() and digest(path.read_bytes())==row["sha256"]
+            and git(root,"rev-parse","HEAD:"+row["source"])==row["blob"], "Source drift: "+row["id"])
+    content(root,row)
+
+
 def verify(root, project, current=False):
     items = records(project)
     for key, rows in items.items():
@@ -48,10 +55,7 @@ def verify(root, project, current=False):
             for dep in row["dependencies"]:
                 get(project, dep["id"], dep["revision"])
         if current:
-            path = root/row["source"]
-            require(path.resolve() == path and path.is_file() and digest(path.read_bytes()) == row["sha256"]
-                    and git(root, "rev-parse", "HEAD:"+row["source"]) == row["blob"],
-                    "Source drift: "+key)
+            check_source(root,row)
     return {"valid": True, "artifacts": len(items)}
 
 
@@ -110,6 +114,9 @@ def register(root, project, file, key=None):
         with target.open("xb") as stream:
             stream.write(data)
     content(root,spec)
+    if history:
+        from .reviews import supersede
+        supersede(project,history[-1])
     items.setdefault(name,[]).append(spec)
     project["registry"] = {"schema":1,"items":items}
     return spec
@@ -151,6 +158,9 @@ def command(root, project, args, authorized):
                 f.write((base/"project.yaml").read_bytes())
             project["registry"] = {"schema":1,"items":{}}
             return {"schema":1,"backup":f.name}, True
+        case ["submit",key,rev,*names]:
+            from .reviews import submit
+            return submit(root,project,key,rev,names),True
         case ["register",file]:
             return register(root,project,file), True
         case ["revise",key,file]:

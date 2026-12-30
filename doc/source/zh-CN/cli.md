@@ -120,7 +120,7 @@
 
 | 语法 | 行为 |
 |---|---|
-| `enroll NAME ROLE FILE` | 负责人创建 ci、review 或 release 凭据。 |
+| `enroll NAME ROLE FILE` | 负责人创建 ci、review、release 或[文档评审](reviews.md)凭据。 |
 | `rotate NAME NEW_FILE` | 负责人更换密钥，使用新的外部路径。 |
 | `revoke NAME REASON` | 负责人永久停用角色名称。 |
 | `health` | 检查协调器故障及本地发布条件。 |
@@ -171,3 +171,18 @@
 | `artifact diff ID REV1 REV2` | 比较文档快照。 |
 | `artifact validate` | 检查快照、引用与当前来源。 |
 | `artifact export ID REV` | 输出指定修订文档。 |
+
+## 人工评审手册
+
+| 命令 | 说明 |
+|---|---|
+| `artifact submit ID REV [NAMES...]` | 所有者提交草稿。 |
+| `reviews pending` | 列出开放评审，可按角色密钥筛选。 |
+| `reviews show REVIEW` | 查看评论和投票。 |
+| `reviews history ID` | 查看制品评审历史。 |
+| `reviews comment REVIEW FILE` | 添加评论或回复。 |
+| `reviews resolve REVIEW COMMENT` | 解决自己的评论。 |
+| `reviews approve REVIEW REV` | 批准指定修订。 |
+| `reviews request-changes REVIEW FILE` | 请求修改并关闭。 |
+| `reviews reject REVIEW REASON` | 拒绝本次修订。 |
+| `reviews defer REVIEW REASON` | 记录暂缓。 |

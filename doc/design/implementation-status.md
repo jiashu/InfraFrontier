@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.2 · Human review handbook
+
+Independent reviewers can discuss exact snapshots, request changes and approve a revision together. Existing registry records need no migration. See [Human review handbook](../source/en/reviews.md).
+
 ## v4.1 · Engineering artifacts
 
 Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration. See [Engineering artifacts](../source/en/artifacts.md).

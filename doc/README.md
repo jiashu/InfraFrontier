@@ -1,4 +1,4 @@
-# InfraFrontier v4.1 documentation
+# InfraFrontier v4.2 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -20,6 +20,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Release qualification](source/en/qualification.md) | [发布资格检查](source/zh-CN/qualification.md) |
 | [Contributor guide](source/en/development.md) | [开发者指南](source/zh-CN/development.md) |
 | [Engineering artifacts](source/en/artifacts.md) | [工程制品管理](source/zh-CN/artifacts.md) |
+| [Human review handbook](source/en/reviews.md) | [人工评审手册](source/zh-CN/reviews.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references

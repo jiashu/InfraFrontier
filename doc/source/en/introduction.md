@@ -52,3 +52,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.1 · Engineering artifacts
 
 [Engineering artifacts](artifacts.md) · Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration.
+
+## v4.2 · Human review handbook
+
+[Human review handbook](reviews.md) · Independent reviewers can discuss exact snapshots, request changes and approve a revision together. Existing registry records need no migration.

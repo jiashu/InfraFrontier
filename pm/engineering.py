@@ -505,7 +505,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
             name,kind,path=args
             require(name not in p["actors"] and name not in p.get("retired",[]),"Invalid or duplicate actor")
         identifier(name)
-        require(kind in ("review","ci","release"),"Invalid or duplicate actor")
+        from .reviews import ROLES
+        require(kind in ROLES or kind in ("ci","release"),"Invalid or duplicate actor")
         require(not any(t.get("worker")==name or t["owner"]==name for t in p["tasks"].values()),"Actor must be independent")
         target=Path(path).resolve()
         require(not target.is_relative_to(root),"Keep keys outside the project")

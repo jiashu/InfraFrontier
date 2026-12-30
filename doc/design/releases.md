@@ -1,4 +1,8 @@
-# Release history through v4.1
+# Release history through v4.2
+
+## v4.2 · Human review handbook
+
+Independent reviewers can discuss exact snapshots, request changes and approve a revision together. Existing registry records need no migration. See [Human review handbook](../source/en/reviews.md).
 
 ## v4.1 · Engineering artifacts
 

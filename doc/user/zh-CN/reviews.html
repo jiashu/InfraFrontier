@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工评审手册 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html" aria-current="page">人工评审手册</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/reviews.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#assign-reviewers">指派评审人</a><a href="#review-the-exact-revision">评审指定修订</a><a href="#revision-and-audit">修订与审计</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.2 · 13 / 14</small>
+<h1>人工评审手册</h1></header>
+<section id="assign-reviewers"><h2>指派评审人</h2><p>先<a href="artifacts.html">登记制品</a>。所有者在仓库外用独立私钥文件登记不同的具名评审人，根据制品类型选择角色。原有任务评审命令保持独立。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>角色</th>
+  <th>制品类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>requirements-reviewer</td>
+  <td>需求与需求规格</td>
+</tr>
+<tr>
+  <td>architecture-reviewer</td>
+  <td>architecture, adr</td>
+</tr>
+<tr>
+  <td>design-reviewer</td>
+  <td>hld, lld, interface</td>
+</tr>
+<tr>
+  <td>verification-reviewer</td>
+  <td>test-specification, test-case</td>
+</tr>
+<tr>
+  <td>integration-reviewer</td>
+  <td>integration, release</td>
+</tr>
+<tr>
+  <td>review</td>
+  <td>implementation</td>
+</tr>
+</tbody>
+</table></div>
+<p>描述文件可指定 <code>metadata.reviewers</code> 必需评审人名单与 <code>metadata.review_due</code> 带引号的 ISO 日期。期限用于提示。若 Git 显示名不同，用 <code>metadata.author</code> 指定作者账号。协调器拒绝与作者或负责人同名的评审。管理员须核实人员身份并隔离密钥。本地凭据无法排除别名或共享密钥。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; enroll ann architecture-reviewer &quot;$KEYS/ann&quot;
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; enroll bob architecture-reviewer &quot;$KEYS/bob&quot;
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact submit ARCH-001 1 ann bob
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews pending
+</code></pre>
+</section><section id="review-the-exact-revision"><h2>评审指定修订</h2><p>用返回的评审编号替换 RV-1。查看导出的快照，与上一修订比较。检查需求覆盖、设计备选、组件边界、故障处理和验证条件。新增阻塞评论会清除已有投票。每条阻塞评论需由评论作者解决。</p>
+<pre><code class="language-yaml">text: Explain the ownership invariant for shared buffers.
+blocking: true
+start: 1
+end: 1
+</code></pre>
+<p>保存为 <code>comment.yaml</code>。文档级评论可省略起止行。用 <code>reply_to: C1</code> 回复。仅在问题解决且每名评审人独立检查后执行以下步骤。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; reviews show RV-1
+./infrafrontier --root &quot;$ROOT&quot; artifact export ARCH-001 1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews comment RV-1 comment.yaml
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews resolve RV-1 C1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/ann&quot; reviews approve RV-1 1
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$KEYS/bob&quot; reviews approve RV-1 1
+</code></pre>
+</section><section id="revision-and-audit"><h2>修订与审计</h2><p>暂缓会保留开放评审。用含非空 <code>reason</code> 的 YAML 请求修改，或直接说明理由拒绝，两者均关闭本次提交。提交修正文件、登记下一修订并重新送审。旧评审标为已替代。通过新修订替换已撤销的评审人。密钥泄露后立即轮换。协调器私有状态保留决定、人员、时间和批准摘要。单独批准文档不能授权实现或发布。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>
