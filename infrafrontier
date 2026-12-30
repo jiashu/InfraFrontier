@@ -34,13 +34,20 @@ def main():
             sys.exit(2)
         return
     if cmd=="project":
+        if args[:1] in (["identity"],["migrate"]):
+            from pm.identity import migrate
+            print(json.dumps(migrate(a.root,args,a.owner_key),indent=2))
+            return
         from pm.onboard import command
         print(json.dumps(command(a.root,args),indent=2,ensure_ascii=False))
         return
     if cmd=="restore-check":
         from pm.archive import drill
         require(len(args)==2,"Provide the backup directory and expected manifest digest")
-        print(json.dumps(drill(*args),indent=2))
+        result=drill(*args)
+        if path.exists():
+            require(result["project_id"]==eng.load(path).get("project_id"),"Archive belongs to another project")
+        print(json.dumps(result,indent=2))
         return
     if cmd=="advise":
         from pm.advice import advise
@@ -73,7 +80,7 @@ def main():
             result=compare(eng.load(args[0]))
         elif cmd=="collect":
             from pm.checks import collect
-            result=collect(*args,environment=a.environment)
+            result=collect(*args,environment=a.environment,coordinator=a.root)
         elif cmd=="run":
             result=worker.run(a.root,args,a.runtime)
         elif cmd=="runtime":
@@ -127,6 +134,7 @@ def main():
         if cmd=="init":
             require(not path.exists(),"Already initialized")
             p=project(" ".join(args) or a.root.resolve().name,a.demo)
+            p["project_id"]=secrets.token_hex(16)
             token=secrets.token_hex(32)
             with os.fdopen(os.open(root/"owner.key",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w") as key:
                 key.write(token)
@@ -272,6 +280,7 @@ def main():
         if cmd=="next" and args in (["remote"],["local"]):
             placement = args==["remote"]
         s=snapshot(p,remote=placement)
+        s["project_id"]=p.get("project_id")
         s["software_version"]=(eng.HOME/"VERSION").read_text().strip()
         if p.get("managed"):
             s.update(trace=eng.trace(p),guidance=p.get("guidance",{}),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))

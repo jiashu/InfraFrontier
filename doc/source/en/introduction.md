@@ -96,3 +96,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.9.3 · Qualification scenarios
 
 [Qualification scenarios](scenarios.md) · Run declarative scenarios against pinned plans and distinguish simulated checks from release sign-off.
+
+## v4.9.4 · Project identity and scale
+
+[Project identity and scale](isolation.md) · Bind new managed copies to project identity and measure concurrent coordinator reads.

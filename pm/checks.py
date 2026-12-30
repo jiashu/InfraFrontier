@@ -36,7 +36,7 @@ def architecture(root, policy, revision):
     require(not violations,"Architecture violations: "+", ".join(violations))
 
 
-def collect(directory,plan_path,out_path,environment=None):
+def collect(directory,plan_path,out_path,environment=None,coordinator=None):
     directory=Path(directory).resolve()
     out=Path(out_path).resolve()
     require(not out.is_relative_to(directory),"Store evidence outside the tested checkout")
@@ -48,6 +48,17 @@ def collect(directory,plan_path,out_path,environment=None):
     require(plan["checks"],"Empty check plan")
     sha=head(directory)
     require(plan["revision"]==sha and not git(directory,"status","--porcelain"),"Expected clean tested revision")
+    identity=None
+    if coordinator:
+        state=Path(coordinator)/".project/project.yaml"
+        if state.exists():
+            identity=load(state).get("project_id")
+    common=Path(git(directory,"rev-parse","--path-format=absolute","--git-common-dir")).resolve()
+    local=common.parent/".project/project.yaml"
+    if local.is_file():
+        origin=load(local).get("project_id")
+        require(not origin or not identity or origin==identity,"Test checkout belongs to another project")
+        identity=identity or origin
     results={}
     out.parent.mkdir(parents=True,exist_ok=True)
     env={k:v for k,v in os.environ.items() if k in ("PATH","LANG","TMPDIR","VIRTUAL_ENV")}
@@ -59,7 +70,7 @@ def collect(directory,plan_path,out_path,environment=None):
         run=uuid.uuid4().hex
         path=out.parent/(run+".log")
         with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as log:
-            log.write((json.dumps(dict(revision=sha,argv=argv,run=run,check=name))+"\n").encode())
+            log.write((json.dumps(dict(project_id=identity,revision=sha,argv=argv,run=run,check=name))+"\n").encode())
             log.flush()
             proc=subprocess.run(argv,cwd=directory,stdout=log,stderr=subprocess.STDOUT,
                                 env=env,timeout=int(info.get("seconds",300)))
@@ -70,5 +81,7 @@ def collect(directory,plan_path,out_path,environment=None):
             info.update(measured)
         results[name]=dict(info,run=run,artifact=str(path),result="pass",sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     data=dict(revision=sha,requirements=plan["requirements"],checks=results)
+    if identity:
+        data["project_id"]=identity
     save(out,json.dumps(data,indent=2))
     return data

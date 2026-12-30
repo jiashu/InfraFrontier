@@ -25,6 +25,11 @@ class Archive(unittest.TestCase):
             self.cli("restore-check",folder,"wrong",fail=True)
             args = ("restore-check",folder,result["manifest_sha256"])
             self.assertTrue(self.cli(*args)["verified"])
+            original=self.repo
+            self.repo=self.tmp/"unrelated"
+            self.cli("init","Same name")
+            self.assertIn("another project",self.cli(*args,fail=True))
+            self.repo=original
             self.assertEqual((folder/row["sha256"]).read_bytes(),
                              (self.repo/row["source"]).read_bytes())
             (folder/"objects.pack").write_bytes(b"bad")

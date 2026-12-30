@@ -360,6 +360,8 @@ def check_lease(p,t,token):
 
 
 def artifacts(root,p,t,sha,manifest):
+    from .identity import check
+    check(p,manifest)
     require(manifest["revision"]==sha and manifest["requirements"]==refs(p,t),"Stale evidence")
     checks=expected(p,t)
     rules=validators(p,t)
@@ -380,6 +382,11 @@ def artifacts(root,p,t,sha,manifest):
         path=Path(info["artifact"])
         data=path.read_bytes()
         require(data and digest(data)==info["sha256"],"Evidence digest mismatch")
+        if p.get("bound_evidence"):
+            header=json.loads(data.split(b"\n",1)[0])
+            check(p,header)
+            require((header["revision"],header["run"],header["check"])==(sha,info["run"],name),
+                    "Wrong evidence header")
         if name in rules:
             measured = from_artifact(data,rules[name],env,sha,info["run"],name)
             require(all(info.get(k)==v for k,v in measured.items()),"Reported evidence differs from measured output")
@@ -403,6 +410,9 @@ def integration(root,p,path,actor):
     from .verification import gate
     gate(root,p)
     data=load(path)
+    if 'project_id' in data:
+        from .identity import check
+        check(p,data)
     sha=head(root)
     require(sha==data["revision"] and set(data["tasks"])==set(p["tasks"]),"Integrated revision or scope mismatch")
     require(not any(c["state"]=="pending" for c in p["changes"].values()),"Open changes")

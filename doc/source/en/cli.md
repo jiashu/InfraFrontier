@@ -291,3 +291,10 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `scenario resume OUTPUT [ARCHIVE DIGEST]` | Continue |
 | `scenario report OUTPUT` | Render reports |
 | `scenario compare LEFT RIGHT` | Compare gaps |
+
+## Project identity and scale
+
+| Command | Purpose |
+|---|---|
+| `project identity` | Inspect identity and migration fingerprint |
+| `project migrate FINGERPRINT` | Enable evidence binding as owner |

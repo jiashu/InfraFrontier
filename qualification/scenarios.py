@@ -87,10 +87,11 @@ def parse(file):
         require(root.is_relative_to(folder) and root!=folder,"Keep managed copy under scenario directory")
         record=status(root)
         require(record and record["managed"] and record["id"]==manifest["project"]["id"]
+                and ("manifest" not in record or record["manifest"]==digest(config.read_bytes()))
                 and record["workflow"]==desc["workflow"] and
                 digest(baseline.read_bytes())==digest(root.with_name(root.name+".private").joinpath("baseline").read_bytes()),
                 "Expected matching onboarded baseline and workflow")
-        result.update(project=str(root),onboarding=record["fingerprint"],configuration=digest(config.read_bytes()),
+        result.update(project=str(root),project_id=record.get("project_id"),onboarding=record["fingerprint"],configuration=digest(config.read_bytes()),
                       baseline=digest(baseline.read_bytes()),requirements=policies,acceptance=criteria)
         if "archive" in inputs or "digest" in inputs:
             result.update(archive=str(inside(folder,inputs["archive"])),archive_digest=inputs["digest"])
@@ -103,6 +104,7 @@ def evaluate(plan,key,recovery=None):
     with (root/".project/.lock").open("r") as lock:
         fcntl.flock(lock,fcntl.LOCK_SH)
         project=load(root/".project/project.yaml")
+        require(project.get("project_id")==plan["project_id"],"Scenario project mismatch")
         params=(Path(plan["archive"]),plan["archive_digest"]) if "archive" in plan else ()
         if recovery:
             require(not params,"Archive already pinned")

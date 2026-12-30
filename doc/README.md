@@ -1,4 +1,4 @@
-# InfraFrontier v4.9.3 documentation
+# InfraFrontier v4.9.4 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -31,6 +31,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Project independence](source/en/independence.md) | [项目独立性](source/zh-CN/independence.md) |
 | [Isolated onboarding](source/en/onboarding.md) | [隔离接入](source/zh-CN/onboarding.md) |
 | [Qualification scenarios](source/en/scenarios.md) | [鉴定场景](source/zh-CN/scenarios.md) |
+| [Project identity and scale](source/en/isolation.md) | [项目标识与规模](source/zh-CN/isolation.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references

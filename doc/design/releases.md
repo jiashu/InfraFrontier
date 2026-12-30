@@ -1,4 +1,8 @@
-# Release history through v4.9.3
+# Release history through v4.9.4
+
+## v4.9.4 · Project identity and scale
+
+Bind new managed copies to project identity and measure concurrent coordinator reads. See [Project identity and scale](../source/en/isolation.md).
 
 ## v4.9.3 · Qualification scenarios
 

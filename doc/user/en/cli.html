@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CLI reference · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html" aria-current="page">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html">Lifecycle orchestration</a><a href="independence.html">Project independence</a><a href="onboarding.html">Isolated onboarding</a><a href="scenarios.html">Qualification scenarios</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/cli.html">简体中文</a></nav>
-<div class="layout"><aside><strong>On this page</strong><a href="#invocation">Invocation</a><a href="#setup-and-project-views">Setup and project views</a><a href="#planning-and-decisions">Planning and decisions</a><a href="#workers-and-recovery">Workers and recovery</a><a href="#planning-assistance-and-portfolio">Planning assistance and portfolio</a><a href="#verification-and-github">Verification and GitHub</a><a href="#operations-and-releases">Operations and releases</a><a href="#task-actions">Task actions</a><a href="#engineering-artifacts">Engineering artifacts</a><a href="#human-review-handbook">Human review handbook</a><a href="#local-review-console">Local review console</a><a href="#requirements-engineering">Requirements engineering</a><a href="#architecture-governance">Architecture governance</a><a href="#detailed-design">Detailed design</a><a href="#traceability-and-impact">Traceability and impact</a><a href="#verification-engineering">Verification engineering</a><a href="#lifecycle-orchestration">Lifecycle orchestration</a><a href="#project-independence">Project independence</a><a href="#isolated-onboarding">Isolated onboarding</a><a href="#qualification-scenarios">Qualification scenarios</a></aside>
-<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9.3 · 07 / 24</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html" aria-current="page">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html">Lifecycle orchestration</a><a href="independence.html">Project independence</a><a href="onboarding.html">Isolated onboarding</a><a href="scenarios.html">Qualification scenarios</a><a href="isolation.html">Project identity and scale</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/cli.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#invocation">Invocation</a><a href="#setup-and-project-views">Setup and project views</a><a href="#planning-and-decisions">Planning and decisions</a><a href="#workers-and-recovery">Workers and recovery</a><a href="#planning-assistance-and-portfolio">Planning assistance and portfolio</a><a href="#verification-and-github">Verification and GitHub</a><a href="#operations-and-releases">Operations and releases</a><a href="#task-actions">Task actions</a><a href="#engineering-artifacts">Engineering artifacts</a><a href="#human-review-handbook">Human review handbook</a><a href="#local-review-console">Local review console</a><a href="#requirements-engineering">Requirements engineering</a><a href="#architecture-governance">Architecture governance</a><a href="#detailed-design">Detailed design</a><a href="#traceability-and-impact">Traceability and impact</a><a href="#verification-engineering">Verification engineering</a><a href="#lifecycle-orchestration">Lifecycle orchestration</a><a href="#project-independence">Project independence</a><a href="#isolated-onboarding">Isolated onboarding</a><a href="#qualification-scenarios">Qualification scenarios</a><a href="#project-identity-and-scale">Project identity and scale</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9.4 · 07 / 25</small>
 <h1>CLI reference</h1></header>
 <section id="invocation"><h2>Invocation</h2><p>Run from the harness checkout. Examples use a POSIX shell. Uppercase words in tables denote values to supply. Brackets mark optional arguments. Put global options before the command. Paths are relative to the calling directory unless specified otherwise.</p>
 <pre><code class="language-sh">./infrafrontier --version
@@ -936,6 +936,24 @@
 <tr>
   <td><code>scenario compare LEFT RIGHT</code></td>
   <td>Compare gaps</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="project-identity-and-scale"><h2>Project identity and scale</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>Command</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>project identity</code></td>
+  <td>Inspect identity and migration fingerprint</td>
+</tr>
+<tr>
+  <td><code>project migrate FINGERPRINT</code></td>
+  <td>Enable evidence binding as owner</td>
 </tr>
 </tbody>
 </table></div>

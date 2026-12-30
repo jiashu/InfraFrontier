@@ -27,9 +27,10 @@ class Onboard(unittest.TestCase):
         self.file.write_text(yaml.safe_dump(self.data))
 
     def test_layouts(self):
-        for i,path in enumerate(["lib/a.py","src/main.cpp","packages/sub/docs/index.md"]):
+        for i,path in enumerate(["lib/a.py","src/main.cpp","packages/sub/docs/index.md","CMakeLists.txt",
+                                 "docs/concepts/guide.md","README.md","harness/cli.py"]):
             src=self.source/path
-            src.parent.mkdir(parents=True)
+            src.parent.mkdir(parents=True,exist_ok=True)
             src.write_text("clean")
             self.commit()
             src.write_text("dirty")
@@ -42,6 +43,8 @@ class Onboard(unittest.TestCase):
             self.assertTrue(plan["source"]["dirty"])
             result=onboard(self.file,plan["fingerprint"])
             self.assertEqual(status(dst),result)
+            self.assertTrue(load(dst/".project/project.yaml")["bound_evidence"])
+            self.assertEqual(load(dst/".project/project.yaml")["project_id"],result["project_id"])
             self.assertEqual((dst/"AGENTS.md").read_text(),"local")
             self.assertEqual((dst/path).read_text(),"clean")
             self.assertEqual(src.read_text(),"dirty")

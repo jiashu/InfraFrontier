@@ -37,13 +37,15 @@ class Coordinator:
                     if actor["role"] in ROLES and hmac.compare_digest(actor["key"],value):
                         token=secrets.token_urlsafe(32)
                         nonce=secrets.token_urlsafe(32)
-                        self.sessions[token]=(moment+900,name,value,nonce)
+                        self.sessions[token]=(moment+900,name,value,nonce,project.get("project_id"))
                         return {"user":name,"csrf":nonce,"cookie":token}
                 raise PermissionError()
             session=self.sessions.get(token)
             if not session:
                 raise PermissionError()
-            _,name,value,expected=session
+            _,name,value,expected,identity=session
+            if project.get("project_id")!=identity:
+                raise PermissionError()
             if project["actors"].get(name,{}).get("key")!=value or not hmac.compare_digest(nonce,expected):
                 raise PermissionError()
             if body is None:
@@ -69,7 +71,7 @@ class Coordinator:
         match route.split("/"):
             case ["project"]:
                 from .onboard import status
-                return dict(onboarding=status(self.root),name=p["name"],user=name,base=p["base"],tasks={k:dict(
+                return dict(project_id=p.get("project_id"),onboarding=status(self.root),name=p["name"],user=name,base=p["base"],tasks={k:dict(
                     state=t["state"],deps=t["deps"],worker=t.get("worker"),checks=t["checks"],
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),

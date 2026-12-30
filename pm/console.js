@@ -134,7 +134,7 @@ async function refresh(){
   }else if(current==="Audit"){json(detail,await api("audit"))}
   else{
     const p=await api("project");
-    if(current==="Overview"){add(detail,"h2",p.name);json(detail,{onboarding:p.onboarding,base:p.base,integration:p.integration,releases:p.releases})}
+    if(current==="Overview"){add(detail,"h2",p.name);json(detail,{project_id:p.project_id,onboarding:p.onboarding,base:p.base,integration:p.integration,releases:p.releases})}
     else{for(const [key,t] of Object.entries(p.tasks))button(list,key+" · "+t.state,()=>{detail.replaceChildren();json(detail,t)})}
   }
 }

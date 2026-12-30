@@ -47,7 +47,7 @@ def backup(root,project,destination):
     with (folder/"objects.pack").open("xb") as stream:
         git_stream(root,["pack-objects","--stdout","--revs"],stdout=stream,
                    input=("\n".join(sorted(commits))+"\n").encode())
-    manifest = dict(version=1,revision=revision,format=git(root,"rev-parse","--show-object-format"),
+    manifest = dict(version=1,project_id=project.get("project_id"),revision=revision,format=git(root,"rev-parse","--show-object-format"),
                     files={file.name:checksum(file) for file in sorted(folder.iterdir())})
     path = folder/"manifest.json"
     path.write_text(json.dumps(manifest,sort_keys=True))
@@ -66,6 +66,7 @@ def drill(source,expected):
         require(name in ("project.yaml","objects.pack") or re.fullmatch("[a-f0-9]{64}",name),"Invalid archive entry")
         require(checksum(folder/name)==value,"Damaged archive entry")
     project = load(folder/"project.yaml")
+    require(manifest.get("project_id")==project.get("project_id"),"Archive project mismatch")
     keys = set(evidence_ids(project))
     require(keys==files.keys()-{"project.yaml","objects.pack"},"Evidence list differs")
     revision = project["integration"]["revision"]
@@ -84,4 +85,4 @@ def drill(source,expected):
         for key in keys:
             shutil.copyfile(folder/key,artifacts/key)
         verify_release(root,project)
-    return dict(verified=True,revision=revision,objects=len(keys))
+    return dict(verified=True,project_id=project.get("project_id"),revision=revision,objects=len(keys))

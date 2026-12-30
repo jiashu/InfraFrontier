@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目标识与规模 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html">验证工程</a><a href="lifecycle.html">生命周期编排</a><a href="independence.html">项目独立性</a><a href="onboarding.html">隔离接入</a><a href="scenarios.html">鉴定场景</a><a href="isolation.html" aria-current="page">项目标识与规模</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/isolation.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#bind-a-coordinator">绑定协调器</a><a href="#reproduce-measurements">复现测量</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.9.4 · 24 / 25</small>
+<h1>项目标识与规模</h1></header>
+<section id="bind-a-coordinator"><h2>绑定协调器</h2><p>项目别名可以重复。新协调器生成独立的 <code>project_id</code>。隔离接入自动要求新的候选与集成任务清单和检查日志头包含匹配标识。直接 <code>init</code> 在所有者迁移前仍支持旧式无标识证据。冲突的标识始终会被拒绝。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; project identity
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; project migrate &quot;$FINGERPRINT&quot;
+./infrafrontier --root &quot;$ROOT&quot; collect &quot;$TREE&quot; &quot;$PLAN&quot; &quot;$EVIDENCE&quot;
+./infrafrontier --root &quot;$ROOT&quot; restore-check &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+</code></pre>
+<p>迁移前备份证据、完成活动任务并核对标识指纹。单向更新保留历史证据并记录原状态摘要。新证据使用相同协调器采集。Git 工作树也可识别所属协调器。独立克隆需要明确指定根目录。嵌套任务清单须绑定同一项目。项目标识仅用于区分记录，不能证明运行人身份。请分开保管 CI、所有者及审核密钥。</p>
+<p>指定已初始化根目录时恢复检查会拒绝其他项目的备份。请在中立目录独立校验历史归档。复制协调器状态也会复制其标识。独立项目应重新接入。迁移已有场景后请重新运行。</p>
+</section><section id="reproduce-measurements"><h2>复现测量</h2><pre><code class="language-sh">python3 -m qualification.scale
+python3 -m qualification.scale google-chrome
+</code></pre>
+<p>浏览器选项需要 Playwright 和 Chrome。合成负载包含三个项目，每个项目有 1,000 条文档元数据、500 条需求、500 项任务和 5,000 条边。五个审核会话并发读取概览。macOS Python 3.12 样本中，每项目状态占 469,547 字节，进程峰值为 174,489,600 字节，三个图共耗时 0.003 秒，生成三个看板共耗时 0.019 秒。并发读取耗时 2.47–3.16 秒。持续集成单独测量浏览器耗时。数据来自合成元数据，未包含大型附件、模型调用和生产流量。</p>
+<p>可移植性检查在 Linux Python 3.10 上覆盖接入、标识、归档及人工审核暂停。目录测试涵盖 Python、C++、CMake、嵌套包、文档和工具路径，仅检查仓库处理，不构建各语言工具链。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

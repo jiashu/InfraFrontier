@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.9.4 · Project identity and scale
+
+Bind new managed copies to project identity and measure concurrent coordinator reads. See [Project identity and scale](../source/en/isolation.md).
+
 ## v4.9.3 · Qualification scenarios
 
 Run declarative scenarios against pinned plans and distinguish simulated checks from release sign-off. See [Qualification scenarios](../source/en/scenarios.md).

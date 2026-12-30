@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project identity and scale · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html">Lifecycle orchestration</a><a href="independence.html">Project independence</a><a href="onboarding.html">Isolated onboarding</a><a href="scenarios.html">Qualification scenarios</a><a href="isolation.html" aria-current="page">Project identity and scale</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/isolation.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#bind-a-coordinator">Bind a coordinator</a><a href="#reproduce-measurements">Reproduce measurements</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9.4 · 24 / 25</small>
+<h1>Project identity and scale</h1></header>
+<section id="bind-a-coordinator"><h2>Bind a coordinator</h2><p>A project alias can repeat. New coordinators generate an independent opaque <code>project_id</code>. Isolated onboarding automatically requires matching IDs in new candidate and integration task manifests and check log headers. Direct <code>init</code> keeps support for older unlabelled evidence until the owner migrates. A supplied conflicting ID is always rejected.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; project identity
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; project migrate &quot;$FINGERPRINT&quot;
+./infrafrontier --root &quot;$ROOT&quot; collect &quot;$TREE&quot; &quot;$PLAN&quot; &quot;$EVIDENCE&quot;
+./infrafrontier --root &quot;$ROOT&quot; restore-check &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
+</code></pre>
+<p>Back up existing evidence, finish active work and review the identity fingerprint before migration. The one-way update preserves historical evidence and records the previous state digest. Collect new evidence with the matching coordinator. Checkouts registered as Git worktrees also identify their coordinator. An independent clone needs the explicit root. Bind each nested task manifest to the same project. A project ID distinguishes records and provides no proof of who ran a check. Keep CI, owner and reviewer keys private and separate.</p>
+<p>Restore checks under an initialized root reject another project's backup. Use a neutral directory to verify historical archives in isolation. Copying coordinator state duplicates its identity. Onboard a fresh repository for a distinct project. After migrating a pre-existing scenario, start a new run.</p>
+</section><section id="reproduce-measurements"><h2>Reproduce measurements</h2><pre><code class="language-sh">python3 -m qualification.scale
+python3 -m qualification.scale google-chrome
+</code></pre>
+<p>The browser option requires Playwright and Chrome. The synthetic workload creates three projects with 1,000 document metadata records, 500 requirements, 500 tasks and 5,000 edges each. Five review sessions read project overviews concurrently. A macOS Python 3.12 sample used 469,547 state bytes per project, 174,489,600 peak process bytes, 0.003 seconds for all three graphs and 0.019 seconds for all dashboard renders. Concurrent reads took 2.47–3.16 seconds. Browser timing is measured separately in CI. These are observations on generated metadata, without large attachments, model calls or production traffic.</p>
+<p>Portability checks exercise onboarding, identity, archives and human-mode pause on Python 3.10 Linux. Layout tests include Python, C++, CMake, nested packages, documentation and harness paths. They check repository handling without building each language toolchain.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

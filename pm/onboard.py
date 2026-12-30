@@ -137,6 +137,9 @@ def onboard(file,expected):
                         for p in (Path(name),*Path(name).parents)),"Unsafe checkout")
         cli("init",plan["name"])
         (dst/".project/owner.key").rename(key)
+        from .identity import migrate
+        identity=migrate(dst,["identity"],None)
+        migrate(dst,["migrate",identity["fingerprint"]],key)
         cli("bootstrap",plan["profile"])
         lock=dst/".engineering/inputs.lock.yaml"
         hashes=load(lock)
@@ -160,7 +163,7 @@ def onboard(file,expected):
             cli("baseline",private/"baseline")
             cli("lifecycle","init",plan["workflow"])
         result={k:plan[k] for k in ("id","name","fingerprint","profile","workflow","runtime","resources")}
-        result.update(source_revision=plan["source"]["revision"],base=head(dst),managed="baseline" in plan["inputs"])
+        result.update(project_id=identity["project_id"],manifest=plan["manifest"],source_revision=plan["source"]["revision"],base=head(dst),managed="baseline" in plan["inputs"])
         (dst/".project/onboarding.json").write_text(json.dumps(result))
         return result
     except BaseException:

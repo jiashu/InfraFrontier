@@ -291,3 +291,10 @@
 | `scenario resume OUTPUT [ARCHIVE DIGEST]` | 继续 |
 | `scenario report OUTPUT` | 生成报告 |
 | `scenario compare LEFT RIGHT` | 比较缺口 |
+
+## 项目标识与规模
+
+| 命令 | 说明 |
+|---|---|
+| `project identity` | 查看标识和迁移指纹 |
+| `project migrate FINGERPRINT` | 所有者启用证据绑定 |
