@@ -30,7 +30,7 @@ jobs:
           test "$rc" = 2
           python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); assert not data["ready_for_review"] and "hardware" in data["missing"]' "$RUNNER_TEMP/readiness.json"
   runtime-pair:
-    runs-on: macos-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -41,6 +41,21 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install -r requirements.txt -r requirements-dsh.txt
       - name: Exercise native and DSH with loopback fixtures
-        run: python3 -m evaluations.pilot "$RUNNER_TEMP/pair" --matched-pair --case alignment --repeats 1
+        run: |
+          if ! python3 -m evaluations.pilot "$RUNNER_TEMP/pair" --matched-pair --case alignment --repeats 1; then
+            python3 - "$RUNNER_TEMP/pair" <<'PY'
+          import json, sys
+          from pathlib import Path
+          folder = Path(sys.argv[1])
+          results = folder / "trials.jsonl"
+          if results.exists():
+              for trial in map(json.loads, results.read_text().splitlines()):
+                  if not trial["accepted"]:
+                      print("::error::Scripted trial", trial["runtime"], trial.get("stage"), trial.get("failure"))
+          for log in folder.glob("*/failure.log"):
+              print("::error::Fixture", log.parent.name, log.read_text().splitlines()[-1][:250])
+          PY
+            exit 1
+          fi
       - name: Exercise concurrent native and DSH routing
         run: python3 -m unittest tests.test_coordination.Coordination.test_native_and_dsh
