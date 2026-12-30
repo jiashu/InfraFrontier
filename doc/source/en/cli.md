@@ -214,3 +214,15 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `architecture coverage` | Find gaps and invalid models. |
 | `architecture validate` | Check approved models. |
 | `architecture conformance` | Check models and Python imports. |
+
+## Detailed design
+
+| Command | Purpose |
+|---|---|
+| `design list` | Show current designs. |
+| `design validate` | Require complete approved bindings. |
+| `design coverage` | Report gaps and errors. |
+| `design interfaces ID` | Read linked operations. |
+| `design compatibility ID REV1 REV2` | Compare interface contracts. |
+| `design propose-tasks ID` | Draft implementation scope. |
+| `design bind TASK ID` | Owner binds a task to an approved LLD. |

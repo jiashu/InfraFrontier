@@ -214,3 +214,15 @@
 | `architecture coverage` | 查找缺口和无效模型。 |
 | `architecture validate` | 检查已批准模型。 |
 | `architecture conformance` | 检查模型与 Python 导入。 |
+
+## 详细设计
+
+| 命令 | 说明 |
+|---|---|
+| `design list` | 查看当前设计。 |
+| `design validate` | 要求完整的已批准绑定。 |
+| `design coverage` | 报告缺口与错误。 |
+| `design interfaces ID` | 查看关联操作。 |
+| `design compatibility ID REV1 REV2` | 比较接口契约。 |
+| `design propose-tasks ID` | 起草实现范围。 |
+| `design bind TASK ID` | 所有者将任务绑定到批准的 LLD。 |

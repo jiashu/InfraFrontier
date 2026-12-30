@@ -25,7 +25,7 @@ class TaskContext:
             if path.is_file() and path.resolve().is_relative_to(self.workspace):
                 guidance.append(path.read_text()[:4000])
         fields = ("title", "component", "paths", "checks", "risk", "budget",
-                  "decisions_context", "dependency_revisions", "subtasks", "owner_guidance")
+                  "decisions_context", "dependency_revisions", "subtasks", "owner_guidance", "design")
         assignment = {k: self.task.get(k) for k in fields}
         assignment.update(id=self.task_id, requirements=self.requirements)
         if self.task.get("handoff"):

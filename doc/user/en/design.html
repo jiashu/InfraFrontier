@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detailed design · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html" aria-current="page">Detailed design</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/design.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#design-contracts">Design contracts</a><a href="#bind-a-task">Bind a task</a><a href="#compatibility-review">Compatibility review</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.6 · 17 / 18</small>
+<h1>Detailed design</h1></header>
+<section id="design-contracts"><h2>Design contracts</h2><p>Use <a href="artifacts.html">artifact descriptors</a> and a design-reviewer. The following YAML fragments are metadata templates for the runtime component. First register an HLD with a direct dependency on the approved <a href="architecture-review.html">architecture</a>. Describe responsibility, interactions, capacity and failure boundaries in the document.</p>
+<pre><code class="language-yaml">component: runtime
+interactions: Client requests an independent copy
+</code></pre>
+<p>Register an interface artifact referencing that HLD. Each operation needs a unique name and explicit parameter, return and error semantics.</p>
+<pre><code class="language-yaml">component: runtime
+operations:
+  - name: copy
+    parameters: bytearray
+    returns: independent bytes
+    errors: MemoryError on allocation failure
+</code></pre>
+<p>Register an LLD referencing the same HLD and its interface. Describe state transitions, resource ownership, ordering, negative cases and complexity in the Markdown.</p>
+<pre><code class="language-yaml">component: runtime
+algorithm: Construct bytes directly from the input
+data: Caller owns input and result
+states: Requested to allocated or failed
+sequence: Allocate, populate, return
+failure: Propagate MemoryError
+verification: Mutate original and compare copy
+paths: [src/copy.py]
+</code></pre>
+</section><section id="bind-a-task"><h2>Bind a task</h2><p>Approve each input in order. Propose tasks from LLD L. Manually assign task identity, milestone, owner and estimates in a reviewed baseline. The proposal's design_id is for binding after import. On the reference runtime project bind T01 directly.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; design propose-tasks L
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; design bind T01 L
+./infrafrontier --root &quot;$ROOT&quot; design coverage
+./infrafrontier --root &quot;$ROOT&quot; design validate
+</code></pre>
+<p>Only backlog tasks can be bound. Match component, requirements and exact path entries. Workers receive the bound revision, digest, specification and operations. Recheck bindings after a revision. The console Design page uses GET <code>/api/v1/design</code>. Existing unbound tasks continue in legacy mode unless a lifecycle policy requires a design.</p>
+</section><section id="compatibility-review"><h2>Compatibility review</h2><p>Compare two interface revisions. Removed operations or changed parameter, return or error descriptions are flagged. Added operations are listed separately. This conservative textual comparison requires human review of behavioral and binary compatibility. Reject outdated implementations and revise the LLD when contracts change.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

@@ -51,6 +51,14 @@ def submit(root,project,key,rev,names):
             current=get(project,dep["id"])
             require(current["revision"]==dep["revision"],"Stale design input")
             approved(root,project,current)
+    if row["type"] in ("hld","lld","interface"):
+        from .design import validate
+        from .architecture import approved
+        validate(project,row)
+        for dep in row["dependencies"]:
+            parent=get(project,dep["id"])
+            require(parent["revision"]==dep["revision"],"Stale design parent")
+            approved(root,project,parent)
     assigned = metadata.get("reviewers",names)
     require(isinstance(assigned,list) and assigned and len(assigned)==len(set(assigned))
             and (not names or names==assigned), "Provide distinct required reviewers")
@@ -115,7 +123,7 @@ def decide(root,project,who,rid,action,data):
         require(all(c["resolved"] or not c.get("blocking") for c in comments.values()),
                 "Blocking comments remain")
         require(all(n in project["actors"] for n in review["reviewers"]), "Reviewer retired, submit new revision")
-        if row["type"]=="architecture" and "components" in row.get("metadata",{}):
+        if row["type"] in ("hld","lld","interface") or (row["type"]=="architecture" and "components" in row.get("metadata",{})):
             from .architecture import approved
             for dep in row["dependencies"]:
                 current=get(project,dep["id"])

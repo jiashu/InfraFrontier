@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.6 · Detailed design
+
+Review HLD, interface and LLD revisions and bind approved design inputs to managed tasks. Existing tasks can opt in individually. See [Detailed design](../source/en/design.md).
+
 ## v4.5 · Architecture governance
 
 Validate approved components and ADRs, inspect architecture coverage and generate diagrams. The original architecture command still checks imports independently. See [Architecture governance](../source/en/architecture-review.md).

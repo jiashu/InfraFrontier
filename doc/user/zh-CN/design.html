@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>详细设计 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html" aria-current="page">详细设计</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/design.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#design-contracts">设计契约</a><a href="#bind-a-task">绑定任务</a><a href="#compatibility-review">兼容性评审</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.6 · 17 / 18</small>
+<h1>详细设计</h1></header>
+<section id="design-contracts"><h2>设计契约</h2><p>使用<a href="artifacts.html">制品描述</a>与 design-reviewer。以下 YAML 为 runtime 组件元数据模板。首先登记直接依赖已批准<a href="architecture-review.html">架构</a>的 HLD，正文说明责任、交互、容量和故障边界。</p>
+<pre><code class="language-yaml">component: runtime
+interactions: Client requests an independent copy
+</code></pre>
+<p>登记引用该 HLD 的接口制品。每个操作需唯一名称及明确的参数、返回和错误语义。</p>
+<pre><code class="language-yaml">component: runtime
+operations:
+  - name: copy
+    parameters: bytearray
+    returns: independent bytes
+    errors: MemoryError on allocation failure
+</code></pre>
+<p>登记引用同一 HLD 及其接口的 LLD。正文描述状态转移、资源归属、执行顺序、反例和复杂度。</p>
+<pre><code class="language-yaml">component: runtime
+algorithm: Construct bytes directly from the input
+data: Caller owns input and result
+states: Requested to allocated or failed
+sequence: Allocate, populate, return
+failure: Propagate MemoryError
+verification: Mutate original and compare copy
+paths: [src/copy.py]
+</code></pre>
+</section><section id="bind-a-task"><h2>绑定任务</h2><p>依次批准输入。通过 LLD L 生成任务建议。在基线中人工安排编号、里程碑、负责人及估算。建议中的 design_id 用于导入后绑定。在参考运行时项目可直接绑定 T01。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; design propose-tasks L
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; design bind T01 L
+./infrafrontier --root &quot;$ROOT&quot; design coverage
+./infrafrontier --root &quot;$ROOT&quot; design validate
+</code></pre>
+<p>只有待办任务可绑定，组件、需求和路径条目须匹配。工作进程接收指定修订、摘要、规格和操作定义。修订后重新检查绑定。控制台 Design 页读取 GET <code>/api/v1/design</code>。未绑定任务沿用旧流程，除非生命周期策略要求设计。</p>
+</section><section id="compatibility-review"><h2>兼容性评审</h2><p>对比两个接口修订。删除操作、改变参数、返回或错误描述会被标记，新增操作单独列出。该保守文本比较仍需人工审核行为与二进制兼容性。契约变更后拒绝过期实现并更新 LLD。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

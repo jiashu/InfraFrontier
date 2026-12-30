@@ -73,6 +73,9 @@ class Coordinator:
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),
                     releases={k:r["status"] for k,r in p["releases"].items()})
+            case ["design"]:
+                from .design import command
+                return command(self.root,p,["coverage"])
             case ["architecture"]:
                 from .architecture import report
                 return report(self.root,p)

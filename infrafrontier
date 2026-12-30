@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -159,6 +159,13 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="design":
+            from pm.design import command
+            require(p.get("managed"),"Managed project required")
+            result=command(a.root.resolve(),p,args,authorized)
+            if args[0]=="bind":
+                changed=True
+                p["events"].append(dict(at=now(),action=cmd,id=args[1],detail=result))
         if cmd=="requirements":
             from pm.specifications import command
             require(p.get("managed"),"Managed project required")

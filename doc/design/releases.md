@@ -1,4 +1,8 @@
-# Release history through v4.5
+# Release history through v4.6
+
+## v4.6 · Detailed design
+
+Review HLD, interface and LLD revisions and bind approved design inputs to managed tasks. Existing tasks can opt in individually. See [Detailed design](../source/en/design.md).
 
 ## v4.5 · Architecture governance
 

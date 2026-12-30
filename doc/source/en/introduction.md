@@ -68,3 +68,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.5 · Architecture governance
 
 [Architecture governance](architecture-review.md) · Validate approved components and ADRs, inspect architecture coverage and generate diagrams. The original architecture command still checks imports independently.
+
+## v4.6 · Detailed design
+
+[Detailed design](design.md) · Review HLD, interface and LLD revisions and bind approved design inputs to managed tasks. Existing tasks can opt in individually.

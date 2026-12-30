@@ -69,6 +69,12 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Design"){
+    json(detail,await api("design"));
+    for(const row of await api("artifacts")){
+      if(["hld","lld","interface"].includes(row.type))
+        button(list,row.id+" · "+row.status,()=>inspect(row.id,row.revision));
+    }
   }else if(current==="Architecture"){
     json(detail,await api("architecture"));
     for(const row of await api("artifacts")){
@@ -109,7 +115,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

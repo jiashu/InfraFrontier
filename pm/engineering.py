@@ -305,6 +305,8 @@ def dispatch(root,p,i,worker,node=None,expected_plan=None):
         require(coordination_id(p)==expected_plan,"Project inputs changed. Plan again.")
         node = node or None
     t=p["tasks"][i]
+    from .design import check_task
+    check_task(root,p,t)
     identifier(worker)
     require(t.get("node")==node,"Worker node mismatch. Use --runtime ssh for remote tasks")
     placement=fleet.reserve(p,t)
@@ -397,6 +399,8 @@ def integration(root,p,path,actor):
     trace(p)
     paths=set()
     for i,t in p["tasks"].items():
+        from .design import check_task
+        check_task(root,p,t)
         require(t["state"]=="Done" and t["lease"]["inputs"]==refs(p,t),"Unaccepted or stale "+i)
         git(root,"merge-base","--is-ancestor",t["revision"],sha)
         paths.update(check_diff(root,p,t,t["revision"]))
@@ -597,6 +601,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
             if saved:
                 t["checkpoint"]["snapshot"]=saved
             return t["checkpoint"]
+        from .design import check_task
+        check_task(root,p,t)
         require(min(t["autonomy"],p["policy"]["autonomy"])>="L2" or authorized,"L1 requires owner handoff for a commit")
         if args[2:]==["commit-scoped"]:
             commit_scoped(directory,p,t,i)
@@ -607,6 +613,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         apply(p,"submit",i,sha,False)
         return dict(revision=sha,paths=t["diff"])
     if cmd in ("attest","github-attest","review"):
+        from .design import check_task
+        check_task(root,p,t)
         require(not held(p,i) and head(root)==p["base"],"Change pending or baseline moved")
         require(t["lease"]["inputs"]==refs(p,t),"Inputs changed")
         if cmd in ("attest","github-attest"):

@@ -15,9 +15,9 @@ class Architecture(unittest.TestCase):
         self.add("FR-01","functional-requirement",dict(requirement=self.spec))
         self.add("ADR-01","adr",dict(context="mutable input",alternatives=["alias"],decision="copy",
                                       consequences="allocation"),reviewer="architect")
-        self.components=[dict(id="client",responsibility="request"),dict(id="buffer",responsibility="copy")]
+        self.components=[dict(id="client",responsibility="request"),dict(id="runtime",responsibility="copy")]
         self.add("A","architecture",dict(context="byte storage",components=self.components,
-                 edges=[{"from":"client","to":"buffer"}],requirements=["FR-01"],decisions=["ADR-01"]),
+                 edges=[{"from":"client","to":"runtime"}],requirements=["FR-01"],decisions=["ADR-01"]),
                  deps=[("FR-01",1),("ADR-01",1)],reviewer="architect")
 
     def test_model(self):
