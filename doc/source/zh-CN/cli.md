@@ -193,3 +193,14 @@
 | 命令 | 说明 |
 |---|---|
 | `serve [--port NUMBER]` | 启动仅限本机的认证评审服务。 |
+
+## 需求工程
+
+| 命令 | 说明 |
+|---|---|
+| `requirements list` | 列出分类文档。 |
+| `requirements tree` | 显示父级关联。 |
+| `requirements validate` | 检查批准和匹配情况。 |
+| `requirements coverage` | 查看文档和任务缺口。 |
+| `requirements impact ID` | 列出后代与受影响任务。 |
+| `requirements export-srs FILE` | 生成已批准的规格。 |

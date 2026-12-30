@@ -219,7 +219,7 @@ def affected(p,req):
     return ids
 
 
-def change(p,args,authorized):
+def change(p,args,authorized,root=None):
     op,key,value=args
     identifier(key)
     requests=p["changes"]
@@ -242,7 +242,14 @@ def change(p,args,authorized):
     require(str(old["revision"])==value and old["base"]==p["requirements"][old["requirement"]],"Stale proposal")
     require(op in ("approve","reject","withdraw"),"Unknown change operation")
     if op=="approve":
-        p["requirements"][old["requirement"]]=old["proposed"]
+        from .registry import records
+        from .specifications import bound
+        req=old["requirement"]
+        if req in records(p):
+            from .registry import check_source, get
+            check_source(root.resolve(),get(p,req))
+            old["document"]=bound(p,req,old["proposed"])
+        p["requirements"][req]=old["proposed"]
         p.get("guidance",{}).pop(old["requirement"],None)
         reset(p,old["affected"],"Approved "+key)
         for i in old["affected"]:
@@ -488,7 +495,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         return d
     if cmd=="change":
         require(head(root)==p["base"],"Stale change base")
-        return change(p,args,authorized)
+        return change(p,args,authorized,root)
     if cmd=="revoke":
         require(authorized,"Owner key required")
         name,reason=args

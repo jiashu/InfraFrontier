@@ -60,3 +60,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.3 · Local review console
 
 [Local review console](console.md) · An optional local browser console supports authenticated approval and review history. Existing offline reports remain read-only.
+
+## v4.4 · Requirements engineering
+
+[Requirements engineering](requirements.md) · Version requirements on a separate Git branch, review their structured fields and export an approved specification. Registered execution requirements require matching review before change approval.

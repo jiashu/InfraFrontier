@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requirements engineering · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html" aria-current="page">Requirements engineering</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/requirements.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#establish-the-hierarchy">Establish the hierarchy</a><a href="#draft-and-review">Draft and review</a><a href="#controlled-changes">Controlled changes</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.4 · 15 / 16</small>
+<h1>Requirements engineering</h1></header>
+<section id="establish-the-hierarchy"><h2>Establish the hierarchy</h2><p>Create a separate Git worktree for a documents branch at the managed baseline. Only trusted editors should write to this branch. Commit each Markdown source there. Set <code>source_ref</code> on its artifact descriptor to keep the execution HEAD fixed. The branch must remain available for source validation.</p>
+<pre><code class="language-sh">git -C &quot;$ROOT&quot; worktree add -b documents &quot;$DOCS&quot;
+</code></pre>
+<p>For the reference copy project, commit <code>docs/FR-01.md</code> in DOCS and use this descriptor. Copy the complete execution requirement including validators when present. Define business and system requirements separately and link parents with the <a href="artifacts.html">dependency list</a>. Use functional-requirement or non-functional-requirement for leaves.</p>
+<pre><code class="language-yaml">id: FR-01
+type: functional-requirement
+owner: runtime-lead
+title: Independent buffer copy
+revision: 1
+source: docs/FR-01.md
+source_ref: refs/heads/documents
+metadata:
+  priority: P1
+  stakeholders: [runtime-team]
+  requirement:
+    revision: 1
+    owner: runtime-lead
+    source: SC-1
+    scenario: Copy one byte buffer without aliasing it
+    adr: ADR-01
+    contract: copy@1
+    acceptance: Mutating the source preserves copied bytes
+    checks: {contract: simulator}
+</code></pre>
+</section><section id="draft-and-review"><h2>Draft and review</h2><p>Use the elicitation skill and a scoped worker task to draft a proposal in an allowed scratch path. Supply scenarios, negative cases and quantitative boundaries. Check the draft manually before moving it to the documents branch. Register and <a href="reviews.html">submit</a> it to a requirements-reviewer. Compare Specification, Document and Inputs in the console. Confirm measurable criteria, dependencies, affected stakeholders and verification methods.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; requirements tree
+./infrafrontier --root &quot;$ROOT&quot; requirements coverage
+./infrafrontier --root &quot;$ROOT&quot; requirements validate
+./infrafrontier --root &quot;$ROOT&quot; requirements export-srs &quot;$OUTPUT&quot;
+</code></pre>
+<p>OUTPUT must be a new external file. Missing approvals or mismatched execution records block export. The console Requirements tab reads GET <code>/api/v1/requirements</code>.</p>
+</section><section id="controlled-changes"><h2>Controlled changes</h2><p>Propose a requirement change, review impact, commit the revised document and submit a new artifact revision with metadata matching the proposed requirement. A document revision can advance independently of a requirement revision. Once approved, use <code>change approve</code> to bind the reviewed digest to the change and reset affected task evidence in one transaction. Existing unregistered requirements retain the original change path.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

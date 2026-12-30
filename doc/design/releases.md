@@ -1,4 +1,8 @@
-# Release history through v4.3
+# Release history through v4.4
+
+## v4.4 · Requirements engineering
+
+Version requirements on a separate Git branch, review their structured fields and export an approved specification. Registered execution requirements require matching review before change approval. See [Requirements engineering](../source/en/requirements.md).
 
 ## v4.3 · Local review console
 

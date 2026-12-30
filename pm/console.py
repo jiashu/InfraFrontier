@@ -73,6 +73,9 @@ class Coordinator:
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),
                     releases={k:r["status"] for k,r in p["releases"].items()})
+            case ["requirements"]:
+                from .specifications import command
+                return {kind:command(self.root,p,[kind]) for kind in ("list","tree","coverage")}
             case ["artifacts"]:
                 return [rows[-1] for rows in records(p).values()]
             case ["artifacts",key]:

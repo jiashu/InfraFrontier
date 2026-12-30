@@ -28,7 +28,7 @@ async function inspect(key,rev,review){
   add(detail,"h2",row.row.title);
   add(detail,"p",row.row.owner+" · SHA-256 "+row.row.sha256);
   const tabs=add(detail,"div",""),content=add(detail,"pre",row.document);
-  for(const [label,text] of [["Document",row.document],["Diff",row.diff||"First revision"],["Inputs",JSON.stringify(row.row.dependencies,null,2)]]){
+  for(const [label,text] of [["Document",row.document],["Diff",row.diff||"First revision"],["Inputs",JSON.stringify(row.row.dependencies,null,2)],["Specification",JSON.stringify(row.row.metadata||{},null,2)]]){
     button(tabs,label,()=>content.textContent=text);
   }
   if(!review)return;
@@ -69,6 +69,11 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Requirements"){
+    const view=await api("requirements");
+    for(const r of view.list)button(list,r.id+" · "+r.priority,()=>inspect(r.id,r.revision));
+    add(detail,"h2","Requirement coverage");json(detail,view.coverage);
+    add(detail,"h3","Parent requirements");json(detail,view.tree);
   }else if(current==="Artifacts"){
     for(const r of await api("artifacts"))button(list,r.id+" · "+r.type,async()=>{
       const history=await api("artifacts/"+r.id);detail.replaceChildren();
@@ -88,7 +93,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","My reviews","All reviews","Requirements","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

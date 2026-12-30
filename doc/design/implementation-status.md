@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.4 · Requirements engineering
+
+Version requirements on a separate Git branch, review their structured fields and export an approved specification. Registered execution requirements require matching review before change approval. See [Requirements engineering](../source/en/requirements.md).
+
 ## v4.3 · Local review console
 
 An optional local browser console supports authenticated approval and review history. Existing offline reports remain read-only. See [Local review console](../source/en/console.md).

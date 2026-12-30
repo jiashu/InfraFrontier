@@ -37,6 +37,10 @@ def content(root, row):
 
 
 def check_source(root,row):
+    if "source_ref" in row:
+        require(git(root,"rev-parse",row["source_ref"]+":"+row["source"])==row["blob"], "Document branch changed")
+        content(root,row)
+        return
     path=root/row["source"]
     require(path.resolve()==path and path.is_file() and digest(path.read_bytes())==row["sha256"]
             and git(root,"rev-parse","HEAD:"+row["source"])==row["blob"], "Source drift: "+row["id"])
@@ -62,7 +66,7 @@ def verify(root, project, current=False):
 def register(root, project, file, key=None):
     spec = load(file)
     required = {"id", "type", "title", "owner", "source", "revision"}
-    require(required <= spec.keys() <= required | {"dependencies", "status", "metadata"},
+    require(required <= spec.keys() <= required | {"dependencies", "status", "metadata", "source_ref"},
             "Invalid descriptor fields")
     name = identifier(spec["id"])
     items = records(project)
@@ -92,19 +96,27 @@ def register(root, project, file, key=None):
                 pending.append(dep["id"])
                 seen.add(dep["id"])
     path = root/spec["source"]
-    require(path.is_relative_to(root/"docs") and path.resolve() == path and path.is_file()
+    require(path.is_relative_to(root/"docs") and path.resolve() == path and ("source_ref" in spec or path.is_file())
             and path.suffix == ".md" and spec["source"] == path.relative_to(root).as_posix(),
             "Expected a regular Markdown document under docs/")
     require(all(k == name or rows[-1]["source"] != spec["source"] for k,rows in items.items()),
             "Document already registered")
     commit = head(root)
+    if "source_ref" in spec:
+        ref = spec["source_ref"]
+        require(isinstance(ref,str) and ref.startswith("refs/heads/"),"Choose a local documentation branch")
+        git(root,"check-ref-format",ref)
+        commit = git(root,"rev-parse","--verify",ref+"^{commit}")
+    require(git(root,"ls-tree",commit,"--",":(literal)"+spec["source"]).startswith("100644 "),"Expected regular committed document")
     blob = git(root,"rev-parse",commit+":"+spec["source"])
     proc = subprocess.run(["git","-C",str(root),"cat-file","blob",blob],capture_output=True)
     data = proc.stdout
-    require(proc.returncode == 0 and data.decode().strip() and path.read_bytes() == data,
+    require(proc.returncode == 0 and data.decode().strip() and ("source_ref" in spec or path.read_bytes() == data),
             "Commit the exact document before registration")
     spec.update(commit=commit, blob=blob, sha256=digest(data), status="draft", at=now(),
                 author=git(root,"log","-1","--format=%an <%ae>",commit,"--",spec["source"]))
+    from .specifications import check_document
+    check_document(project,spec)
     json.dumps(spec,allow_nan=False)
     directory = root/".project/artifacts"
     require(directory.resolve() == directory, "Invalid artifact storage")

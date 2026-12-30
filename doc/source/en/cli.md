@@ -193,3 +193,14 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | Command | Purpose |
 |---|---|
 | `serve [--port NUMBER]` | Start authenticated review on 127.0.0.1. |
+
+## Requirements engineering
+
+| Command | Purpose |
+|---|---|
+| `requirements list` | List classified documents. |
+| `requirements tree` | Show parent links. |
+| `requirements validate` | Require approved matching documents. |
+| `requirements coverage` | Inspect document and task gaps. |
+| `requirements impact ID` | Find descendants and affected tasks. |
+| `requirements export-srs FILE` | Generate an approved SRS. |
