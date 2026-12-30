@@ -204,3 +204,13 @@
 | `requirements coverage` | 查看文档和任务缺口。 |
 | `requirements impact ID` | 列出后代与受影响任务。 |
 | `requirements export-srs FILE` | 生成已批准的规格。 |
+
+## 架构治理
+
+| 命令 | 说明 |
+|---|---|
+| `architecture list` | 查看模型与架构决定。 |
+| `architecture diagram ID` | 生成 Mermaid 图。 |
+| `architecture coverage` | 查找缺口和无效模型。 |
+| `architecture validate` | 检查已批准模型。 |
+| `architecture conformance` | 检查模型与 Python 导入。 |

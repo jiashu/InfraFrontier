@@ -43,6 +43,14 @@ def submit(root,project,key,rev,names):
     require(str(row["revision"]) == rev and row["status"] == "draft", "Expected current draft")
     check_source(root,row)
     metadata = row.get("metadata",{})
+    if ((row["type"]=="adr" and "decision" in metadata) or
+            (row["type"]=="architecture" and "components" in metadata)):
+        from .architecture import model, approved
+        model(project,row)
+        for dep in row["dependencies"]:
+            current=get(project,dep["id"])
+            require(current["revision"]==dep["revision"],"Stale design input")
+            approved(root,project,current)
     assigned = metadata.get("reviewers",names)
     require(isinstance(assigned,list) and assigned and len(assigned)==len(set(assigned))
             and (not names or names==assigned), "Provide distinct required reviewers")
@@ -107,6 +115,12 @@ def decide(root,project,who,rid,action,data):
         require(all(c["resolved"] or not c.get("blocking") for c in comments.values()),
                 "Blocking comments remain")
         require(all(n in project["actors"] for n in review["reviewers"]), "Reviewer retired, submit new revision")
+        if row["type"]=="architecture" and "components" in row.get("metadata",{}):
+            from .architecture import approved
+            for dep in row["dependencies"]:
+                current=get(project,dep["id"])
+                require(current["revision"]==dep["revision"],"Architecture input changed")
+                approved(root,project,current)
         review["approvals"].append(who)
         record(review,who,action,revision=row["revision"],sha256=row["sha256"])
         if set(review["approvals"])==set(review["reviewers"]):

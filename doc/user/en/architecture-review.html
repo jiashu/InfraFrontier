@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture governance · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html" aria-current="page">Architecture governance</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/architecture-review.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#prepare-the-baseline">Prepare the baseline</a><a href="#inspect-conformance">Inspect conformance</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.5 · 16 / 17</small>
+<h1>Architecture governance</h1></header>
+<section id="prepare-the-baseline"><h2>Prepare the baseline</h2><p>Start with <a href="requirements.html">approved requirements</a>. First register ADR-01 with type <code>adr</code>. Its metadata needs context, decision and consequences as text plus alternatives as a nonempty list of descriptions. Record the cost and rationale in the Markdown. Assign an architecture-reviewer and approve the decision before submitting the model.</p>
+<p>Add this fragment to an <code>architecture</code> descriptor for A. Each execution requirement must reference an ADR covered by that model.</p>
+<pre><code class="language-yaml">dependencies:
+  - {id: FR-01, revision: 1}
+  - {id: ADR-01, revision: 1}
+metadata:
+  context: Independent storage for the runtime
+  components:
+    - {id: client, responsibility: Request a copy}
+    - {id: buffer, responsibility: Own bytes, interfaces: [copy]}
+  edges:
+    - {from: client, to: buffer}
+  forbidden:
+    - {from: buffer, to: client}
+  requirements: [FR-01]
+  decisions: [ADR-01]
+</code></pre>
+<p>Component IDs must be unique. Directed edges describe dependencies and must form an acyclic graph. Review inputs, interface ownership, forbidden directions, performance and recovery trade-offs. The approved revision and its exact dependencies form the architecture baseline. Earlier unstructured documents remain readable. Register a structured revision to qualify for coverage.</p>
+</section><section id="inspect-conformance"><h2>Inspect conformance</h2><pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; architecture diagram A
+./infrafrontier --root &quot;$ROOT&quot; architecture coverage
+./infrafrontier --root &quot;$ROOT&quot; architecture validate
+./infrafrontier --root &quot;$ROOT&quot; architecture conformance
+</code></pre>
+<p>Render diagram output with Mermaid. The Architecture console tab shows components, dependencies and gaps via GET <code>/api/v1/architecture</code>. Validate requires complete current approved models. Conformance also runs the existing Python static import checks. Configure forbidden_imports independently in the trusted policy. Model edges describe intent. Dynamic imports, runtime calls and other languages require independent verification. A new ADR revision makes dependent architecture coverage stale until a revised model is approved.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

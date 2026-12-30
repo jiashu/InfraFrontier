@@ -257,6 +257,8 @@ def main():
             s["claimed"]=chosen
         if a.json:
             print(json.dumps(s,ensure_ascii=False))
+        elif isinstance(result,str):
+            print(result)
         elif result is not None:
             print(yaml.safe_dump(result,sort_keys=False,allow_unicode=True))
         elif cmd=="claim":

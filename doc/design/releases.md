@@ -1,4 +1,8 @@
-# Release history through v4.4
+# Release history through v4.5
+
+## v4.5 · Architecture governance
+
+Validate approved components and ADRs, inspect architecture coverage and generate diagrams. The original architecture command still checks imports independently. See [Architecture governance](../source/en/architecture-review.md).
 
 ## v4.4 · Requirements engineering
 

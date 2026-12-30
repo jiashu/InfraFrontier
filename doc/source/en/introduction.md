@@ -64,3 +64,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.4 · Requirements engineering
 
 [Requirements engineering](requirements.md) · Version requirements on a separate Git branch, review their structured fields and export an approved specification. Registered execution requirements require matching review before change approval.
+
+## v4.5 · Architecture governance
+
+[Architecture governance](architecture-review.md) · Validate approved components and ADRs, inspect architecture coverage and generate diagrams. The original architecture command still checks imports independently.

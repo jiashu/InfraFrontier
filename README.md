@@ -2,7 +2,7 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
-**v4.4** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+**v4.5** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
 
 Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. Production qualification remains pending.
 
@@ -29,6 +29,7 @@ Read the Markdown guides on GitHub or open `doc/index.html` locally to search bo
 | [Human review handbook](doc/source/en/reviews.md) | [人工评审手册](doc/source/zh-CN/reviews.md) |
 | [Local review console](doc/source/en/console.md) | [本机评审控制台](doc/source/zh-CN/console.md) |
 | [Requirements engineering](doc/source/en/requirements.md) | [需求工程](doc/source/zh-CN/requirements.md) |
+| [Architecture governance](doc/source/en/architecture-review.md) | [架构治理](doc/source/zh-CN/architecture-review.md) |
 | [Troubleshooting](doc/source/en/troubleshooting.md) | [故障排查](doc/source/zh-CN/troubleshooting.md) |
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Historical design study 1.8](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)

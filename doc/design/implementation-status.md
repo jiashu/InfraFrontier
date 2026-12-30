@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.5 · Architecture governance
+
+Validate approved components and ADRs, inspect architecture coverage and generate diagrams. The original architecture command still checks imports independently. See [Architecture governance](../source/en/architecture-review.md).
+
 ## v4.4 · Requirements engineering
 
 Version requirements on a separate Git branch, review their structured fields and export an approved specification. Registered execution requirements require matching review before change approval. See [Requirements engineering](../source/en/requirements.md).

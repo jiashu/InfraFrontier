@@ -69,6 +69,22 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Architecture"){
+    json(detail,await api("architecture"));
+    for(const row of await api("artifacts")){
+      if(!["architecture","adr"].includes(row.type))continue;
+      button(list,row.id+" · "+row.status,async()=>{
+        await inspect(row.id,row.revision);
+        const model=row.metadata||{};
+        if(model.components){
+          add(detail,"h3","Component dependencies");
+          for(const c of model.components){
+            const uses=(model.edges||[]).filter(e=>e.from===c.id).map(e=>e.to);
+            add(detail,"p",c.id+(uses.length?" → "+uses.join(", "):"")+" · "+c.responsibility);
+          }
+        }
+      });
+    }
   }else if(current==="Requirements"){
     const view=await api("requirements");
     for(const r of view.list)button(list,r.id+" · "+r.priority,()=>inspect(r.id,r.revision));
@@ -93,7 +109,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Requirements","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

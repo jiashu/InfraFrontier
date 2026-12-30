@@ -477,9 +477,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
             t["attempt"]=0
         return dict(previous=old,current=p["base"])
     if cmd=="architecture":
-        from .checks import architecture
-        architecture(root,p["policy"],head(root))
-        return dict(revision=head(root),result="pass")
+        from .architecture import command
+        return command(root.resolve(),p,args)
     if cmd=="trace":
         return trace(p)
     if cmd=="decide":

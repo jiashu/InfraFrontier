@@ -1,4 +1,4 @@
-# InfraFrontier v4.4 documentation
+# InfraFrontier v4.5 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -23,6 +23,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Human review handbook](source/en/reviews.md) | [人工评审手册](source/zh-CN/reviews.md) |
 | [Local review console](source/en/console.md) | [本机评审控制台](source/zh-CN/console.md) |
 | [Requirements engineering](source/en/requirements.md) | [需求工程](source/zh-CN/requirements.md) |
+| [Architecture governance](source/en/architecture-review.md) | [架构治理](source/zh-CN/architecture-review.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references

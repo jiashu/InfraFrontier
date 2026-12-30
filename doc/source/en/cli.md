@@ -204,3 +204,13 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `requirements coverage` | Inspect document and task gaps. |
 | `requirements impact ID` | Find descendants and affected tasks. |
 | `requirements export-srs FILE` | Generate an approved SRS. |
+
+## Architecture governance
+
+| Command | Purpose |
+|---|---|
+| `architecture list` | Show models and ADRs. |
+| `architecture diagram ID` | Generate a Mermaid diagram. |
+| `architecture coverage` | Find gaps and invalid models. |
+| `architecture validate` | Check approved models. |
+| `architecture conformance` | Check models and Python imports. |
