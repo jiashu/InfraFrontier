@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"lifecycle verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"assessment lifecycle verification impact design requirements serve reviews artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -124,6 +124,12 @@ def main():
             changed=True
         else:
             p=yaml.safe_load(path.read_text())
+        if cmd=="assessment":
+            from qualification.evidence import assess
+            require(len(args) in (0,2),"Use assessment [ARCHIVE DIGEST]")
+            inputs=(Path(args[0]).resolve(),args[1]) if args else ()
+            print(json.dumps(assess(a.root.resolve(),p,*inputs),indent=2))
+            return
         if cmd=="qualify":
             from pm.qualification import qualify
             result=qualify(a.root.resolve(),p,args)

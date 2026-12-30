@@ -262,3 +262,9 @@
 | `lifecycle advance STAGE` | 所有者记录当前阶段证明。 |
 | `lifecycle except STAGE KIND REASON` | 所有者记录可选例外。 |
 | `lifecycle history` | 查看推进历史。 |
+
+## 项目独立性
+
+| 命令 | 说明 |
+|---|---|
+| `assessment [ARCHIVE DIGEST]` | 查看任意托管项目的生命周期证据。 |

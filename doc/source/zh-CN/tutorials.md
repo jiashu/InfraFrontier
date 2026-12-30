@@ -53,6 +53,8 @@ T01-01 现在依赖 T01-02。拆分保留原前置依赖，并将下游对原任
 
 ## 接入 PyPTO 与 Simpler
 
+以下为可选示例，不作为平台发布的必要条件。
+
 使用可信 Git 仓库。将 PYPTO、SIMPLER 指向[记录结果](../../../evaluations/onboarding-summary.json)中对应版本的本地根目录。程序会执行已提交 HEAD 中的 Python 代码，请先审核源码并使用隔离账号。
 
 ```sh

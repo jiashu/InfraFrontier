@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.9.1 · Project independence
+
+Core validation runs without optional case studies. The platform release requires human-reviewed self-management and generic tests. See [Project independence](../source/en/independence.md).
+
 ## v4.9 · Lifecycle orchestration
 
 Seven opt-in profiles gate dispatch, integration and release on reviewed evidence. The coordinator preserves the original workflow for projects that have not enrolled. See [Lifecycle orchestration](../source/en/lifecycle.md).

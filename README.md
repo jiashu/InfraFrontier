@@ -2,7 +2,7 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
-**v4.9** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+**v4.9.1** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
 
 Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. Production qualification remains pending.
 
@@ -34,6 +34,7 @@ Read the Markdown guides on GitHub or open `doc/index.html` locally to search bo
 | [Traceability and impact](doc/source/en/traceability.md) | [追踪与影响分析](doc/source/zh-CN/traceability.md) |
 | [Verification engineering](doc/source/en/verification.md) | [验证工程](doc/source/zh-CN/verification.md) |
 | [Lifecycle orchestration](doc/source/en/lifecycle.md) | [生命周期编排](doc/source/zh-CN/lifecycle.md) |
+| [Project independence](doc/source/en/independence.md) | [项目独立性](doc/source/zh-CN/independence.md) |
 | [Troubleshooting](doc/source/en/troubleshooting.md) | [故障排查](doc/source/zh-CN/troubleshooting.md) |
 
 **Design and implementation** · [Engineering index](doc/design/README.md) · [Historical design study 1.8](doc/design/InfraFrontier.html) · [Implementation status](doc/design/implementation-status.md) · [Operations](doc/design/operations.md)
@@ -43,6 +44,8 @@ Open the [interactive dependency graph](examples/transfer/reports/index.html#dep
 The v4.0 reference project demonstrates health, integration and archive recovery. Seven qualification checks still need external evidence. See the [verification record](doc/design/implementation-status.md) for local test results and limits.
 
 ## Start with your project
+
+Run `python3 examples/generic/demo.py NEW_DIRECTORY` for a two-task example with simulated roles. The compiler and runtime case studies are optional. See [project independence](doc/source/en/independence.md) for the platform release criteria.
 
 Use `init` for a blank planner. For managed engineering, follow the [setup instructions](doc/user/en/managed-workflow.html#start-a-managed-project) and use `bootstrap generic` or a subsystem profile. Define the task graph, resources, check environments and repository policy for your project. See [project configuration](doc/design/architecture.md).
 

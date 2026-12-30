@@ -84,3 +84,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.9 · Lifecycle orchestration
 
 [Lifecycle orchestration](lifecycle.md) · Seven opt-in profiles gate dispatch, integration and release on reviewed evidence. The coordinator preserves the original workflow for projects that have not enrolled.
+
+## v4.9.1 · Project independence
+
+[Project independence](independence.md) · Core validation runs without optional case studies. The platform release requires human-reviewed self-management and generic tests.

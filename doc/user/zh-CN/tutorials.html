@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>实战教程 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html" aria-current="page">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html">验证工程</a><a href="lifecycle.html">生命周期编排</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/tutorials.html">English</a></nav>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html" aria-current="page">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html">验证工程</a><a href="lifecycle.html">生命周期编排</a><a href="independence.html">项目独立性</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/tutorials.html">English</a></nav>
 <div class="layout"><aside><strong>本页内容</strong><a href="#a-local-release-from-an-empty-directory">从空目录完成本地发布</a><a href="#plan-a-python-change">规划一次 Python 变更</a><a href="#pypto-and-simpler-onboarding">接入 PyPTO 与 Simpler</a><a href="#compare-native-and-dsh">比较原生适配器和 DSH</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; v4.9 · 06 / 21</small>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.9.1 · 06 / 22</small>
 <h1>实战教程</h1></header>
 <section id="a-local-release-from-an-empty-directory"><h2>从空目录完成本地发布</h2><p>从安装好 Git 和基础依赖的 InfraFrontier 根目录开始。在同一终端运行前两段。新的临时父目录可避免覆盖旧工作。此示例创建本地 Git 历史和私有测试凭据，角色均为模拟。</p>
 <pre><code class="language-sh">LAB=$(mktemp -d)
@@ -41,7 +41,8 @@ PY
 cat &quot;$LAB/proposed.yaml&quot;
 </code></pre>
 <p>T01-01 现在依赖 T01-02。拆分保留原前置依赖，并将下游对原任务的依赖扩为所有子任务。检查标题、检查项和预算。每个子任务继承一份尝试预算，并须独立满足所分配的需求。必要时拆分契约。静态导入分析无法发现生成代码或动态加载关系。</p>
-</section><section id="pypto-and-simpler-onboarding"><h2>接入 PyPTO 与 Simpler</h2><p>使用可信 Git 仓库。将 PYPTO、SIMPLER 指向<a href="../../../evaluations/onboarding-summary.json">记录结果</a>中对应版本的本地根目录。程序会执行已提交 HEAD 中的 Python 代码，请先审核源码并使用隔离账号。</p>
+</section><section id="pypto-and-simpler-onboarding"><h2>接入 PyPTO 与 Simpler</h2><p>以下为可选示例，不作为平台发布的必要条件。</p>
+<p>使用可信 Git 仓库。将 PYPTO、SIMPLER 指向<a href="../../../evaluations/onboarding-summary.json">记录结果</a>中对应版本的本地根目录。程序会执行已提交 HEAD 中的 Python 代码，请先审核源码并使用隔离账号。</p>
 <pre><code class="language-sh">git -C &quot;$PYPTO&quot; rev-parse HEAD
 git -C &quot;$SIMPLER&quot; rev-parse HEAD
 python3 -m evaluations.rehearsal &quot;$PYPTO&quot; &quot;$SIMPLER&quot;

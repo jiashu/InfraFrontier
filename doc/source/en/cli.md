@@ -262,3 +262,9 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `lifecycle advance STAGE` | Owner records current stage proof. |
 | `lifecycle except STAGE KIND REASON` | Owner records an optional exception. |
 | `lifecycle history` | Inspect transition history. |
+
+## Project independence
+
+| Command | Purpose |
+|---|---|
+| `assessment [ARCHIVE DIGEST]` | Read lifecycle evidence for any managed project. |

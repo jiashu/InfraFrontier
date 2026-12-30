@@ -1,4 +1,4 @@
-# InfraFrontier v4.9 documentation
+# InfraFrontier v4.9.1 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -28,6 +28,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Traceability and impact](source/en/traceability.md) | [追踪与影响分析](source/zh-CN/traceability.md) |
 | [Verification engineering](source/en/verification.md) | [验证工程](source/zh-CN/verification.md) |
 | [Lifecycle orchestration](source/en/lifecycle.md) | [生命周期编排](source/zh-CN/lifecycle.md) |
+| [Project independence](source/en/independence.md) | [项目独立性](source/zh-CN/independence.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references

@@ -1,4 +1,8 @@
-# Release history through v4.9
+# Release history through v4.9.1
+
+## v4.9.1 · Project independence
+
+Core validation runs without optional case studies. The platform release requires human-reviewed self-management and generic tests. See [Project independence](../source/en/independence.md).
 
 ## v4.9 · Lifecycle orchestration
 

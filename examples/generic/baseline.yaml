@@ -1,0 +1,37 @@
+milestones:
+  First: {goal: Transform records, criteria: Preserve ordering, due: "2030-01-01"}
+requirements:
+  Keep:
+    revision: 1
+    owner: developer
+    source: consumer
+    scenario: Discard empty values
+    adr: Iterator
+    contract: filter@1
+    acceptance: Preserve zero and input order
+    checks: {filtering: simulator}
+  Count:
+    revision: 1
+    owner: developer
+    source: consumer
+    scenario: Count retained values
+    adr: Iterator
+    contract: count@1
+    acceptance: An empty list yields zero
+    checks: {counting: simulator}
+tasks:
+  Filter:
+    title: Filter records
+    owner: developer
+    milestone: First
+    requirements: [Keep]
+    paths: [lib/filter.py]
+    hours: 1
+  Tally:
+    title: Count records
+    owner: developer
+    milestone: First
+    requirements: [Count]
+    paths: [lib/tally.py]
+    deps: [Filter]
+    hours: 1

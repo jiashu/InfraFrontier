@@ -53,6 +53,8 @@ T01-01 now depends on T01-02. The proposal keeps incoming dependencies and expan
 
 ## PyPTO and Simpler onboarding
 
+These optional examples have no role in platform release approval.
+
 Use trusted Git checkouts. Set PYPTO and SIMPLER to local roots at the revisions in [the recorded run](../../../evaluations/onboarding-summary.json). The programs execute Python from committed HEAD. Inspect source and use an isolated account.
 
 ```sh
