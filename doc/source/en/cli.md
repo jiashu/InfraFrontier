@@ -226,3 +226,15 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `design compatibility ID REV1 REV2` | Compare interface contracts. |
 | `design propose-tasks ID` | Draft implementation scope. |
 | `design bind TASK ID` | Owner binds a task to an approved LLD. |
+
+## Traceability and impact
+
+| Command | Purpose |
+|---|---|
+| `trace forward ID` | List downstream nodes. |
+| `trace backward ID` | List upstream nodes. |
+| `trace matrix` | Map requirements to outputs. |
+| `trace gaps` | Inspect stale or orphaned records. |
+| `trace export FILE` | Write graph edges. |
+| `impact ID REV` | Preview the current revision. |
+| `impact compare ID REV1 REV2` | Compare fields and current reachability. |

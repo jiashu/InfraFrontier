@@ -395,6 +395,7 @@ def integration(root,p,path,actor):
     sha=head(root)
     require(sha==data["revision"] and set(data["tasks"])==set(p["tasks"]),"Integrated revision or scope mismatch")
     require(not any(c["state"]=="pending" for c in p["changes"].values()),"Open changes")
+    require(not p.get("artifact_holds"),"Pending artifact change")
     require(all(d["resolution"] for d in p["decisions"].values()),"Open decisions")
     trace(p)
     paths=set()
@@ -449,6 +450,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
             notes[req]["source"] = result["source"] = source
         return result
     if cmd=="cycle":
+        require(not p.get("artifact_holds"),"Resolve pending artifact revisions")
         require(authorized and p.get("integration"),"Owner and integrated baseline required")
         record=p["releases"][args[0]]
         require(record["status"]=="closed" and record["plan"]["revision"]==head(root)==p["integration"]["revision"],"Expected a closed release at HEAD")
@@ -456,6 +458,8 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         archive=p.setdefault("cycles",{})
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
+        from .registry import records
+        archive[args[0]]["documents"]={k:rows[-1]["revision"] for k,rows in records(p).items()}
         archive[args[0]]["guidance"]=p.pop("guidance",{})
         archive[args[0]]["github"]=p.get("github")
         archive[args[0]]["nodes"]=p.get("nodes",{})
@@ -484,6 +488,9 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         from .architecture import command
         return command(root.resolve(),p,args)
     if cmd=="trace":
+        if args:
+            from .lineage import command
+            return command(root,p,cmd,args)
         return trace(p)
     if cmd=="decide":
         i,revision,outcome,reason=args
@@ -529,6 +536,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         p["integration"]=integration(root,p,args[0],role(p,key,"ci"))
         return p["integration"]
     if cmd=="release":
+        require(not p.get("artifact_holds"),"Resolve pending artifact revisions")
         actor=role(p,key,"release")
         tag,path=args
         identifier(tag)
@@ -641,7 +649,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
 
 
 def held(p,i):
-    return [k for k,c in p.get("changes",{}).items() if c["state"]=="pending" and i in c["affected"]]
+    return [k for k,ids in p.get("artifact_holds",{}).items() if i in ids]+[k for k,c in p.get("changes",{}).items() if c["state"]=="pending" and i in c["affected"]]
 
 
 def guard(p,action,i,authorized):

@@ -72,3 +72,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.6 · Detailed design
 
 [Detailed design](design.md) · Review HLD, interface and LLD revisions and bind approved design inputs to managed tasks. Existing tasks can opt in individually.
+
+## v4.7 · Traceability and impact
+
+[Traceability and impact](traceability.md) · Trace declared relationships, compare revisions and invalidate dependent approvals. Resolve outstanding artifact holds before integration.

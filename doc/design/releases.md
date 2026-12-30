@@ -1,4 +1,8 @@
-# Release history through v4.6
+# Release history through v4.7
+
+## v4.7 · Traceability and impact
+
+Trace declared relationships, compare revisions and invalidate dependent approvals. Resolve outstanding artifact holds before integration. See [Traceability and impact](../source/en/traceability.md).
 
 ## v4.6 · Detailed design
 

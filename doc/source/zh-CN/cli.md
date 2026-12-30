@@ -226,3 +226,15 @@
 | `design compatibility ID REV1 REV2` | 比较接口契约。 |
 | `design propose-tasks ID` | 起草实现范围。 |
 | `design bind TASK ID` | 所有者将任务绑定到批准的 LLD。 |
+
+## 追踪与影响分析
+
+| 命令 | 说明 |
+|---|---|
+| `trace forward ID` | 列出下游节点。 |
+| `trace backward ID` | 列出上游节点。 |
+| `trace matrix` | 列出需求对应输出。 |
+| `trace gaps` | 检查过期或孤立记录。 |
+| `trace export FILE` | 导出图关系。 |
+| `impact ID REV` | 预览当前修订影响。 |
+| `impact compare ID REV1 REV2` | 比较修订及当前影响范围。 |

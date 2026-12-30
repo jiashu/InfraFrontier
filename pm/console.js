@@ -69,6 +69,18 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Trace"){
+    const {edges,gaps,holds}=await api("trace");
+    function show(key){
+      detail.replaceChildren();add(detail,"h2",key);
+      for(const e of edges){
+        if(e.source!==key && e.target!==key)continue;
+        const next=e.source===key?e.target:e.source;
+        button(detail,e.source+" → "+e.target+" · "+e.relation,()=>show(next));
+      }
+    }
+    for(const key of new Set(edges.flatMap(e=>[e.source,e.target])))button(list,key,()=>show(key));
+    add(detail,"h2","Trace gaps and holds");json(detail,{gaps,holds});
   }else if(current==="Design"){
     json(detail,await api("design"));
     for(const row of await api("artifacts")){
@@ -115,7 +127,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Trace","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

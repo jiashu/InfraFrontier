@@ -128,6 +128,9 @@ def register(root, project, file, key=None):
     content(root,spec)
     if history:
         from .reviews import supersede
+        from .lineage import hold
+        if history[-1]["status"]=="approved" or name in project.get("artifact_holds",{}):
+            hold(project,name)
         supersede(project,history[-1])
     items.setdefault(name,[]).append(spec)
     project["registry"] = {"schema":1,"items":items}

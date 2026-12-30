@@ -132,6 +132,8 @@ def decide(root,project,who,rid,action,data):
         review["approvals"].append(who)
         record(review,who,action,revision=row["revision"],sha256=row["sha256"])
         if set(review["approvals"])==set(review["reviewers"]):
+            from .lineage import invalidate
+            invalidate(project,row)
             status="approved"
     else:
         status={"request-changes":"changes-requested","reject":"rejected","defer":"deferred"}[action]
