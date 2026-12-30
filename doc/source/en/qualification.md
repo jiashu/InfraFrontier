@@ -2,12 +2,17 @@
 
 ## Read the report
 
-v4.0 evaluates ten conditions for human review. The [local tutorial](tutorials.md) can demonstrate three. The reference project still lacks the other seven. Inspect `missing`, `health_faults`, `integration_reason`, `revision` and `metrics` together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.
+In v5.0.0, `qualify` checks ten production conditions. Inspect `missing`, `health_faults`, `integration_reason`, `revision` and `metrics` together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.
+
+The human-reviewed self-management cycle used revision `d28de2a2`. With its matching archive, `qualify` confirmed health, integration and recovery. Seven gates remain open for that cycle. Independent workflow evidence, hardware checks, benchmarks, a full upstream build, a live runtime comparison, measured pilot results and a closed staging receipt are still required. Evaluate each target project against its own integration and evidence.
+
+The first two commands check local health and release conditions. The third omits the restore drill. The fourth uses a private archive directory and its manifest SHA-256 digest to verify recovery. Supply the measured pilot file as well to evaluate live comparison and pilot targets. Platform release CI cannot establish independent workflow evidence for a target project.
 
 ```sh
 ./infrafrontier --root "$ROOT" health
 ./infrafrontier --root "$ROOT" release-check
 ./infrafrontier --root "$ROOT" qualify
+./infrafrontier --root "$ROOT" qualify "$ARCHIVE" "$DIGEST"
 ```
 
 | Gate | Required record |

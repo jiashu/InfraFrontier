@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>本页内容</strong><a href="#start-a-session">启动会话</a><a href="#review-walkthrough">浏览器评审</a><a href="#local-api">本地接口</a></aside>
 <main><header><small>用户文档 &nbsp; / &nbsp; v5.0.0 · 14 / 25</small>
 <h1>本机评审控制台</h1></header>
-<section id="start-a-session"><h2>启动会话</h2><p>在可信协调器账号下将可选依赖安装到命令行环境，准备含有<a href="reviews.html">开放评审</a>的托管项目。</p>
+<section id="start-a-session"><h2>启动会话</h2><p>已启用生命周期的项目可在登录后选择 <strong>Readiness</strong>，查看阶段、阻塞项和相关修订。按<a href="lifecycle.html">生命周期指南</a>核对当前版本，通过评审界面提交决定。离线报告不能提交审批。</p>
+<p>在可信协调器账号下将可选依赖安装到命令行环境，准备含有<a href="reviews.html">开放评审</a>的托管项目。</p>
 <pre><code class="language-sh">python3 -m pip install -r requirements.txt -r requirements-console.txt
 ./infrafrontier --root &quot;$ROOT&quot; serve --port 8765
 </code></pre>

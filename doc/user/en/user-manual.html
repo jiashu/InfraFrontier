@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>On this page</strong><a href="#planning-pilot">Planning pilot</a><a href="#create-a-pilot-project">Create a pilot project</a><a href="#execute-a-pilot-task">Execute a pilot task</a><a href="#read-the-plan">Read the plan</a><a href="#portfolio-and-github-issue-imports">Portfolio and GitHub issue imports</a><a href="#multiple-projects">Multiple projects</a></aside>
 <main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v5.0.0 · 04 / 25</small>
 <h1>User manual</h1></header>
-<section id="planning-pilot"><h2>Planning pilot</h2><p>The following commands apply to pilot projects. In a managed project use <code>dispatch</code> or <code>run</code>, then <code>attest</code> and <code>review</code>. Keep the two examples in separate directories.</p>
+<section id="planning-pilot"><h2>Planning pilot</h2><p>For a managed project, see <a href="lifecycle.html">lifecycle readiness</a> and <a href="reviews.html">human review</a>. To bring in an existing repository, <a href="onboarding.html">preview the configuration and create an isolated copy</a>.</p>
+<p>The following commands apply to pilot projects. In a managed project use <code>dispatch</code> or <code>run</code>, then <code>attest</code> and <code>review</code>. Keep the two examples in separate directories.</p>
 </section><section id="create-a-pilot-project"><h2>Create a pilot project</h2><p>The example below creates one committed milestone. Use a fresh project directory and an unused private key path. Replace the example date with your target date.</p>
 <pre><code class="language-sh">./infrafrontier --root work init &quot;Runtime migration&quot;
 mv -i work/.project/owner.key &quot;$HOME/.runtime-project-owner.key&quot;

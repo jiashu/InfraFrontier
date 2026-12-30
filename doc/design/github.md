@@ -1,6 +1,6 @@
 # GitHub and CI integration
 
-In v4.0 the PR argument also accepts `auto` for a unique matching candidate. Inspect workflow IDs with `github-workflows`. See [CI discovery](../source/en/qualification.md#bind-independent-ci) for the complete sequence.
+The PR argument accepts `auto` for a unique matching candidate. Inspect workflow IDs with `github-workflows`. See [CI discovery](../source/en/qualification.md#bind-independent-ci) for the complete sequence.
 
 GitHub access is optional. Install and authenticate GitHub CLI with read access to issues, pull requests and Actions for the target repository. All network operations here use GET on github.com. None posts comments, opens or merges PRs, pushes commits, or starts workflows. The existing `github-issues FILE MILESTONE` export reader remains available offline.
 

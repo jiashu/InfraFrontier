@@ -6,6 +6,10 @@ The CLI, authenticated console, API and offline report share a revision-bound vi
 
 The platform milestone combines generic project tests with one human-reviewed InfraFrontier cycle. The cycle closed with all seven stages complete, 14 approved current artifacts, 20 review records and 11 passing evidence checks. A restore drill verified 27 objects. The local exercise did not deploy software. Production qualification remains separate.
 
+[v5.0.0](https://github.com/jiashu/InfraFrontier/tree/v5.0.0) (`6ca003b`) passed all 142 local regression cases across the main run and targeted reruns. The main run passed 138 cases. Two DSH cases passed with the SDK installed and two browser cases passed in Chrome. [GitHub Actions](https://github.com/jiashu/InfraFrontier/actions/runs/52746229205) passed the core suite without optional case studies, Python 3.10 portability checks, Native and DSH integration, and the documentation build and deployment.
+
+See the [implementation matrix](implementation-status.md) for current limits.
+
 ## v4.9.4 · Project identity and scale
 
 Bind new managed copies to project identity and measure concurrent coordinator reads. See [Project identity and scale](../source/en/isolation.md).
@@ -108,4 +112,4 @@ The report checks local evidence and declared measurements. It cannot independen
 
 ### Current validation limits
 
-The reference release passed local health, integration and isolated archive restoration. It lacks independent GitHub workflow evidence, hardware, benchmark, full upstream build, live runtime comparison, measured pilot targets and staging receipt. The two existing real-repository rehearsals still cover limited CPU contracts. No production environment has been certified.
+The human-reviewed self-management cycle used revision `d28de2a2`. With its matching archive, `qualify` confirmed health, integration and recovery. Seven gates remain open for that cycle. Independent workflow evidence, hardware checks, benchmarks, a full upstream build, a live runtime comparison, measured pilot results and a closed staging receipt are still required. Evaluate each target project against its own integration and evidence. The optional CPU case studies cover limited contracts. No production environment has been certified.

@@ -46,9 +46,14 @@
   <td><a href="../../../tests/test_archive.py">drills</a></td>
 </tr>
 <tr>
-  <td>Readiness</td>
-  <td><a href="../../../pm/qualification.py">qualification</a></td>
-  <td><a href="../../../tests/test_qualification.py">gates</a></td>
+  <td>Lifecycle readiness</td>
+  <td><a href="../../../pm/readiness.py">Snapshot</a></td>
+  <td><a href="../../../tests/test_readiness.py">Views and permissions</a></td>
+</tr>
+<tr>
+  <td>Production qualification</td>
+  <td><a href="../../../pm/qualification.py">Qualification</a></td>
+  <td><a href="../../../tests/test_qualification.py">Gates</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -59,8 +64,9 @@
 <li>Test missing configuration, cancellation, timeout, partial logs, scope violations and interrupted recovery with a deterministic fixture. Check that stale results cannot advance a new lease. L1 leaves submission to the owner. At L2 the coordinator can commit scoped changes.</li>
 </ol>
 </section><section id="extend-verification"><h2>Extend verification</h2><p>Define a stable check name, environment and evidence contract. Bind the approved rule to the baseline. Test a passing artifact, missing or malformed fields, wrong revision, wrong device, invalid numeric values and changed thresholds. Follow evidence through independent attestation, integration, release recheck and archive replay. Update qualification explicitly if a new gate is required. Document which assertions still require outside inspection.</p>
-</section><section id="test-and-document"><h2>Test and document</h2><p>Use a disposable checkout and virtual environment with Python 3.10+ and Git. Run from the repository root. Some integration tests bind a loopback socket. Record environment failures and skipped optional tests separately from passing assertions.</p>
-<pre><code class="language-sh">python3 -m pip install -r requirements.txt mistune==3.2.0
+</section><section id="test-and-document"><h2>Test and document</h2><p>Use a disposable checkout and virtual environment with Python 3.10+, Git and Node.js 18 or later. Run from the repository root. Some integration tests bind a loopback socket. Record environment failures and skipped optional tests separately from passing assertions.</p>
+<pre><code class="language-sh">node --version
+python3 -m pip install -r requirements.txt -r requirements-console.txt playwright mistune==3.2.0
 python3 -m unittest tests.test_archive tests.test_qualification
 make test
 python3 doc/build.py
@@ -73,6 +79,9 @@ python3 doc/build.py --check
 <li>v3.7 adds distributed dispatch. Compare fleet plans against physical resources and existing direct workers.</li>
 <li>v3.8 adds CI discovery and deployment receipts. v3.9 adds identity maintenance and recovery drills. Test these with isolated credentials and staging infrastructure.</li>
 <li>v4.0 adds <a href="qualification.html">qualification</a>. Collect missing evidence and record independent approval. See the <a href="../../design/releases.md">version history</a> for adoption details.</li>
+<li>v4.1–v4.8 introduced versioned artifacts, review, the console and engineering verification. Back up existing records and check <a href="artifacts.html">artifact migration</a>.</li>
+<li>v4.9–v4.9.4 added <a href="lifecycle.html">lifecycle profiles</a>, <a href="onboarding.html">isolated onboarding</a>, <a href="scenarios.html">scenarios</a> and <a href="isolation.html">project identity</a>. Check identity and enrollment conditions first.</li>
+<li>v5.0.0 adds <code>lifecycle readiness</code> for enrolled projects. Upgrading cannot advance a stage or grant approval.</li>
 </ul>
 </section><section id="readiness-regression-tests"><h2>Readiness regression tests</h2><p>Use Node.js 18 or later for console rendering checks. <code>python3 -m unittest tests.test_readiness -v</code></p>
 </section>

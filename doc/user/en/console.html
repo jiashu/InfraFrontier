@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>On this page</strong><a href="#start-a-session">Start a session</a><a href="#review-walkthrough">Review walkthrough</a><a href="#local-api">Local API</a></aside>
 <main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v5.0.0 · 14 / 25</small>
 <h1>Local review console</h1></header>
-<section id="start-a-session"><h2>Start a session</h2><p>From a trusted coordinator account install the optional dependencies into the CLI environment. Prepare a managed project with an <a href="reviews.html">open review</a>.</p>
+<section id="start-a-session"><h2>Start a session</h2><p>For an enrolled project, sign in and select <strong>Readiness</strong> to inspect stages, blockers and referenced revisions. Follow the <a href="lifecycle.html">lifecycle guide</a> to verify the current revision, then record your decision in the review interface. Offline reports cannot submit decisions.</p>
+<p>From a trusted coordinator account install the optional dependencies into the CLI environment. Prepare a managed project with an <a href="reviews.html">open review</a>.</p>
 <pre><code class="language-sh">python3 -m pip install -r requirements.txt -r requirements-console.txt
 ./infrafrontier --root &quot;$ROOT&quot; serve --port 8765
 </code></pre>

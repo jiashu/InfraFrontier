@@ -4,6 +4,8 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 
 在本地检出目录打开[文档中心](index.html)，可按语言筛选。多个关键词须同时出现在同一章节。搜索在本地运行，关闭脚本仍可浏览目录。
 
+[Release evidence and limits](design/implementation-status.md) · [Lifecycle readiness](source/en/lifecycle.md) · [生命周期就绪度](source/zh-CN/lifecycle.md) · [生产资格检查](source/zh-CN/qualification.md)
+
 ## Guides on GitHub
 
 | English | 简体中文 |

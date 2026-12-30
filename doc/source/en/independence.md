@@ -4,7 +4,7 @@
 
 The coordinator derives project identity, task IDs, requirements and stage order from managed state. Domain rules belong to profiles, reviewed inputs and check plans. CI runs the required suite without optional case studies. The existing module entry points for PyPTO and Simpler delegate to optional examples. No external product approval is required.
 
-Platform v5.0 requires automated generic tests and one human-reviewed cycle managing InfraFrontier itself. Previously opened case-study reviews stay independent. Production `qualify` retains its ten conditions.
+v5.0.0 passed generic project tests and completed a human-reviewed InfraFrontier cycle. All seven stages closed with 14 current artifacts approved and 20 review records retained. Optional case studies have independent reviews. [Production qualification](qualification.md) remains separate.
 
 ## Try a generic project
 

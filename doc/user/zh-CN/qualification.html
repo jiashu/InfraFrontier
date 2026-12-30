@@ -5,10 +5,13 @@
 <div class="layout"><aside><strong>本页内容</strong><a href="#read-the-report">解读报告</a><a href="#bind-independent-ci">绑定独立 CI</a><a href="#staging-handoff">预发布交接</a><a href="#recovery-drill">恢复演练</a><a href="#measured-pilot">实测试点</a></aside>
 <main><header><small>用户文档 &nbsp; / &nbsp; v5.0.0 · 10 / 25</small>
 <h1>发布资格检查</h1></header>
-<section id="read-the-report"><h2>解读报告</h2><p>v4.0 为人工审核评估十项条件。<a href="tutorials.html">本地教程</a>可演示其中三项，参考项目仍缺七项。请结合 <code>missing</code>、<code>health_faults</code>、<code>integration_reason</code>、<code>revision</code> 和 <code>metrics</code> 判断。正常调用时，退出码 0 表示可送审，2 表示证据不足，1 表示命令或数据错误。审批与部署仍由外部系统负责。</p>
+<section id="read-the-report"><h2>解读报告</h2><p>v5.0.0 的 <code>qualify</code> 命令检查十项生产条件。请结合 <code>missing</code>、<code>health_faults</code>、<code>integration_reason</code>、<code>revision</code> 和 <code>metrics</code> 判断。正常调用时，退出码 0 表示可送审，2 表示证据不足，1 表示命令或数据错误。审批与部署仍由外部系统负责。</p>
+<p>人工评审的自管理周期对应集成提交 <code>d28de2a2</code>。传入匹配的归档后，<code>qualify</code> 确认健康、集成和恢复三项通过。此周期仍缺七项证据，分别为独立工作流、硬件检查、基准测试、完整上游构建、真实运行时对比、实测试点结果和已关闭的预发布回执。各目标项目应按各自的集成版本和证据单独评估。</p>
+<p>前两条命令检查本地健康和发布条件。第三条不执行恢复演练。第四条使用私有备份目录和清单 SHA-256 摘要检查恢复。只有传入实测试点文件才能检查真实运行时对比及试点指标。平台发布 CI 不会自动满足目标项目的独立工作流条件。</p>
 <pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; health
 ./infrafrontier --root &quot;$ROOT&quot; release-check
 ./infrafrontier --root &quot;$ROOT&quot; qualify
+./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
 </code></pre>
 <div class="scroll"><table>
 <thead>

@@ -1,12 +1,13 @@
 # InfraFrontier design index
 
-For v4.0 start with [architecture](../source/en/architecture.md) · [系统架构](../source/zh-CN/architecture.md) and [qualification](../source/en/qualification.md) · [资格检查](../source/zh-CN/qualification.md).
+For v5.0.0 start with [architecture](../source/en/architecture.md) · [系统架构](../source/zh-CN/architecture.md) and [qualification](../source/en/qualification.md) · [资格检查](../source/zh-CN/qualification.md).
 
 Start with [implementation status](implementation-status.md) to identify what the checkout implements. The following Markdown files describe current behavior and point to code, tests and the relevant sections of the [bilingual design reference](InfraFrontier.html). The reference also includes proposed integrations and research context.
 
 | Question | Read | Verify |
 |---|---|---|
-| How do I coordinate projects and qualify a revision? | [v3.5–v4.0 release guide](releases.md) | [Qualification tests](../../tests/test_qualification.py) |
+| How do I inspect blockers across lifecycle stages? | [Readiness and review evidence](../source/en/lifecycle.md) | [Readiness tests](../../tests/test_readiness.py) |
+| How do I coordinate projects and qualify a revision? | [Release history and qualification guide](releases.md) | [Qualification tests](../../tests/test_qualification.py) |
 | Where does state live and which fields are authoritative? | [Architecture](architecture.md) | [CLI](../../infrafrontier), [snapshot model](../../pm/model.py) |
 | What makes work eligible, and how does a worker recover? | [Execution](execution.md) | [Task actions](../../pm/actions.py), [managed controls](../../pm/engineering.py) |
 | How are remote devices reserved? | [SSH workers](remote.md) | [Protocol tests](../../tests/test_remote.py) |

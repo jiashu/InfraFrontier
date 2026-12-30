@@ -7,6 +7,8 @@ Run commands from the InfraFrontier checkout. Use a new project directory for ea
 | Goal | Begin with | Expected result |
 |---|---|---|
 | Explore the Kanban without installing anything | [Sample dashboard](../../../examples/transfer/reports/index.html#kanban) | An offline snapshot with three accepted tasks |
+| Onboard an existing repository | [Preview and isolate](onboarding.md) | A managed copy after reviewing the pinned revision and configuration |
+| Find pending reviews | [Lifecycle readiness](lifecycle.md) | Blockers, roles and artifact revisions for an enrolled project |
 | Run the project planner | [Planning pilot](quick-start.md#try-the-planning-pilot) | A new 11-task backlog with T01 ready |
 | Run a complete local engineering example | [Reference cycle](quick-start.md#reproduce-a-complete-local-cycle) | A Git change, evidence archive and simulated release |
 | Manage a real Git project | [Managed setup](managed-workflow.md#start-a-managed-project) | A reviewed baseline, scoped worktrees and role keys |

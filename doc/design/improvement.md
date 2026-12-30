@@ -1,4 +1,4 @@
-# Planning and runtime evaluation in v4.0
+# Planning and runtime evaluation in v5.0.0
 
 ## Split a proposed baseline
 

@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>本页内容</strong><a href="#planning-pilot">规划试点</a><a href="#create-a-pilot-project">创建试点项目</a><a href="#execute-a-pilot-task">执行试点任务</a><a href="#read-the-plan">阅读计划</a><a href="#portfolio-and-github-issue-imports">多项目视图与 GitHub 议题导入</a><a href="#multiple-projects">多项目管理</a></aside>
 <main><header><small>用户文档 &nbsp; / &nbsp; v5.0.0 · 04 / 25</small>
 <h1>用户手册</h1></header>
-<section id="planning-pilot"><h2>规划试点</h2><p>本页命令适用于规划试点。初次使用请先完成<a href="quick-start.html#install-and-check-the-cli">安装</a>。<a href="managed-workflow.html">托管项目</a>使用 <code>dispatch</code> 或 <code>run</code> 分派任务，再用 <code>attest</code> 和 <code>review</code> 验收。两种流程使用不同目录。</p>
+<section id="planning-pilot"><h2>规划试点</h2><p>已有受管项目可直接查看<a href="lifecycle.html">生命周期就绪度</a>和<a href="reviews.html">人工评审指南</a>。需要引入现有仓库时，先<a href="onboarding.html">预览配置并创建隔离副本</a>。</p>
+<p>本页命令适用于规划试点。初次使用请先完成<a href="quick-start.html#install-and-check-the-cli">安装</a>。<a href="managed-workflow.html">托管项目</a>使用 <code>dispatch</code> 或 <code>run</code> 分派任务，再用 <code>attest</code> 和 <code>review</code> 验收。两种流程使用不同目录。</p>
 </section><section id="create-a-pilot-project"><h2>创建试点项目</h2><p>下面创建一个已承诺的里程碑。请使用新项目目录和未被占用的密钥路径，按实际计划替换示例日期。</p>
 <pre><code class="language-sh">./infrafrontier --root work init &quot;Runtime migration&quot;
 mv -i work/.project/owner.key &quot;$HOME/.runtime-project-owner.key&quot;

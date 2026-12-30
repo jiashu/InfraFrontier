@@ -12,7 +12,8 @@ Follow one managed task from CLI dispatch through the [architecture](architectur
 | Adapters | [registry](../../../runtimes/registry.py) | [adapters](../../../tests/test_adapters.py) |
 | Evidence | [validators](../../../pm/validators.py) | [domain tests](../../../tests/test_validators.py) |
 | Recovery | [archive](../../../pm/archive.py) | [drills](../../../tests/test_archive.py) |
-| Readiness | [qualification](../../../pm/qualification.py) | [gates](../../../tests/test_qualification.py) |
+| Lifecycle readiness | [Snapshot](../../../pm/readiness.py) | [Views and permissions](../../../tests/test_readiness.py) |
+| Production qualification | [Qualification](../../../pm/qualification.py) | [Gates](../../../tests/test_qualification.py) |
 
 ## Add an adapter
 
@@ -27,10 +28,11 @@ Define a stable check name, environment and evidence contract. Bind the approved
 
 ## Test and document
 
-Use a disposable checkout and virtual environment with Python 3.10+ and Git. Run from the repository root. Some integration tests bind a loopback socket. Record environment failures and skipped optional tests separately from passing assertions.
+Use a disposable checkout and virtual environment with Python 3.10+, Git and Node.js 18 or later. Run from the repository root. Some integration tests bind a loopback socket. Record environment failures and skipped optional tests separately from passing assertions.
 
 ```sh
-python3 -m pip install -r requirements.txt mistune==3.2.0
+node --version
+python3 -m pip install -r requirements.txt -r requirements-console.txt playwright mistune==3.2.0
 python3 -m unittest tests.test_archive tests.test_qualification
 make test
 python3 doc/build.py
@@ -47,6 +49,9 @@ Test a private copy first. Retain the old executable, protected state and reposi
 - v3.7 adds distributed dispatch. Compare fleet plans against physical resources and existing direct workers.
 - v3.8 adds CI discovery and deployment receipts. v3.9 adds identity maintenance and recovery drills. Test these with isolated credentials and staging infrastructure.
 - v4.0 adds [qualification](qualification.md). Collect missing evidence and record independent approval. See the [version history](../../design/releases.md) for adoption details.
+- v4.1–v4.8 introduced versioned artifacts, review, the console and engineering verification. Back up existing records and check [artifact migration](artifacts.md).
+- v4.9–v4.9.4 added [lifecycle profiles](lifecycle.md), [isolated onboarding](onboarding.md), [scenarios](scenarios.md) and [project identity](isolation.md). Check identity and enrollment conditions first.
+- v5.0.0 adds `lifecycle readiness` for enrolled projects. Upgrading cannot advance a stage or grant approval.
 
 ## Readiness regression tests
 

@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>On this page</strong><a href="#release-boundary">Release boundary</a><a href="#follow-one-change">Follow one change</a><a href="#artifact-registry">Artifact registry</a><a href="#sources-of-truth">Sources of truth</a><a href="#process-and-trust-boundaries">Process and trust boundaries</a><a href="#validation-record">Validation record</a></aside>
 <main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v5.0.0 · 03 / 25</small>
 <h1>System architecture and status</h1></header>
-<section id="release-boundary"><h2>Release boundary</h2><p><strong>InfraFrontier 4.0</strong> is a local coordinator for AI infrastructure work. Its CLI plans tasks, launches adapters and checks evidence. You bring the source repositories, trusted runners, credentials and deployment system. The qualification command reports gaps for a human reviewer. The current reference run is <strong>not production qualified</strong>.</p>
+<section id="release-boundary"><h2>Release boundary</h2><p><strong>InfraFrontier 5.0.0</strong> is a local coordinator for AI infrastructure work. Its CLI plans tasks, launches adapters and checks evidence. You bring the source repositories, trusted runners, credentials and deployment system. The qualification command reports gaps for a human reviewer. The current reference run is <strong>not production qualified</strong>.</p>
+<p>The <a href="lifecycle.html">lifecycle profile</a> determines the applicable stages. The CLI and authenticated console share a read-only snapshot implementation. The console filters fields by role. Local CLI access follows filesystem permissions. Approval binds to a revision. Exported HTML represents the state at generation time.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -20,7 +21,7 @@
 </tr>
 <tr>
   <td>What runs continuously?</td>
-  <td>No resident service. Each invocation reads state. Batches finish when work runs out, a budget is reached or a stop condition occurs.</td>
+  <td>Batches stop when tasks run out, budgets are reached or a stop condition occurs. The optional <code>serve</code> command runs the local review console until stopped.</td>
 </tr>
 <tr>
   <td>Who can authorize delivery?</td>
@@ -81,7 +82,7 @@
 </table></div>
 </section><section id="process-and-trust-boundaries"><h2>Process and trust boundaries</h2><p>A project lock coordinates processes using the same coordinator directory. Fleet execution also takes per-project fleet locks in sorted order. Independent clones, direct CLI dispatches and external schedulers do not share a global lock. Use a single allocator for each pool and keep project membership fixed during a batch.</p>
 <p>Worktrees share Git metadata and host privileges. A worker able to edit the coordinator can bypass local controls. Use isolated runners for untrusted code. Place protected CI checks outside worker control. Model calls may transmit source and project context. SSH sends a source snapshot. Review destinations before enabling either.</p>
-</section><section id="validation-record"><h2>Validation record</h2><p>The original v4.0 code baseline was <strong>3beff88</strong>. The v4.0 local run discovered 106 tests. 81 passed, 24 failed during setup when the sandbox denied loopback socket binding, and one Chrome case was skipped. A separate Chrome invocation aborted. All 29 selected release checks passed. Hosted CI for this revision was not verified in that run. The older v3.4 result of 93 passes applies only to that earlier revision.</p>
+</section><section id="validation-record"><h2>Validation record</h2><p><a href="https://github.com/jiashu/InfraFrontier/tree/v5.0.0">v5.0.0</a> (<code>6ca003b</code>) passed all 142 local regression cases across the main run and targeted reruns. The main run passed 138 cases. Two DSH cases passed with the SDK installed and two browser cases passed in Chrome. <a href="https://github.com/jiashu/InfraFrontier/actions/runs/52746229205">GitHub Actions</a> passed the core suite without optional case studies, Python 3.10 portability checks, Native and DSH integration, and the documentation build and deployment.</p>
 <p>The <a href="qualification.html">qualification checklist</a> explains the seven missing evidence groups. See the <a href="../../design/implementation-status.md">implementation matrix</a> for links to code and tests. Read <a href="../../design/InfraFrontier.html?lang=en#part01">the historical design study</a> for rationale and research proposals. Its document version 1.8 is independent of the CLI version.</p>
 </section>
 <footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>

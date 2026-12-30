@@ -46,7 +46,7 @@ Read the Markdown guides on GitHub or open `doc/index.html` locally to search bo
 
 Open the [interactive dependency graph](examples/transfer/reports/index.html#dependencies) for a simulated project. For managed projects, run `./infrafrontier --root PROJECT dashboard` and open the printed file to compare runtimes, inspect local release readiness and prepare owner-reviewed recovery requests.
 
-The v4.0 reference project demonstrates health, integration and archive recovery. Seven qualification checks still need external evidence. See the [verification record](doc/design/implementation-status.md) for local test results and limits.
+The [v5.0.0 release](https://github.com/jiashu/InfraFrontier/tree/v5.0.0) completed a human-reviewed seven-stage cycle and passed 142 local regression cases including reruns. [Hosted CI and Pages](https://github.com/jiashu/InfraFrontier/actions/runs/52746229205) passed. The [implementation matrix](doc/design/implementation-status.md) describes platform limits and the [qualification guide](doc/source/en/qualification.md) explains the seven outstanding production checks for the self-management project.
 
 ## Start with your project
 
@@ -79,4 +79,4 @@ The example prints a dashboard path. It runs real local checks and simulates the
 
 ## Contribute
 
-Run `make test` to verify the harness. See [maintaining the documents](doc/README.md) for the source files and rebuild command.
+Install Node.js 18 or newer for the console rendering tests before running `make test`. See the [contributor guide](doc/source/en/development.md) for optional test dependencies. See [maintaining the documents](doc/README.md) for the source files and rebuild command.

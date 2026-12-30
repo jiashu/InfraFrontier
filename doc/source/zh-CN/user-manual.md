@@ -2,6 +2,8 @@
 
 ## 规划试点
 
+已有受管项目可直接查看[生命周期就绪度](lifecycle.md)和[人工评审指南](reviews.md)。需要引入现有仓库时，先[预览配置并创建隔离副本](onboarding.md)。
+
 本页命令适用于规划试点。初次使用请先完成[安装](quick-start.md#安装并检查命令行工具)。[托管项目](managed-workflow.md)使用 `dispatch` 或 `run` 分派任务，再用 `attest` 和 `review` 验收。两种流程使用不同目录。
 
 ## 创建试点项目

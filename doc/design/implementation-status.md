@@ -58,14 +58,18 @@ Independent reviewers can discuss exact snapshots, request changes and approve a
 
 Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration. See [Engineering artifacts](../source/en/artifacts.md).
 
-## Original v4.0 assessment
-
-This assessment covers **InfraFrontier v4.0** at code revision `3beff88`. Start with the [current architecture](../source/en/architecture.md) for the shipped system. The [historical study](InfraFrontier.html) also discusses proposals. **Local** means the feature runs in the checkout. **Partial** identifies a specific limit or a dependency on another system. **External** means a team must supply the capability. The design version identifies the document, not a software release.
-
 ## Capability matrix
+
+This matrix covers the [v5.0.0 release](https://github.com/jiashu/InfraFrontier/tree/v5.0.0). **Local** means the checkout implements the capability. **Partial** identifies a limit or an external dependency. **External** assigns responsibility to the operator or deployment system.
 
 | Capability | Status | Evidence and limits |
 |---|---|---|
+| Project onboarding and identity | Local | [Preview and create an isolated managed copy](../source/en/onboarding.md). [Project identity](../source/en/isolation.md) binds evidence to the intended coordinator. |
+| Artifact and human review | Local | [Versioned artifacts](../source/en/artifacts.md), [review decisions](../source/en/reviews.md) and a [loopback console](../source/en/console.md). Operators establish actual reviewer independence. |
+| Engineering lifecycle | Local | [Profiles](../source/en/lifecycle.md) govern requirements, architecture, design, planning, implementation, verification and integration. The profile determines which stages apply. |
+| Traceability and verification | Local | [Impact analysis](../source/en/traceability.md) follows registered links. [Verification](../source/en/verification.md) binds reviewed cases to evidence for a revision. |
+| Readiness | Local | [CLI, authenticated API, console and offline report](../source/en/lifecycle.md) share a snapshot. [Tests](../../tests/test_readiness.py) cover visibility and read-only behavior. |
+| Qualification scenarios | Local | [Declarative scenarios](../source/en/scenarios.md) reference reviewed plans. Simulated runs cannot provide human sign-off. |
 | Project planning and reporting | Local | Milestones, iteration budgets, priority inheritance, resource checks, Kanban and five reports. [Planning tests](../../tests/test_harness.py) |
 | Offline dashboard | Local | [Graph navigation, runtime comparisons and owner-reviewed recovery](operations.md). Browser and coordinator tests cover request preparation and stale lease rejection. |
 | Portfolio scheduling | Partial | [Bounded cross-project runs](releases.md) share limits and locks within a portfolio. Direct project commands are outside the shared scheduler. [Portfolio tests](../../tests/test_portfolio.py) |
@@ -83,17 +87,21 @@ This assessment covers **InfraFrontier v4.0** at code revision `3beff88`. Start 
 | Evidence and review | Local | Role keys, revision and environment checks, artifact digests and release records. The coordinator and its filesystem must be trusted. [Control tests](../../tests/test_controls.py) |
 | Optional transfer example | Partial | The finite trace checker covers ordering, leases, cancellation and reuse. It cannot establish general liveness or physical device behavior. [Protocol tests](../../tests/test_protocol.py) |
 | Performance and hardware | Partial | The harness checks submitted metadata and thresholds. Optional [domain checks](domain-checks.md) recompute medians from raw samples and validate device identity. Actual device runs, workload selection and calibration belong to the target project. |
-| GitHub and CI | Partial | [Read-only GitHub discovery and an optional candidate gate](github.md) use the GitHub CLI. PR verification was tested with fixtures. Publishing and protected CI remain external. |
+| GitHub and CI | Partial | [Read-only GitHub discovery and an optional candidate gate](github.md) use the GitHub CLI. PR verification was tested with fixtures. Hosted CI and Pages passed for this release. Target projects configure protected CI independently. |
 | [Operational checks](operations.md) | Local | Health, Prometheus gauges, exact reviewed tree comparison and release evidence verification. |
 | Rollout execution | External | The CLI records decisions and observations. Deployment, monitoring and rollback execution remain with operators. |
 
 ## Verification record
 
-v4.0 adds an evidence checklist for human review. The reference project passes local health, integration and recovery. [Seven external evidence categories](releases.md) remain open. See the [gate definitions](../source/en/qualification.md) for evidence requirements.
+[v5.0.0](https://github.com/jiashu/InfraFrontier/tree/v5.0.0) (`6ca003b`) passed all 142 local regression cases across the main run and targeted reruns. The main run passed 138 cases. Two DSH cases passed with the SDK installed and two browser cases passed in Chrome. [GitHub Actions](https://github.com/jiashu/InfraFrontier/actions/runs/52746229205) passed the core suite without optional case studies, Python 3.10 portability checks, Native and DSH integration, and the documentation build and deployment.
 
-The v4.0 local suite discovered **106 tests**. 81 passed, 24 encountered setup errors when loopback socket binding was denied, and one browser test was skipped. A separate Chrome invocation aborted. All 29 selected release tests passed. The full suite, browser interaction and hosted CI still need confirmation in a suitable runner. The two CPU rehearsals used simulated roles and exercised 512 PyPTO cases and 16 Simpler cases. Full upstream builds and hardware execution remain outstanding.
+The human-reviewed self-management cycle used revision `d28de2a2`. With its matching archive, `qualify` confirmed health, integration and recovery. Seven gates remain open for that cycle. Independent workflow evidence, hardware checks, benchmarks, a full upstream build, a live runtime comparison, measured pilot results and a closed staging receipt are still required. Evaluate each target project against its own integration and evidence.
+
+See the [production gate definitions](../source/en/qualification.md) and [release checklist](releases.md) for evidence requirements.
 
 ### Earlier validation records
+
+The v4.0 run at `3beff88` encountered local browser and loopback restrictions. The two earlier CPU rehearsals used simulated roles and exercised 512 PyPTO cases and 16 Simpler cases.
 
 The v3.4 DSH-enabled run passed **93 tests**. The base installation passed 91 and skipped two optional SDK cases. Both used Chrome for [dashboard interaction tests](../../tests/test_dashboard.py). Set IF_BROWSER to a Chrome executable to enable that test. Native and DSH workers submitted separate changes concurrently against scripted loopback endpoints. The [scripted pilot](../../evaluations/scripted-summary.json) passed 108 local trials using real adapters, loopback model fixtures and simulated review. It measures integration only. A separate reference run exercised a Git change, a revised requirement, evidence collection, review and release closure. The Trace and Releases views were checked in Chrome. The reference run uses simulated roles.
 

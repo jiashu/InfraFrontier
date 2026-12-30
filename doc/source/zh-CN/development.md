@@ -12,7 +12,8 @@
 | 适配器 | [注册表](../../../runtimes/registry.py) | [适配器](../../../tests/test_adapters.py) |
 | 证据 | [验证器](../../../pm/validators.py) | [领域测试](../../../tests/test_validators.py) |
 | 恢复 | [归档](../../../pm/archive.py) | [演练](../../../tests/test_archive.py) |
-| 就绪状态 | [资格检查](../../../pm/qualification.py) | [门禁](../../../tests/test_qualification.py) |
+| 生命周期就绪度 | [只读快照](../../../pm/readiness.py) | [视图和权限](../../../tests/test_readiness.py) |
+| 生产资格 | [资格检查](../../../pm/qualification.py) | [门禁](../../../tests/test_qualification.py) |
 
 ## 扩展适配器
 
@@ -27,10 +28,11 @@
 
 ## 测试与文档
 
-使用临时检出目录、Python 3.10 以上虚拟环境与 Git，在仓库根目录执行。部分集成测试绑定回环端口。环境故障、可选跳过项与断言通过数应分别记录。
+使用临时检出目录、Python 3.10 或更高版本的虚拟环境、Git 以及 Node.js 18 或更高版本，在仓库根目录执行。部分集成测试绑定回环端口。环境故障、可选跳过项与断言通过数应分别记录。
 
 ```sh
-python3 -m pip install -r requirements.txt mistune==3.2.0
+node --version
+python3 -m pip install -r requirements.txt -r requirements-console.txt playwright mistune==3.2.0
 python3 -m unittest tests.test_archive tests.test_qualification
 make test
 python3 doc/build.py
@@ -47,6 +49,9 @@ SDK 用例需安装 `requirements-dsh.txt`，浏览器测试需将 `IF_BROWSER` 
 - v3.7 新增分布式调度。对照物理资源与已有直接工作进程检查计划。
 - v3.8 新增 CI 发现与部署回执。v3.9 新增身份维护与恢复演练。用隔离凭据和预发布设施测试。
 - v4.0 新增[资格检查](qualification.md)。收集缺失证据并记录独立审批。采用细节见[版本历史](../../design/releases.md)。
+- v4.1–v4.8 引入版本化材料、人工评审、控制台和工程验证。升级前备份，按[材料指南](artifacts.md)检查旧记录。
+- v4.9–v4.9.4 提供[生命周期](lifecycle.md)、[隔离接入](onboarding.md)、[场景](scenarios.md)和[项目标识](isolation.md)。先检查身份和启用条件。
+- v5.0.0 使用 `lifecycle readiness` 读取已启用项目的状态。升级不会自动推进阶段或授予审批。
 
 ## 就绪度回归测试
 

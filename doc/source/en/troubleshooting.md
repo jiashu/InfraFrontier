@@ -5,6 +5,8 @@
 | Symptom | What to check |
 |---|---|
 | No work is ready | Run `status`, `dependencies` and `blockers`. Check milestone commitment, decisions, resources and overlapping paths. |
+| Readiness unavailable | Check [identity](isolation.md) and [lifecycle enrollment](lifecycle.md). Retry after writes finish. Export to a new file outside the project. |
+| Integration accepted but production still unknown | Readiness tracks engineering progress. Run [production qualification](qualification.md) with current archive and pilot evidence. |
 | Board shows old progress | Run `dashboard` on the same project root and reload the printed file. |
 | Worker stopped unexpectedly | Inspect its worktree and logs first. Follow [managed recovery](managed-workflow.md#dispatch-and-recovery) for leased work. |
 | Evidence is rejected | Compare the submitted SHA, requirement revisions, check names, environments, artifact paths and digests with the current trace. |

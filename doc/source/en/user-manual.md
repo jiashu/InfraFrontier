@@ -2,6 +2,8 @@
 
 ## Planning pilot
 
+For a managed project, see [lifecycle readiness](lifecycle.md) and [human review](reviews.md). To bring in an existing repository, [preview the configuration and create an isolated copy](onboarding.md).
+
 The following commands apply to pilot projects. In a managed project use `dispatch` or `run`, then `attest` and `review`. Keep the two examples in separate directories.
 
 ## Create a pilot project

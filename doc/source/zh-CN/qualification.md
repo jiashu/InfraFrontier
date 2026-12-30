@@ -2,12 +2,17 @@
 
 ## 解读报告
 
-v4.0 为人工审核评估十项条件。[本地教程](tutorials.md)可演示其中三项，参考项目仍缺七项。请结合 `missing`、`health_faults`、`integration_reason`、`revision` 和 `metrics` 判断。正常调用时，退出码 0 表示可送审，2 表示证据不足，1 表示命令或数据错误。审批与部署仍由外部系统负责。
+v5.0.0 的 `qualify` 命令检查十项生产条件。请结合 `missing`、`health_faults`、`integration_reason`、`revision` 和 `metrics` 判断。正常调用时，退出码 0 表示可送审，2 表示证据不足，1 表示命令或数据错误。审批与部署仍由外部系统负责。
+
+人工评审的自管理周期对应集成提交 `d28de2a2`。传入匹配的归档后，`qualify` 确认健康、集成和恢复三项通过。此周期仍缺七项证据，分别为独立工作流、硬件检查、基准测试、完整上游构建、真实运行时对比、实测试点结果和已关闭的预发布回执。各目标项目应按各自的集成版本和证据单独评估。
+
+前两条命令检查本地健康和发布条件。第三条不执行恢复演练。第四条使用私有备份目录和清单 SHA-256 摘要检查恢复。只有传入实测试点文件才能检查真实运行时对比及试点指标。平台发布 CI 不会自动满足目标项目的独立工作流条件。
 
 ```sh
 ./infrafrontier --root "$ROOT" health
 ./infrafrontier --root "$ROOT" release-check
 ./infrafrontier --root "$ROOT" qualify
+./infrafrontier --root "$ROOT" qualify "$ARCHIVE" "$DIGEST"
 ```
 
 | 条件 | 所需记录 |

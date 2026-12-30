@@ -5,7 +5,8 @@
 <div class="layout"><aside><strong>本页内容</strong><a href="#release-boundary">版本边界</a><a href="#follow-one-change">跟踪一次变更</a><a href="#artifact-registry">制品登记</a><a href="#sources-of-truth">权威数据与派生结果</a><a href="#process-and-trust-boundaries">进程与信任边界</a><a href="#validation-record">验证记录</a></aside>
 <main><header><small>用户文档 &nbsp; / &nbsp; v5.0.0 · 03 / 25</small>
 <h1>系统架构与开发状态</h1></header>
-<section id="release-boundary"><h2>版本边界</h2><p><strong>InfraFrontier 4.0</strong> 是面向 AI 基础设施工程的本地协调器。命令行负责规划任务、启动适配器和核验证据。使用方提供源码仓库、可信执行环境、凭据与部署系统。资格检查向人工评审者列出差距。当前参考运行<strong>尚未通过生产资格评审</strong>。</p>
+<section id="release-boundary"><h2>版本边界</h2><p><strong>InfraFrontier 5.0.0</strong> 是面向 AI 基础设施工程的本地协调器。命令行负责规划任务、启动适配器和核验证据。使用方提供源码仓库、可信执行环境、凭据与部署系统。资格检查向人工评审者列出差距。当前参考运行<strong>尚未通过生产资格评审</strong>。</p>
+<p><a href="lifecycle.html">生命周期</a>配置决定适用阶段。CLI 和登录后的控制台使用相同的只读快照逻辑。控制台按角色限制可见字段，本地 CLI 依赖文件权限。审批绑定具体修订，导出的 HTML 仅反映生成时的状态。</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -20,7 +21,7 @@
 </tr>
 <tr>
   <td>哪些组件会常驻？</td>
-  <td>没有常驻服务。每次调用读取状态。无可执行任务、达到预算或触发停止条件时批次结束。</td>
+  <td>批处理在任务耗尽、预算用完或满足停止条件时结束。可选的 <code>serve</code> 命令启动本地评审服务，直到操作员停止。</td>
 </tr>
 <tr>
   <td>谁可以授权交付？</td>
@@ -81,7 +82,7 @@
 </table></div>
 </section><section id="process-and-trust-boundaries"><h2>进程与信任边界</h2><p>项目锁协调使用同一目录的进程。组合执行还按路径顺序获取各项目的组合锁。独立克隆、直接命令分派和外部调度器没有统一的全局锁。每个资源池只使用一个分配器，批次期间保持项目成员不变。</p>
 <p>工作树共享 Git 元数据和宿主权限。能修改协调器的进程可以绕过本地控制。不可信代码应在隔离环境执行，受保护的 CI 检查应由工作进程之外的主体控制。调用模型可能发送源码与项目上下文，SSH 会传输源码快照。启用前需审核接收方。</p>
-</section><section id="validation-record"><h2>验证记录</h2><p>初始 v4.0 代码基线为 <strong>3beff88</strong>。v4.0 本地共发现 106 个测试，81 个通过，24 个因沙箱拒绝绑定回环套接字而在初始化时出错，另有 1 个 Chrome 测试跳过。单独启动 Chrome 时进程异常终止。选取的 29 个发布检查均通过。该次运行未核实此版本的托管 CI。此前 93 个测试全部通过的结果只适用于 v3.4。</p>
+</section><section id="validation-record"><h2>验证记录</h2><p><a href="https://github.com/jiashu/InfraFrontier/tree/v5.0.0">v5.0.0</a>（<code>6ca003b</code>）的 142 项本地回归用例全部通过。首次运行通过 138 项，在安装 SDK 的环境中补测通过 2 项 DSH 用例，在 Chrome 中补测通过 2 项浏览器用例。<a href="https://github.com/jiashu/InfraFrontier/actions/runs/52746229205">GitHub Actions</a> 通过了移除可选案例后的核心测试、Python 3.10 兼容性检查、Native 与 DSH 集成测试及文档构建和部署。</p>
 <p><a href="qualification.html">资格清单</a>说明尚缺的七类证据。<a href="../../design/implementation-status.md">实现矩阵</a>提供代码及测试链接。<a href="../../design/InfraFrontier.html?lang=zh-CN#part01">历史设计研究</a>记录设计理由与研究提案，其中的文档版本 1.8 与命令行版本独立。</p>
 </section>
 <footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>

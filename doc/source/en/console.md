@@ -2,6 +2,8 @@
 
 ## Start a session
 
+For an enrolled project, sign in and select **Readiness** to inspect stages, blockers and referenced revisions. Follow the [lifecycle guide](lifecycle.md) to verify the current revision, then record your decision in the review interface. Offline reports cannot submit decisions.
+
 From a trusted coordinator account install the optional dependencies into the CLI environment. Prepare a managed project with an [open review](reviews.md).
 
 ```sh

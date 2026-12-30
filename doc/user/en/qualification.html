@@ -5,10 +5,13 @@
 <div class="layout"><aside><strong>On this page</strong><a href="#read-the-report">Read the report</a><a href="#bind-independent-ci">Bind independent CI</a><a href="#staging-handoff">Staging handoff</a><a href="#recovery-drill">Recovery drill</a><a href="#measured-pilot">Measured pilot</a></aside>
 <main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v5.0.0 · 10 / 25</small>
 <h1>Release qualification</h1></header>
-<section id="read-the-report"><h2>Read the report</h2><p>v4.0 evaluates ten conditions for human review. The <a href="tutorials.html">local tutorial</a> can demonstrate three. The reference project still lacks the other seven. Inspect <code>missing</code>, <code>health_faults</code>, <code>integration_reason</code>, <code>revision</code> and <code>metrics</code> together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.</p>
+<section id="read-the-report"><h2>Read the report</h2><p>In v5.0.0, <code>qualify</code> checks ten production conditions. Inspect <code>missing</code>, <code>health_faults</code>, <code>integration_reason</code>, <code>revision</code> and <code>metrics</code> together. Exit 0 means ready for review, 2 means incomplete evidence on a valid invocation and 1 indicates a command or data error. Approval and deployment remain external.</p>
+<p>The human-reviewed self-management cycle used revision <code>d28de2a2</code>. With its matching archive, <code>qualify</code> confirmed health, integration and recovery. Seven gates remain open for that cycle. Independent workflow evidence, hardware checks, benchmarks, a full upstream build, a live runtime comparison, measured pilot results and a closed staging receipt are still required. Evaluate each target project against its own integration and evidence.</p>
+<p>The first two commands check local health and release conditions. The third omits the restore drill. The fourth uses a private archive directory and its manifest SHA-256 digest to verify recovery. Supply the measured pilot file as well to evaluate live comparison and pilot targets. Platform release CI cannot establish independent workflow evidence for a target project.</p>
 <pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; health
 ./infrafrontier --root &quot;$ROOT&quot; release-check
 ./infrafrontier --root &quot;$ROOT&quot; qualify
+./infrafrontier --root &quot;$ROOT&quot; qualify &quot;$ARCHIVE&quot; &quot;$DIGEST&quot;
 </code></pre>
 <div class="scroll"><table>
 <thead>

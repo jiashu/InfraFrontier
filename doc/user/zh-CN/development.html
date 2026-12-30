@@ -46,7 +46,12 @@
   <td><a href="../../../tests/test_archive.py">演练</a></td>
 </tr>
 <tr>
-  <td>就绪状态</td>
+  <td>生命周期就绪度</td>
+  <td><a href="../../../pm/readiness.py">只读快照</a></td>
+  <td><a href="../../../tests/test_readiness.py">视图和权限</a></td>
+</tr>
+<tr>
+  <td>生产资格</td>
   <td><a href="../../../pm/qualification.py">资格检查</a></td>
   <td><a href="../../../tests/test_qualification.py">门禁</a></td>
 </tr>
@@ -59,8 +64,9 @@
 <li>用确定性测试覆盖缺少配置、取消、超时、残缺日志、越界和中断恢复。确认过期结果不能推进新租约。L1 由所有者提交，L2 协调器可提交范围内的修改。</li>
 </ol>
 </section><section id="extend-verification"><h2>扩展验证</h2><p>定义稳定的检查名、环境和证据契约，在基线绑定批准规则。测试合格制品、缺失或畸形字段、版本不符、设备不符、非法数值及阈值变化。跟踪证据经过独立证明、集成、发布复核及归档重放。如需新增门禁，显式更新资格检查，并记录仍需外部核查的断言。</p>
-</section><section id="test-and-document"><h2>测试与文档</h2><p>使用临时检出目录、Python 3.10 以上虚拟环境与 Git，在仓库根目录执行。部分集成测试绑定回环端口。环境故障、可选跳过项与断言通过数应分别记录。</p>
-<pre><code class="language-sh">python3 -m pip install -r requirements.txt mistune==3.2.0
+</section><section id="test-and-document"><h2>测试与文档</h2><p>使用临时检出目录、Python 3.10 或更高版本的虚拟环境、Git 以及 Node.js 18 或更高版本，在仓库根目录执行。部分集成测试绑定回环端口。环境故障、可选跳过项与断言通过数应分别记录。</p>
+<pre><code class="language-sh">node --version
+python3 -m pip install -r requirements.txt -r requirements-console.txt playwright mistune==3.2.0
 python3 -m unittest tests.test_archive tests.test_qualification
 make test
 python3 doc/build.py
@@ -73,6 +79,9 @@ python3 doc/build.py --check
 <li>v3.7 新增分布式调度。对照物理资源与已有直接工作进程检查计划。</li>
 <li>v3.8 新增 CI 发现与部署回执。v3.9 新增身份维护与恢复演练。用隔离凭据和预发布设施测试。</li>
 <li>v4.0 新增<a href="qualification.html">资格检查</a>。收集缺失证据并记录独立审批。采用细节见<a href="../../design/releases.md">版本历史</a>。</li>
+<li>v4.1–v4.8 引入版本化材料、人工评审、控制台和工程验证。升级前备份，按<a href="artifacts.html">材料指南</a>检查旧记录。</li>
+<li>v4.9–v4.9.4 提供<a href="lifecycle.html">生命周期</a>、<a href="onboarding.html">隔离接入</a>、<a href="scenarios.html">场景</a>和<a href="isolation.html">项目标识</a>。先检查身份和启用条件。</li>
+<li>v5.0.0 使用 <code>lifecycle readiness</code> 读取已启用项目的状态。升级不会自动推进阶段或授予审批。</li>
 </ul>
 </section><section id="readiness-regression-tests"><h2>就绪度回归测试</h2><p>使用 Node.js 18 或更高版本运行界面渲染检查。<code>python3 -m unittest tests.test_readiness -v</code></p>
 </section>

@@ -6,7 +6,7 @@
 <main><header><small>用户文档 &nbsp; / &nbsp; v5.0.0 · 21 / 25</small>
 <h1>项目独立性</h1></header>
 <section id="platform-boundary"><h2>平台边界</h2><p>协调器从托管状态读取项目身份、任务编号、需求与阶段顺序。领域规则由配置、已审核输入和检查计划提供。CI 在移除可选案例后执行必需测试。PyPTO 与 Simpler 的原模块入口委托给可选示例，无需外部产品审批。</p>
-<p>平台 v5.0 需要通用自动测试和一次由人工评审的自身管理周期。此前案例的评审保持独立。生产 <code>qualify</code> 仍检查十项条件。</p>
+<p>v5.0.0 已通过通用项目自动测试，并完成一次由人工评审的 InfraFrontier 自管理周期。七个阶段全部完成，14 份现行材料已批准，保留 20 条评审记录。可选案例无需参与平台签署。生产环境仍须单独执行<a href="qualification.html">资格检查</a>。</p>
 </section><section id="try-a-generic-project"><h2>试用通用项目</h2><p>在工具仓库中使用新目录运行筛选和计数双任务示例。只需 Git、Python 及基础依赖。所有角色均为模拟，演示自定义编号、依赖、受限修改、验证和集成。</p>
 <pre><code class="language-sh">LAB=$(mktemp -d)
 python3 examples/generic/demo.py &quot;$LAB/records&quot;
