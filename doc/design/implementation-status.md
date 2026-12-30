@@ -1,6 +1,10 @@
 # Implementation status
 
-## Scope of this assessment
+## v4.1 · Engineering artifacts
+
+Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration. See [Engineering artifacts](../source/en/artifacts.md).
+
+## Original v4.0 assessment
 
 This assessment covers **InfraFrontier v4.0** at code revision `3beff88`. Start with the [current architecture](../source/en/architecture.md) for the shipped system. The [historical study](InfraFrontier.html) also discusses proposals. **Local** means the feature runs in the checkout. **Partial** identifies a specific limit or a dependency on another system. **External** means a team must supply the capability. The design version identifies the document, not a software release.
 

@@ -156,3 +156,18 @@
 | `task block ID REASON` | 设置暂停原因，用 task unblock ID 解除。托管项目需负责人。 |
 | `task unblock ID` | 解除手动阻塞，托管项目需负责人。 |
 | `task priority ID PRIORITY` | 负责人设置 P0 至 P3 优先级。 |
+
+## 工程制品管理
+
+| 命令 | 说明 |
+|---|---|
+| `artifact migrate preview` | 预览迁移。 |
+| `artifact migrate apply` | 所有者初始化登记表。 |
+| `artifact register FILE` | 所有者登记草稿。 |
+| `artifact list` | 列出最新修订。 |
+| `artifact show ID` | 查看元数据。 |
+| `artifact revise ID FILE` | 所有者追加修订。 |
+| `artifact history ID` | 列出修订历史。 |
+| `artifact diff ID REV1 REV2` | 比较文档快照。 |
+| `artifact validate` | 检查快照、引用与当前来源。 |
+| `artifact export ID REV` | 输出指定修订文档。 |

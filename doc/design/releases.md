@@ -1,4 +1,8 @@
-# Release guide for v3.5 through v4.0
+# Release history through v4.1
+
+## v4.1 · Engineering artifacts
+
+Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration. See [Engineering artifacts](../source/en/artifacts.md).
 
 ## v3.5 Portfolio planning
 

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering artifacts · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html" aria-current="page">Engineering artifacts</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/artifacts.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#prepare-an-artifact">Prepare an artifact</a><a href="#revision-rules">Revision rules</a><a href="#integrity-and-recovery">Integrity and recovery</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.1 · 12 / 13</small>
+<h1>Engineering artifacts</h1></header>
+<section id="prepare-an-artifact"><h2>Prepare an artifact</h2><p>Use a managed Git checkout. Register committed Markdown under <code>docs/</code> using an external YAML descriptor. The owner controls writes. The Git author is attribution from the document history. The example uses an installed template to demonstrate the commands. Replace it with an actual reviewed document in your project.</p>
+<pre><code class="language-yaml">id: ARCH-001
+type: architecture
+title: Compiler memory architecture
+revision: 1
+owner: compiler-lead
+source: docs/templates/architecture.md
+dependencies: []
+</code></pre>
+<p>Save as <code>artifact.yaml</code>. ROOT is the managed project, OWNER is the external owner key. Existing projects should preview the migration first. Apply saves a private copy of the old state under <code>.project/artifacts/</code>. Newly imported projects already have schema 1.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; artifact migrate preview
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact migrate apply
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact register artifact.yaml
+./infrafrontier --root &quot;$ROOT&quot; artifact validate
+./infrafrontier --root &quot;$ROOT&quot; artifact export ARCH-001 1
+</code></pre>
+</section><section id="revision-rules"><h2>Revision rules</h2><p>For the next draft increment revision by one. Link registered inputs as <code>dependencies: [{id: ARCH-001, revision: 1}]</code> on a different artifact. Use <code>metadata</code> for optional structured fields. Types are fixed per ID.</p>
+<pre><code class="language-text">business-requirement system-requirement requirement functional-requirement
+non-functional-requirement srs architecture adr hld lld interface implementation
+test-specification test-case integration release
+</code></pre>
+<p>Register planned changes before starting workers. A new Git commit moves HEAD. Follow the existing baseline reconciliation rules before dispatch and review protected changes separately. Registration alone does not approve a requirement or update task inputs.</p>
+</section><section id="integrity-and-recovery"><h2>Integrity and recovery</h2><p>History records the Git commit, blob, digest and timestamp. Export reads the private snapshot. Source drift means disk or HEAD differs from the latest registration. Check Git history before registering a revision. For snapshot damage, preserve state and use a trusted backup. Verified release archives include every registered snapshot and referenced commit. Migration copies contain sensitive state. Restore a pre-migration copy only with the coordinator stopped, after saving current state, with the matching repository and executable.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

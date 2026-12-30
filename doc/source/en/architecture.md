@@ -31,6 +31,10 @@ Backlog → Running → Verification → Review → Done
 
 Ready and Blocked are computed labels. For example, an expired lease can display Blocked while the stored state is Running. Its device reservations persist. Check the worker before recovering it.
 
+## Artifact registry
+
+The [registry](artifacts.md) links committed Markdown to private, digest-addressed history. Registering engineering material preserves its content independently of working tree changes. Task and release authorities continue to use managed baseline checks.
+
 ## Sources of truth
 
 | Record | What to preserve |
@@ -49,6 +53,6 @@ Worktrees share Git metadata and host privileges. A worker able to edit the coor
 
 ## Validation record
 
-The code baseline for these guides is **3beff88**. The v4.0 local run discovered 106 tests. 81 passed, 24 failed during setup when the sandbox denied loopback socket binding, and one Chrome case was skipped. A separate Chrome invocation aborted. All 29 selected release checks passed. Hosted CI for this revision was not verified in that run. The older v3.4 result of 93 passes applies only to that earlier revision.
+The original v4.0 code baseline was **3beff88**. The v4.0 local run discovered 106 tests. 81 passed, 24 failed during setup when the sandbox denied loopback socket binding, and one Chrome case was skipped. A separate Chrome invocation aborted. All 29 selected release checks passed. Hosted CI for this revision was not verified in that run. The older v3.4 result of 93 passes applies only to that earlier revision.
 
 The [qualification checklist](qualification.md) explains the seven missing evidence groups. See the [implementation matrix](../../design/implementation-status.md) for links to code and tests. Read [the historical design study](../../design/InfraFrontier.html#part01) for rationale and research proposals. Its document version 1.8 is independent of the CLI version.

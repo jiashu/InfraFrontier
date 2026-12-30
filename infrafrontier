@@ -14,11 +14,11 @@ def main():
     parser.add_argument("--owner-key",type=Path)
     parser.add_argument("--actor-key",type=Path)
     parser.add_argument("--demo",action="store_true",help="Load the optional asynchronous transfer example at init")
-    parser.add_argument("--version",action="version",version="InfraFrontier 4.0")
+    parser.add_argument("--version",action="version",version="InfraFrontier "+(eng.HOME/"VERSION").read_text().strip())
     parser.add_argument("--runtime")
     parser.add_argument("--reason")
     parser.add_argument("--environment",choices=["hardware-test","benchmark","simulator"])
-    parser.add_argument("command",choices=eng.COMMANDS+"qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
+    parser.add_argument("command",choices=eng.COMMANDS+"artifact qualify backup restore-check deployment-export advise fleet apply-recovery decompose performance guidance-export coordinate health metrics release-check scorecard collect remote-worker runtime run-ready run protocol workflow portfolio github-issues github-sync github-pr github-runs github-workflows claim init plan prioritize status next blockers dependencies dashboard report validate replan task iteration milestone commit decision resolve reopen capacity risk reschedule".split())
     parser.add_argument("args",nargs="*")
     a=parser.parse_args()
     root=a.root/".project"
@@ -115,7 +115,7 @@ def main():
             with os.fdopen(os.open(root/"owner.key",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w") as key:
                 key.write(token)
             p["authority"]=hashlib.sha256(token.encode()).hexdigest()
-            save(root/".gitignore","owner.key\n.lock\n.fleet.lock\n*.tmp\nworktrees/\nartifacts/\nworker-*.log\nreports/\n")
+            save(root/".gitignore","owner.key\nbefore-registry-*.yaml\n.lock\n.fleet.lock\n*.tmp\nworktrees/\nartifacts/\nworker-*.log\nreports/\n")
             changed=True
         else:
             p=yaml.safe_load(path.read_text())
@@ -154,6 +154,14 @@ def main():
             return
         result=None
         authorized=eng.owner(p,a.owner_key)
+        if cmd=="artifact":
+            from pm.registry import command
+            result,changed=command(a.root.resolve(),p,args,authorized)
+            if changed:
+                p["events"].append(dict(at=now(),action=cmd,id=args[0],detail=result))
+            elif not a.json and args[0] in ("export","diff"):
+                print(result,end="")
+                return
         if cmd=="backup":
             from pm.archive import backup
             require(authorized and len(args)==1,"Provide the owner key and a new backup directory")
@@ -203,12 +211,13 @@ def main():
                 require(value==p["tasks"][i]["revision"] and eng.head(a.root)==p["base"],"Supply current reviewed SHA")
             apply(p,action,i,value,owner)
             changed=True
-        if changed and cmd not in ("integrate","release","rollback","close","deployment-result","enroll","rotate","revoke","guidance","guidance-import"):
+        if changed and cmd not in ("artifact","integrate","release","rollback","close","deployment-result","enroll","rotate","revoke","guidance","guidance-import"):
             p.pop("integration",None)
         placement = None
         if cmd=="next" and args in (["remote"],["local"]):
             placement = args==["remote"]
         s=snapshot(p,remote=placement)
+        s["software_version"]=(eng.HOME/"VERSION").read_text().strip()
         if p.get("managed"):
             s.update(trace=eng.trace(p),guidance=p.get("guidance",{}),changes=p["changes"],releases=p["releases"],integration=p.get("integration"))
         if result is not None:

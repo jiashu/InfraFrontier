@@ -57,7 +57,7 @@ const list=a=>a.map(esc).join(' · ')||'—';
 const pairs=o=>Object.entries(o).map(([k,v])=>esc(k)+' × '+esc(v)).join(', ')||'—';
 const box=(a,b)=>'<section><small>'+esc(a)+'</small><strong>'+esc(b)+'</strong></section>';
 $('name').textContent=p.name;
-$('stamp').textContent='Snapshot '+p.version+'   /   '+p.generated+'   /   '+p.source;
+$('stamp').textContent='InfraFrontier '+p.software_version+' / Snapshot '+p.version+'   /   '+p.generated+'   /   '+p.source;
 const blocked=tasks.filter(t=>t.status==='Blocked'), decisions=Object.entries(p.decisions);
 $('stats').innerHTML=box('Accepted / committed',p.done+' / '+p.total)+box('Accepted hours',p.effort?p.effort.join(' / '):'Unknown')+box('Running',tasks.filter(t=>t.status==='Running').length)+box('Blocked',blocked.length)+box('Open decisions',decisions.filter(([,d])=>!d.resolution).length)+box('Available agents',p.free.agents);
 function card(t){

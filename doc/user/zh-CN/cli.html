@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>命令行参考 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html" aria-current="page">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/cli.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#invocation">调用方式</a><a href="#setup-and-project-views">初始化与项目视图</a><a href="#planning-and-decisions">计划与决策</a><a href="#workers-and-recovery">工作进程与恢复</a><a href="#planning-assistance-and-portfolio">规划辅助与项目组合</a><a href="#verification-and-github">验证与 GitHub</a><a href="#operations-and-releases">运维与发布</a><a href="#task-actions">任务操作</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 07 / 12</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html" aria-current="page">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/cli.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#invocation">调用方式</a><a href="#setup-and-project-views">初始化与项目视图</a><a href="#planning-and-decisions">计划与决策</a><a href="#workers-and-recovery">工作进程与恢复</a><a href="#planning-assistance-and-portfolio">规划辅助与项目组合</a><a href="#verification-and-github">验证与 GitHub</a><a href="#operations-and-releases">运维与发布</a><a href="#task-actions">任务操作</a><a href="#engineering-artifacts">工程制品管理</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.1 · 07 / 13</small>
 <h1>命令行参考</h1></header>
 <section id="invocation"><h2>调用方式</h2><p>请从工具仓库根目录运行。示例使用 POSIX shell。表格中的大写词代表要提供的值，方括号表示可选参数。全局选项置于命令之前。除非另有说明，路径相对于调用目录。</p>
 <pre><code class="language-sh">./infrafrontier --version
@@ -516,6 +516,56 @@
 <tr>
   <td><code>task priority ID PRIORITY</code></td>
   <td>负责人设置 P0 至 P3 优先级。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="engineering-artifacts"><h2>工程制品管理</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>命令</th>
+  <th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>artifact migrate preview</code></td>
+  <td>预览迁移。</td>
+</tr>
+<tr>
+  <td><code>artifact migrate apply</code></td>
+  <td>所有者初始化登记表。</td>
+</tr>
+<tr>
+  <td><code>artifact register FILE</code></td>
+  <td>所有者登记草稿。</td>
+</tr>
+<tr>
+  <td><code>artifact list</code></td>
+  <td>列出最新修订。</td>
+</tr>
+<tr>
+  <td><code>artifact show ID</code></td>
+  <td>查看元数据。</td>
+</tr>
+<tr>
+  <td><code>artifact revise ID FILE</code></td>
+  <td>所有者追加修订。</td>
+</tr>
+<tr>
+  <td><code>artifact history ID</code></td>
+  <td>列出修订历史。</td>
+</tr>
+<tr>
+  <td><code>artifact diff ID REV1 REV2</code></td>
+  <td>比较文档快照。</td>
+</tr>
+<tr>
+  <td><code>artifact validate</code></td>
+  <td>检查快照、引用与当前来源。</td>
+</tr>
+<tr>
+  <td><code>artifact export ID REV</code></td>
+  <td>输出指定修订文档。</td>
 </tr>
 </tbody>
 </table></div>

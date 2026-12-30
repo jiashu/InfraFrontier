@@ -11,9 +11,10 @@ import mistune
 import yaml
 
 ROOT = Path(__file__).resolve().parent
+VERSION = (ROOT.parent/"VERSION").read_text().strip()
 LANGS = ("en", "zh-CN")
 NAMES = ("introduction", "quick-start", "architecture", "user-manual", "managed-workflow",
-         "tutorials", "cli", "configuration", "operations", "qualification", "development", "troubleshooting")
+         "tutorials", "cli", "configuration", "operations", "qualification", "development", "artifacts", "troubleshooting")
 render = mistune.create_markdown(plugins=["table"])
 
 
@@ -79,7 +80,7 @@ def page(lang, name):
 <title>{title} · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
 <body id="top"><nav>{''.join(menu)}</nav>
 <div class="layout"><aside><strong>{'本页内容' if zh else 'On this page'}</strong>{''.join(links)}</aside>
-<main><header><small>{'用户文档' if zh else 'USER DOCUMENTATION'} &nbsp; / &nbsp; v4.0 · {number:02} / {len(NAMES):02}</small>
+<main><header><small>{'用户文档' if zh else 'USER DOCUMENTATION'} &nbsp; / &nbsp; v{VERSION} · {number:02} / {len(NAMES):02}</small>
 <h1>{title}</h1></header>
 {''.join(blocks)}
 <footer><a href="#top">{'返回顶部' if zh else 'Back to top'}</a> · <a href="../../index.html">{'文档首页' if zh else 'Documentation home'}</a></footer></main></div>
@@ -130,7 +131,7 @@ def index():
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>InfraFrontier · Documentation / 文档中心</title><link rel="stylesheet" href="user/reader.css"></head>
-<body><main class="home"><header><small>INFRAFRONTIER &nbsp; / &nbsp; v4.0 DOCUMENTATION</small>
+<body><main class="home"><header><small>INFRAFRONTIER &nbsp; / &nbsp; v{VERSION} DOCUMENTATION</small>
 <h1>InfraFrontier <span lang="zh-CN">文档中心</span></h1>
 <p>Plan a project, run a task and review the evidence.<br><span lang="zh-CN">规划项目、执行任务并核对验收证据。</span></p></header>
 <section><h2><label for="search">Search guides · 搜索指南</label></h2>
@@ -177,6 +178,9 @@ class Links(HTMLParser):
 
 def main():
     count = check_cli()
+    for file in (ROOT/"README.md", ROOT.parent/"README.md"):
+        if "v"+VERSION not in file.read_text().split("##",1)[0]:
+            sys.exit(f"Stale version in {file}")
     outputs = {"index.html":index()}
     routes = {}
     for name in NAMES:

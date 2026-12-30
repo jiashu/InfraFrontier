@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>系统架构与开发状态 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html" aria-current="page">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/architecture.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#release-boundary">版本边界</a><a href="#follow-one-change">跟踪一次变更</a><a href="#sources-of-truth">权威数据与派生结果</a><a href="#process-and-trust-boundaries">进程与信任边界</a><a href="#validation-record">验证记录</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; v4.0 · 03 / 12</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html" aria-current="page">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/architecture.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#release-boundary">版本边界</a><a href="#follow-one-change">跟踪一次变更</a><a href="#artifact-registry">制品登记</a><a href="#sources-of-truth">权威数据与派生结果</a><a href="#process-and-trust-boundaries">进程与信任边界</a><a href="#validation-record">验证记录</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.1 · 03 / 13</small>
 <h1>系统架构与开发状态</h1></header>
 <section id="release-boundary"><h2>版本边界</h2><p><strong>InfraFrontier 4.0</strong> 是面向 AI 基础设施工程的本地协调器。命令行负责规划任务、启动适配器和核验证据。使用方提供源码仓库、可信执行环境、凭据与部署系统。资格检查向人工评审者列出差距。当前参考运行<strong>尚未通过生产资格评审</strong>。</p>
 <div class="scroll"><table>
@@ -48,6 +48,7 @@
            resume ──→ Backlog
 </code></pre>
 <p>Ready 和 Blocked 是计算出的标签。例如过期租约可能显示 Blocked，但存储状态仍为 Running，设备仍被占用。恢复前先检查工作进程。</p>
+</section><section id="artifact-registry"><h2>制品登记</h2><p><a href="artifacts.html">登记表</a>将已提交的 Markdown 关联到按摘要存储的私有历史。工作树变更后仍可读取登记时的内容。任务与发布授权仍使用托管基线检查。</p>
 </section><section id="sources-of-truth"><h2>权威数据与派生结果</h2><div class="scroll"><table>
 <thead>
 <tr>
@@ -80,7 +81,7 @@
 </table></div>
 </section><section id="process-and-trust-boundaries"><h2>进程与信任边界</h2><p>项目锁协调使用同一目录的进程。组合执行还按路径顺序获取各项目的组合锁。独立克隆、直接命令分派和外部调度器没有统一的全局锁。每个资源池只使用一个分配器，批次期间保持项目成员不变。</p>
 <p>工作树共享 Git 元数据和宿主权限。能修改协调器的进程可以绕过本地控制。不可信代码应在隔离环境执行，受保护的 CI 检查应由工作进程之外的主体控制。调用模型可能发送源码与项目上下文，SSH 会传输源码快照。启用前需审核接收方。</p>
-</section><section id="validation-record"><h2>验证记录</h2><p>本文档对应代码基线 <strong>3beff88</strong>。v4.0 本地共发现 106 个测试，81 个通过，24 个因沙箱拒绝绑定回环套接字而在初始化时出错，另有 1 个 Chrome 测试跳过。单独启动 Chrome 时进程异常终止。选取的 29 个发布检查均通过。该次运行未核实此版本的托管 CI。此前 93 个测试全部通过的结果只适用于 v3.4。</p>
+</section><section id="validation-record"><h2>验证记录</h2><p>初始 v4.0 代码基线为 <strong>3beff88</strong>。v4.0 本地共发现 106 个测试，81 个通过，24 个因沙箱拒绝绑定回环套接字而在初始化时出错，另有 1 个 Chrome 测试跳过。单独启动 Chrome 时进程异常终止。选取的 29 个发布检查均通过。该次运行未核实此版本的托管 CI。此前 93 个测试全部通过的结果只适用于 v3.4。</p>
 <p><a href="qualification.html">资格清单</a>说明尚缺的七类证据。<a href="../../design/implementation-status.md">实现矩阵</a>提供代码及测试链接。<a href="../../design/InfraFrontier.html?lang=zh-CN#part01">历史设计研究</a>记录设计理由与研究提案，其中的文档版本 1.8 与命令行版本独立。</p>
 </section>
 <footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>

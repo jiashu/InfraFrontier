@@ -39,6 +39,10 @@ def reviewed_tree(root, project, revision):
 
 
 def evidence_ids(project):
+    from .registry import records
+    for history in records(project).values():
+        for row in history:
+            yield row["sha256"]
     for task in project["tasks"].values():
         yield from task["evidence"].values()
     for manifest in (project.get("integration") or {}).get("manifest",{}).get("tasks",{}).values():
@@ -59,6 +63,8 @@ def archive_valid(root, key):
 
 def verify_release(root, project, active_tag=None):
     """Recheck the immutable inputs of an existing integration. Never authorize a rollout."""
+    from .registry import verify
+    verify(root,project)
     from .engineering import head, refs
     record = project.get("integration")
     require(project.get("managed") and record,"No current integrated evidence")

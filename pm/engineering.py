@@ -179,6 +179,7 @@ def baseline(root,p,b):
         require(src.resolve().is_relative_to(root) and digest(src.read_bytes())==expected_hash,"Modified input: "+name)
         require(git(root,"rev-parse","HEAD:"+name)==git(root,"hash-object",str(src)),"Commit bootstrap files before baseline")
     require(not (root/".project/owner.key").exists(),"Move owner.key outside the project first")
+    p.setdefault("registry", {"schema":1,"items":{}})
     p.update(managed=True,base=head(root),requirements=b["requirements"],changes={},actors={},releases={},
              policy=load(root/".engineering/policy.yaml"),profile=load(root/".engineering/project.yaml"))
     for k in p["requirements"]:

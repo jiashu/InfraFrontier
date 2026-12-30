@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程制品管理 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html" aria-current="page">工程制品管理</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/artifacts.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#prepare-an-artifact">准备制品</a><a href="#revision-rules">修订规则</a><a href="#integrity-and-recovery">完整性与恢复</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.1 · 12 / 13</small>
+<h1>工程制品管理</h1></header>
+<section id="prepare-an-artifact"><h2>准备制品</h2><p>请在托管 Git 仓库中用外部 YAML 描述文件登记 <code>docs/</code> 下已提交的 Markdown。写入需所有者授权，作者信息取自 Git 文档历史。示例使用安装的模板演示操作，实际项目请换成真实工程文档。</p>
+<pre><code class="language-yaml">id: ARCH-001
+type: architecture
+title: Compiler memory architecture
+revision: 1
+owner: compiler-lead
+source: docs/templates/architecture.md
+dependencies: []
+</code></pre>
+<p>保存为 <code>artifact.yaml</code>。ROOT 指向托管项目，OWNER 为外部所有者密钥。已有项目先预览迁移。应用迁移会在 <code>.project/artifacts/</code> 下保存旧状态私有副本。新导入的项目已采用版本 1。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; artifact migrate preview
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact migrate apply
+./infrafrontier --root &quot;$ROOT&quot; --owner-key &quot;$OWNER&quot; artifact register artifact.yaml
+./infrafrontier --root &quot;$ROOT&quot; artifact validate
+./infrafrontier --root &quot;$ROOT&quot; artifact export ARCH-001 1
+</code></pre>
+</section><section id="revision-rules"><h2>修订规则</h2><p>新草稿修订号加一。其他制品可通过 <code>dependencies: [{id: ARCH-001, revision: 1}]</code> 引用已登记输入。可选结构化字段放入 <code>metadata</code>。每个编号的类型固定。</p>
+<pre><code class="language-text">business-requirement system-requirement requirement functional-requirement
+non-functional-requirement srs architecture adr hld lld interface implementation
+test-specification test-case integration release
+</code></pre>
+<p>开工前登记计划变动。新 Git 提交会移动 HEAD。分派前遵守现有基线协调规则，单独评审受保护的变动。登记本身不会批准需求或更新任务输入。</p>
+</section><section id="integrity-and-recovery"><h2>完整性与恢复</h2><p>历史记录含 Git 提交、对象、摘要与时间。导出读取私有快照。来源漂移表示磁盘或 HEAD 与最新登记不一致，修订前先核查 Git 历史。快照受损时保留现场并使用可信备份。已验证发布归档包含全部登记快照和关联提交。迁移副本含敏感状态。恢复迁移前副本时应先停用协调器、备份当前状态并匹配仓库和程序版本。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

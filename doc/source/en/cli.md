@@ -156,3 +156,18 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `task block ID REASON` | Set a hold. Use task unblock ID to remove it. Managed projects require the owner. |
 | `task unblock ID` | Remove a manual hold. Managed projects require the owner. |
 | `task priority ID PRIORITY` | Owner selects P0 through P3. |
+
+## Engineering artifacts
+
+| Command | Purpose |
+|---|---|
+| `artifact migrate preview` | Inspect migration needs. |
+| `artifact migrate apply` | Owner initializes the registry once. |
+| `artifact register FILE` | Owner registers a draft. |
+| `artifact list` | List latest revisions. |
+| `artifact show ID` | Read metadata. |
+| `artifact revise ID FILE` | Owner appends a revision. |
+| `artifact history ID` | List revisions. |
+| `artifact diff ID REV1 REV2` | Compare Markdown snapshots. |
+| `artifact validate` | Check snapshots, references and current sources. |
+| `artifact export ID REV` | Print the exact document. |

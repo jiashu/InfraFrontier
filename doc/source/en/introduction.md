@@ -48,3 +48,7 @@ The bilingual guide combines engineering rationale, proposed architecture and ex
 ## What ships in v4.0
 
 The [architecture](architecture.md) explains the boundaries between workers, the coordinator and external services. Teams can plan shared resources, import reviewed guidance, bind CI evidence, record staging receipts and rehearse recovery. The [qualification report](qualification.md) lists outstanding evidence. The reference project still lacks seven of ten conditions. See the [upgrade guide](development.md) for the release sequence.
+
+## v4.1 · Engineering artifacts
+
+[Engineering artifacts](artifacts.md) · Register versioned Markdown documents, compare historical snapshots and include them in recovery archives. Existing projects use explicit migration.

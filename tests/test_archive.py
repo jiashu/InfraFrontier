@@ -14,6 +14,9 @@ class Archive(unittest.TestCase):
             self.tmp = Path(tmp)/"ref"
             demo(self.tmp)
             self.repo = self.tmp/"project"
+            descriptor = self.tmp/"example.yaml"
+            descriptor.write_text("id: A\ntitle: Example\ntype: architecture\nowner: lead\nrevision: 1\nsource: docs/templates/architecture.md\n")
+            row = self.cli("artifact","register",descriptor,actor="owner")["result"]
             folder = self.tmp/"capsule"
             self.cli("backup",folder,actor="ci",fail=True)
             result = self.cli("backup",folder,actor="owner")
@@ -22,6 +25,8 @@ class Archive(unittest.TestCase):
             self.cli("restore-check",folder,"wrong",fail=True)
             args = ("restore-check",folder,result["manifest_sha256"])
             self.assertTrue(self.cli(*args)["verified"])
+            self.assertEqual((folder/row["sha256"]).read_bytes(),
+                             (self.repo/row["source"]).read_bytes())
             (folder/"objects.pack").write_bytes(b"bad")
             self.cli(*args,fail=True)
 

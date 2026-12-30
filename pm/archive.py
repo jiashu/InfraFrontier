@@ -38,7 +38,9 @@ def backup(root,project,destination):
     for key in keys:
         shutil.copyfile(root/".project/artifacts"/key,folder/key)
     revision = project["integration"]["revision"]
+    from .registry import records
     commits = {project["base"],revision}
+    commits.update(r["commit"] for rows in records(project).values() for r in rows)
     for task in project["tasks"].values():
         commits.update([task["lease"]["input_commit"],task["revision"]])
     require(all(re.fullmatch("[a-f0-9]{40}|[a-f0-9]{64}",v) for v in commits),"Invalid commit")

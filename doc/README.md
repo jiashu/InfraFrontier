@@ -1,4 +1,4 @@
-# InfraFrontier v4.0 documentation
+# InfraFrontier v4.1 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -19,6 +19,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Fleet and operations handbook](source/en/operations.md) | [项目组合与运维手册](source/zh-CN/operations.md) |
 | [Release qualification](source/en/qualification.md) | [发布资格检查](source/zh-CN/qualification.md) |
 | [Contributor guide](source/en/development.md) | [开发者指南](source/zh-CN/development.md) |
+| [Engineering artifacts](source/en/artifacts.md) | [工程制品管理](source/zh-CN/artifacts.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references
@@ -56,6 +57,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "$SITE"
 
 Open [the local preview](http://127.0.0.1:8000/). The publisher requires a new directory. It stages the guides, historical design study, redirects, search assets and simulated dashboard. Markdown and source references open on GitHub at the deployed commit. Keep real project reports and private material out of the tracked example directory.
 
-The build checks local links, search targets and repository paths before uploading. The deployment job compares the public [revision marker](https://jiashu.github.io/InfraFrontier/revision.txt) with the workflow commit and requests the portal and both introductions. If deployment fails, inspect the workflow run, Pages source and environment protection rules. After correcting settings, rerun the workflow on main. To roll back a documentation regression, revert the affected changes through review and publish the corrected main revision.
+The publishing workflow requires both validation jobs to pass before deployment. The build checks local links, search targets and repository paths before uploading. The deployment job compares the public [revision marker](https://jiashu.github.io/InfraFrontier/revision.txt) with the workflow commit and requests the portal and both introductions. If deployment fails, inspect the workflow run, Pages source and environment protection rules. After correcting settings, rerun the workflow on main. To roll back a documentation regression, revert the affected changes through review and publish the corrected main revision.
 
 在线文档随 main 分支推送自动发布。首次启用时，管理员在仓库的 Pages 设置中选择 GitHub Actions。可在工作流页面查看构建、部署与线上验证结果。线上版本标识应与发布提交一致。
