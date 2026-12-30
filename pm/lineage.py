@@ -19,8 +19,13 @@ def graph(p):
             link={"architecture":"satisfies","lld":"implements","test-case":"verified-by",
                   "test-specification":"verified-by","interface":"depends-on"}.get(row["type"],"derives-from")
             edge(ref["id"],key,link)
+        if row["type"]=="test-case" and row.get("metadata",{}).get("task") in p["tasks"]:
+            edge(key,"task:"+row["metadata"]["task"],"verified-by")
         if len(rows)>1:
             edge(key+"@"+str(len(rows)-1),key,"supersedes")
+    for key,history in p.get("test_runs",{}).items():
+        if history and history[-1].get("digest"):
+            edge(key,"evidence:"+history[-1]["digest"],"verified-by")
     integration=p.get("integration")
     for key,t in p["tasks"].items():
         task="task:"+key
@@ -35,6 +40,8 @@ def graph(p):
             edge(task,commit,"implements")
             for check,sha in t["evidence"].items():
                 edge(commit,"evidence:"+sha,"verified-by")
+                if integration:
+                    edge("evidence:"+sha,"integration:"+integration["revision"],"integrated-in")
             if integration:
                 edge(commit,"integration:"+integration["revision"],"integrated-in")
     for tag,r in p["releases"].items():
@@ -84,6 +91,8 @@ def invalidate(p,row):
             review=p["reviews"][item["review"]]
             record(review,"coordinator","invalidated",source=key,revision=row["revision"])
             review["status"]=item["status"]="invalidated"
+    if row["type"] in ("test-specification","test-case"):
+        p.pop("integration",None)
     if affected["tasks"]:
         reset(p,affected["tasks"],"Revised "+key)
         p.pop("integration",None)

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification engineering · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html" aria-current="page">Verification engineering</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/verification.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#specify-a-test">Specify a test</a><a href="#record-execution">Record execution</a><a href="#defects-and-retests">Defects and retests</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.8 · 19 / 20</small>
+<h1>Verification engineering</h1></header>
+<section id="specify-a-test"><h2>Specify a test</h2><p>Registering formal test artifacts enables mandatory coverage at integration for the project. Prepare a test-specification artifact TS with the exact approved FR-01 dependency and a <code>metadata.strategy</code> description. Use a verification-reviewer. Approve it before submitting test-case TC with dependency TS and the following metadata.</p>
+<pre><code class="language-yaml">task: T01
+requirement: FR-01
+check: contract
+environment: simulator
+procedure: Copy a bytearray, mutate it and compare the returned value
+expected: Independent result equal to the original bytes
+</code></pre>
+<p>Use the exact task, check and environment from the baseline. Keep benchmark thresholds and hardware rules in the approved requirement validators. Document fixtures, negative examples, tolerances and resource assumptions. Inspect procedures independently before approval.</p>
+</section><section id="record-execution"><h2>Record execution</h2><p>Approve cases before attestation. Use the existing <a href="managed-workflow.html">CI workflow</a> to collect and attest candidate evidence. A CI actor then records a case result against its exact revision, candidate and lease. For a pass use the run ID from the attested manifest. For failed or skipped use an observation.</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; verification plan FR-01
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$CI_KEY&quot; verification record TC 1 &quot;$SHA&quot; passed &quot;$RUN_ID&quot;
+./infrafrontier --root &quot;$ROOT&quot; verification report
+</code></pre>
+<p>Each required task, requirement and check combination counts once. Specified needs a current approved case. Executed requires all mapped cases to have passed or failed. Passed requires all to pass. Missing, stale or skipped cases prevent complete coverage. Verify that the actual runner exercised every claimed case. A shared run ID alone cannot establish that fact.</p>
+</section><section id="defects-and-retests"><h2>Defects and retests</h2><p>Inspect defects for failed cases and their subsequent observations. Reject faulty work, fix the issue and record the new revision and run. Changing an approved test input invalidates linked execution results. The Verification console reads GET <code>/api/v1/verification</code>. Reports preserve historical failures separately from current status. Projects without formal test artifacts retain existing evidence gates.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

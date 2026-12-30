@@ -391,6 +391,8 @@ def artifacts(root,p,t,sha,manifest):
 
 
 def integration(root,p,path,actor):
+    from .verification import gate
+    gate(root,p)
     data=load(path)
     sha=head(root)
     require(sha==data["revision"] and set(data["tasks"])==set(p["tasks"]),"Integrated revision or scope mismatch")
@@ -459,6 +461,7 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
         require(args[0] not in archive,"Release already archived")
         archive[args[0]]={k:p[k] for k in ("base","requirements","tasks","decisions","milestones","changes","baseline","risks")}
         from .registry import records
+        archive[args[0]]["test_runs"]=p.pop("test_runs",{})
         archive[args[0]]["documents"]={k:rows[-1]["revision"] for k,rows in records(p).items()}
         archive[args[0]]["guidance"]=p.pop("guidance",{})
         archive[args[0]]["github"]=p.get("github")
@@ -637,7 +640,10 @@ def control(root,p,cmd,args,authorized,key,github_report=None):
             data=load(args[1])
             result=artifacts(root,p,t,t["revision"],data)
             apply(p,"verify",i,dict(revision=t["revision"],checks=result),False)
-            t["attestation"]=dict(actor=actor,manifest=data)
+            from .specifications import latest
+            cases={k:r["revision"] for k,r in latest(p,{"test-case"}).items()
+                   if r["status"]=="approved" and r["metadata"]["task"]==i}
+            t["attestation"]=dict(actor=actor,manifest=data,cases=cases)
             if github_report:
                 t["attestation"]["github"] = github_report
             return t["attestation"]

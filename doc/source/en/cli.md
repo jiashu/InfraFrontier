@@ -238,3 +238,15 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `trace export FILE` | Write graph edges. |
 | `impact ID REV` | Preview the current revision. |
 | `impact compare ID REV1 REV2` | Compare fields and current reachability. |
+
+## Verification engineering
+
+| Command | Purpose |
+|---|---|
+| `verification plan ID` | Inspect a requirement plan. |
+| `verification cases` | List cases. |
+| `verification record CASE REV SHA OUTCOME NOTE` | CI records passed, failed or skipped. |
+| `verification coverage` | Count required checks. |
+| `verification gaps` | Identify incomplete mappings. |
+| `verification defects` | Show failures and retests. |
+| `verification report` | Show readiness and history. |

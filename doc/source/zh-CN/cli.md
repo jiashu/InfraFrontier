@@ -238,3 +238,15 @@
 | `trace export FILE` | 导出图关系。 |
 | `impact ID REV` | 预览当前修订影响。 |
 | `impact compare ID REV1 REV2` | 比较修订及当前影响范围。 |
+
+## 验证工程
+
+| 命令 | 说明 |
+|---|---|
+| `verification plan ID` | 查看需求验证计划。 |
+| `verification cases` | 列出用例。 |
+| `verification record CASE REV SHA OUTCOME NOTE` | CI 登记 passed、failed 或 skipped。 |
+| `verification coverage` | 统计检查覆盖。 |
+| `verification gaps` | 查找未完成映射。 |
+| `verification defects` | 查看失败与复测。 |
+| `verification report` | 查看就绪状态和历史。 |

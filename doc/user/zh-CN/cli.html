@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>命令行参考 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
-<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html" aria-current="page">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/cli.html">English</a></nav>
-<div class="layout"><aside><strong>本页内容</strong><a href="#invocation">调用方式</a><a href="#setup-and-project-views">初始化与项目视图</a><a href="#planning-and-decisions">计划与决策</a><a href="#workers-and-recovery">工作进程与恢复</a><a href="#planning-assistance-and-portfolio">规划辅助与项目组合</a><a href="#verification-and-github">验证与 GitHub</a><a href="#operations-and-releases">运维与发布</a><a href="#task-actions">任务操作</a><a href="#engineering-artifacts">工程制品管理</a><a href="#human-review-handbook">人工评审手册</a><a href="#local-review-console">本机评审控制台</a><a href="#requirements-engineering">需求工程</a><a href="#architecture-governance">架构治理</a><a href="#detailed-design">详细设计</a><a href="#traceability-and-impact">追踪与影响分析</a></aside>
-<main><header><small>用户文档 &nbsp; / &nbsp; v4.7 · 07 / 19</small>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html" aria-current="page">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html">验证工程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/cli.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#invocation">调用方式</a><a href="#setup-and-project-views">初始化与项目视图</a><a href="#planning-and-decisions">计划与决策</a><a href="#workers-and-recovery">工作进程与恢复</a><a href="#planning-assistance-and-portfolio">规划辅助与项目组合</a><a href="#verification-and-github">验证与 GitHub</a><a href="#operations-and-releases">运维与发布</a><a href="#task-actions">任务操作</a><a href="#engineering-artifacts">工程制品管理</a><a href="#human-review-handbook">人工评审手册</a><a href="#local-review-console">本机评审控制台</a><a href="#requirements-engineering">需求工程</a><a href="#architecture-governance">架构治理</a><a href="#detailed-design">详细设计</a><a href="#traceability-and-impact">追踪与影响分析</a><a href="#verification-engineering">验证工程</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.8 · 07 / 20</small>
 <h1>命令行参考</h1></header>
 <section id="invocation"><h2>调用方式</h2><p>请从工具仓库根目录运行。示例使用 POSIX shell。表格中的大写词代表要提供的值，方括号表示可选参数。全局选项置于命令之前。除非另有说明，路径相对于调用目录。</p>
 <pre><code class="language-sh">./infrafrontier --version
@@ -774,6 +774,44 @@
 <tr>
   <td><code>impact compare ID REV1 REV2</code></td>
   <td>比较修订及当前影响范围。</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="verification-engineering"><h2>验证工程</h2><div class="scroll"><table>
+<thead>
+<tr>
+  <th>命令</th>
+  <th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>verification plan ID</code></td>
+  <td>查看需求验证计划。</td>
+</tr>
+<tr>
+  <td><code>verification cases</code></td>
+  <td>列出用例。</td>
+</tr>
+<tr>
+  <td><code>verification record CASE REV SHA OUTCOME NOTE</code></td>
+  <td>CI 登记 passed、failed 或 skipped。</td>
+</tr>
+<tr>
+  <td><code>verification coverage</code></td>
+  <td>统计检查覆盖。</td>
+</tr>
+<tr>
+  <td><code>verification gaps</code></td>
+  <td>查找未完成映射。</td>
+</tr>
+<tr>
+  <td><code>verification defects</code></td>
+  <td>查看失败与复测。</td>
+</tr>
+<tr>
+  <td><code>verification report</code></td>
+  <td>查看就绪状态和历史。</td>
 </tr>
 </tbody>
 </table></div>

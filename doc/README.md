@@ -1,4 +1,4 @@
-# InfraFrontier v4.7 documentation
+# InfraFrontier v4.8 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 
@@ -26,6 +26,7 @@ Open [the offline portal](index.html) from a local checkout. Search both languag
 | [Architecture governance](source/en/architecture-review.md) | [架构治理](source/zh-CN/architecture-review.md) |
 | [Detailed design](source/en/design.md) | [详细设计](source/zh-CN/design.md) |
 | [Traceability and impact](source/en/traceability.md) | [追踪与影响分析](source/zh-CN/traceability.md) |
+| [Verification engineering](source/en/verification.md) | [验证工程](source/zh-CN/verification.md) |
 | [Troubleshooting](source/en/troubleshooting.md) | [故障排查](source/zh-CN/troubleshooting.md) |
 
 ## Engineering references

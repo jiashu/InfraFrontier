@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.8 · Verification engineering
+
+Formal verification links independently reviewed test cases to attested candidate runs. Integration requires current passing coverage when formal tests are registered. See [Verification engineering](../source/en/verification.md).
+
 ## v4.7 · Traceability and impact
 
 Trace declared relationships, compare revisions and invalidate dependent approvals. Resolve outstanding artifact holds before integration. See [Traceability and impact](../source/en/traceability.md).

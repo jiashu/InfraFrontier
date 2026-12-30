@@ -73,6 +73,9 @@ class Coordinator:
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),
                     releases={k:r["status"] for k,r in p["releases"].items()})
+            case ["verification"]:
+                from .verification import command
+                return command(self.root,p,["report"])
             case ["trace"]:
                 from .lineage import graph,gaps
                 return dict(edges=graph(p),gaps=gaps(p),holds=p.get("artifact_holds",{}))

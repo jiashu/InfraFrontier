@@ -69,6 +69,13 @@ async function refresh(){
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Verification"){
+    const report=await api("verification");
+    add(detail,"h2","Check coverage");json(detail,report.coverage);
+    add(detail,"h3","Gaps");json(detail,report.gaps);
+    for(const [id,state] of Object.entries(report.cases)){
+      button(list,id+" · "+state,()=>{detail.replaceChildren();add(detail,"h2",id);json(detail,report.history[id]||[])});
+    }
   }else if(current==="Trace"){
     const {edges,gaps,holds}=await api("trace");
     function show(key){
@@ -127,7 +134,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Trace","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","My reviews","All reviews","Requirements","Architecture","Design","Verification","Trace","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

@@ -76,3 +76,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.7 · Traceability and impact
 
 [Traceability and impact](traceability.md) · Trace declared relationships, compare revisions and invalidate dependent approvals. Resolve outstanding artifact holds before integration.
+
+## v4.8 · Verification engineering
+
+[Verification engineering](verification.md) · Formal verification links independently reviewed test cases to attested candidate runs. Integration requires current passing coverage when formal tests are registered.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>验证工程 · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">搜索</a><a href="introduction.html">产品介绍</a><a href="quick-start.html">快速入门</a><a href="architecture.html">系统架构与开发状态</a><a href="user-manual.html">用户手册</a><a href="managed-workflow.html">托管工程流程</a><a href="tutorials.html">实战教程</a><a href="cli.html">命令行参考</a><a href="configuration.html">配置参考</a><a href="operations.html">项目组合与运维手册</a><a href="qualification.html">发布资格检查</a><a href="development.html">开发者指南</a><a href="artifacts.html">工程制品管理</a><a href="reviews.html">人工评审手册</a><a href="console.html">本机评审控制台</a><a href="requirements.html">需求工程</a><a href="architecture-review.html">架构治理</a><a href="design.html">详细设计</a><a href="traceability.html">追踪与影响分析</a><a href="verification.html" aria-current="page">验证工程</a><a href="troubleshooting.html">故障排查</a><a href="../../design/InfraFrontier.html?lang=zh-CN">设计</a><a class="language" hreflang="en" href="../en/verification.html">English</a></nav>
+<div class="layout"><aside><strong>本页内容</strong><a href="#specify-a-test">定义测试</a><a href="#record-execution">记录执行</a><a href="#defects-and-retests">缺陷与复测</a></aside>
+<main><header><small>用户文档 &nbsp; / &nbsp; v4.8 · 19 / 20</small>
+<h1>验证工程</h1></header>
+<section id="specify-a-test"><h2>定义测试</h2><p>登记正式测试制品后，集成时必须满足项目覆盖条件。准备 test-specification 制品 TS，依赖已批准的 FR-01 具体修订，并设置 <code>metadata.strategy</code>。由 verification-reviewer 审批，再提交依赖 TS 的 test-case TC，元数据如下。</p>
+<pre><code class="language-yaml">task: T01
+requirement: FR-01
+check: contract
+environment: simulator
+procedure: Copy a bytearray, mutate it and compare the returned value
+expected: Independent result equal to the original bytes
+</code></pre>
+<p>使用基线规定的任务、检查与环境。基准阈值及硬件规则保留在批准的需求验证器中。记录夹具、反例、容差与资源假设。批准前独立审查步骤。</p>
+</section><section id="record-execution"><h2>记录执行</h2><p>证明前批准用例。按现有 <a href="managed-workflow.html">CI 流程</a> 收集并证明候选证据。CI 角色按用例修订、候选版本和租约登记结果。通过时使用证明清单中的运行编号，失败或跳过时填写观察说明。</p>
+<pre><code class="language-sh">./infrafrontier --root &quot;$ROOT&quot; verification plan FR-01
+./infrafrontier --root &quot;$ROOT&quot; --actor-key &quot;$CI_KEY&quot; verification record TC 1 &quot;$SHA&quot; passed &quot;$RUN_ID&quot;
+./infrafrontier --root &quot;$ROOT&quot; verification report
+</code></pre>
+<p>每组任务、需求与检查计一次。已定义要求当前批准用例，已执行要求全部关联用例通过或失败，已通过要求全部通过。缺失、过期或跳过均阻止完整覆盖。核实执行器实际运行全部声明的用例，共用运行编号本身无法证明这一点。</p>
+</section><section id="defects-and-retests"><h2>缺陷与复测</h2><p>查看失败用例与后续观察。拒绝有缺陷的工作，修复后记录新版本和运行。修改已批准测试输入会使关联执行结果失效。控制台 Verification 页读取 GET <code>/api/v1/verification</code>。报告区分历史失败与当前状态。未登记正式测试制品的项目保留原证据门禁。</p>
+</section>
+<footer><a href="#top">返回顶部</a> · <a href="../../index.html">文档首页</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>
