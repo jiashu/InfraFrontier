@@ -2,7 +2,9 @@
 
 InfraFrontier plans AI infrastructure work, runs scoped tasks in Git worktrees and connects acceptance decisions to test evidence.
 
-**v4.9.4** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+**v5.0.0** · [Release guide and qualification checklist](doc/design/releases.md) · [Portfolio example](examples/portfolio.yaml)
+
+Use [Lifecycle readiness](doc/source/en/lifecycle.md) · [生命周期就绪度](doc/source/zh-CN/lifecycle.md) to find the next review, inspect blockers and export a read-only snapshot. See the [change log](CHANGELOG.md).
 
 Run `./infrafrontier --root PROJECT qualify` to identify outstanding evidence. Production qualification remains pending.
 

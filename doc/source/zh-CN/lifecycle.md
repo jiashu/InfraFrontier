@@ -58,3 +58,17 @@ stages:
 ```
 
 required_artifacts 增补阶段默认要求。仅显式 optional 输入可由所有者记录理由后例外处理。强制验证仍然执行。未知阶段、循环和缺少核心依赖都会校验失败。
+
+## 查看就绪度与评审依据
+
+在已有[项目标识](isolation.md)且已启用生命周期的受管项目上执行。将 REPORT 指向项目外可信目录中的新文件，避免使用符号链接。
+
+```sh
+./infrafrontier --root "$ROOT" lifecycle readiness
+./infrafrontier --root "$ROOT" lifecycle readiness export "$REPORT"
+```
+
+1. 在控制台登录后选择 **Readiness**，或通过已认证会话读取 `GET /api/v1/lifecycle/readiness`。按阶段查看阻塞项。核对角色、建议操作、材料编号、修订号和评审编号。部分用户看不到其他人的指派信息。
+2. 例如设计评审未完成时，先打开对应版本，检查需求覆盖和关联变更，再通过[评审流程](reviews.md)记录决定。刷新后检查阻塞项是否解除。读取和导出均不会批准或推进阶段。
+3. 比较 `readiness@1` 的 `snapshot` 中的项目标识、基线、HEAD、状态摘要和证据摘要。时间戳可不同。若快照持续变化，等待写入结束后重试。若仍失败，检查项目标识、生命周期和导出路径，勿将失败视为通过。
+4. 本地 CLI 使用文件系统权限。离线 HTML 含详细数据，按项目权限分发，审批前回到协调器核对当前版本。集成就绪与已验收分别由 `integration.ready` 和 `integration.accepted` 表示。未知值不能作为批准依据。生产状态在此视图中始终为 `unknown`，请另行运行 [qualify](qualification.md)。

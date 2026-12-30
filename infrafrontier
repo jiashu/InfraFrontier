@@ -113,6 +113,9 @@ def main():
     require(root.is_dir(),"Initialize a project first")
     require(not root.is_symlink() and not path.is_symlink() and not (root/".lock").is_symlink(),
             "Expected local coordinator files")
+    if cmd=="lifecycle" and args[:1]==["readiness"]:
+        from pm.readiness import command
+        return command(a.root,args[1:])
     if cmd=="serve":
         from pm.console import serve
         require(not args and eng.load(path).get("managed"),"Use serve with a managed project")

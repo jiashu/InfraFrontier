@@ -58,3 +58,17 @@ stages:
 ```
 
 Additional required_artifacts supplement stage defaults. Only explicitly optional inputs can receive a documented owner exception. Mandatory verification remains enforced. Unknown stages, cycles and missing core dependencies fail validation.
+
+## Inspect readiness and review evidence
+
+Use a managed project with [project identity](isolation.md) and an enrolled lifecycle. Set REPORT to a new file in a trusted directory outside the project. Avoid symbolic links.
+
+```sh
+./infrafrontier --root "$ROOT" lifecycle readiness
+./infrafrontier --root "$ROOT" lifecycle readiness export "$REPORT"
+```
+
+1. Sign in and select **Readiness**, or use an authenticated session for `GET /api/v1/lifecycle/readiness`. Inspect blockers in stage order. Check the role, suggested action, artifact ID, revision and review ID. Some viewers cannot see other users’ assignments.
+2. For a pending design review, open the referenced revision, inspect requirement coverage and related changes, then record the decision through the [review workflow](reviews.md). Refresh to check the gate. Reading or exporting cannot approve or advance it.
+3. Compare project ID, baseline, HEAD, state digest and evidence digest under `snapshot` in `readiness@1`. Timestamps may differ. If the snapshot keeps changing, retry after writes finish. For persistent errors check identity, enrollment and destination. Treat failed reads as inconclusive.
+4. Local CLI access follows filesystem permissions. Restrict the detailed HTML to authorized readers and recheck live revisions before approval. Distinguish `integration.ready` from `integration.accepted`. Unknown values cannot establish approval. Production status here is always `unknown`. Run [qualify](qualification.md) separately.

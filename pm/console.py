@@ -21,7 +21,24 @@ class Coordinator:
         self.state=self.directory/"project.yaml"
         self.sessions={}
 
+    def authorize(self, project, token, nonce):
+        session = self.sessions.get(token)
+        if not session or session[0] <= time.monotonic():
+            raise PermissionError()
+        _, name, value, expected, identity = session
+        actor = project["actors"].get(name, {})
+        if (not nonce.isascii() or identity != project.get("project_id") or actor.get("role") not in ROLES
+                or actor.get("key") != value or not hmac.compare_digest(nonce, expected)):
+            raise PermissionError()
+        return name
+
     def request(self,route,body,token,nonce):
+        if route == "lifecycle/readiness":
+            from .readiness import evaluate
+            require(body is None, "Read-only endpoint")
+            if not token or token not in self.sessions or not nonce.isascii():
+                raise PermissionError()
+            return evaluate(self.root, lambda p: self.authorize(p, token, nonce))
         folder=self.directory
         require(folder.is_dir() and folder.resolve()==folder and not self.state.is_symlink()
                 and not (folder/".lock").is_symlink(),"Invalid project")
@@ -40,14 +57,7 @@ class Coordinator:
                         self.sessions[token]=(moment+900,name,value,nonce,project.get("project_id"))
                         return {"user":name,"csrf":nonce,"cookie":token}
                 raise PermissionError()
-            session=self.sessions.get(token)
-            if not session:
-                raise PermissionError()
-            _,name,value,expected,identity=session
-            if project.get("project_id")!=identity:
-                raise PermissionError()
-            if project["actors"].get(name,{}).get("key")!=value or not hmac.compare_digest(nonce,expected):
-                raise PermissionError()
+            name=self.authorize(project,token,nonce)
             if body is None:
                 return self.read(project,route,name)
             if route=="logout":
@@ -68,6 +78,22 @@ class Coordinator:
             return result
 
     def read(self,p,route,name):
+        visible_types = ROLES[p["actors"][name]["role"]]
+
+        def artifact(row):
+            if row["type"] in visible_types:
+                return row
+            metadata = {k: v for k, v in row.get("metadata", {}).items() if k != "reviewers"}
+            return dict(row, metadata=metadata)
+
+        def review_view(review):
+            row = get(p, review["artifact"], review["revision"])
+            if row["type"] in visible_types:
+                return review
+            # Event payloads, comments and approvals may repeat reviewer identities.
+            public = {k: review[k] for k in ("id", "artifact", "revision", "sha256", "status")}
+            return dict(public, restricted=True)
+
         match route.split("/"):
             case ["project"]:
                 from .onboard import status
@@ -95,20 +121,20 @@ class Coordinator:
                 from .specifications import command
                 return {kind:command(self.root,p,[kind]) for kind in ("list","tree","coverage")}
             case ["artifacts"]:
-                return [rows[-1] for rows in records(p).values()]
+                return [artifact(rows[-1]) for rows in records(p).values()]
             case ["artifacts",key]:
-                return records(p)[key]
+                return [artifact(row) for row in records(p)[key]]
             case ["artifacts",key,"revisions",rev]:
                 from .registry import command
                 row=get(p,key,rev)
                 diff=command(self.root,p,["diff",key,str(int(rev)-1),rev],False)[0] if int(rev)>1 else ""
-                return dict(row=row,document=content(self.root,row),diff=diff)
+                return dict(row=artifact(row),document=content(self.root,row),diff=diff)
             case ["reviews"]:
-                return list(p.get("reviews",{}).values())
+                return [review_view(r) for r in p.get("reviews",{}).values()]
             case ["reviews",rid]:
-                return p["reviews"][rid]
+                return review_view(p["reviews"][rid])
             case ["audit"]:
-                return [{"review":r["id"],**e} for r in p.get("reviews",{}).values() for e in r["events"]]
+                return [{"review":r["id"],**e} for r in p.get("reviews",{}).values() for e in review_view(r).get("events", [])]
             case _:
                 raise KeyError(route)
 
@@ -154,8 +180,12 @@ def application(root,port):
                 require(len(raw)<=65536,"Large request")
                 body=await request.json()
                 require(isinstance(body,dict),"Expected JSON object")
-            data=coordinator.request(route,body,request.cookies.get("if_review"),
-                                     request.headers.get("x-review-token",""))
+            args=(route,body,request.cookies.get("if_review"),request.headers.get("x-review-token",""))
+            if route == "lifecycle/readiness":
+                from starlette.concurrency import run_in_threadpool
+                data = await run_in_threadpool(coordinator.request, *args)
+            else:
+                data=coordinator.request(*args)
             if route=="session" and body is not None:
                 cookie=data.pop("cookie")
                 response=JSONResponse(data)
@@ -164,7 +194,7 @@ def application(root,port):
             return data
         except PermissionError:
             return JSONResponse({"error":"Sign in with an active reviewer key"},403)
-        except (ValueError,KeyError,TypeError,AttributeError,OSError,yaml.YAMLError):
+        except (ValueError,KeyError,IndexError,TypeError,AttributeError,OSError,yaml.YAMLError):
             return JSONResponse({"error":"Invalid or stale request. Refresh and check permissions."},409)
     return app
 

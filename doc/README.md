@@ -1,4 +1,4 @@
-# InfraFrontier v4.9.4 documentation
+# InfraFrontier v5.0.0 documentation
 
 Open [the offline portal](index.html) from a local checkout. Search both languages or filter by language. All search terms must occur in the same section. Results link directly to that section. JavaScript runs locally without a network connection. The page list works with scripts disabled.
 

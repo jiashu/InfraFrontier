@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let csrf="", user="", current="My reviews";
+let csrf="", user="", current=location.hash==="#readiness"?"Readiness":"My reviews";
 function add(parent,tag,text){
   const node=document.createElement(tag);
   node.textContent=text;parent.append(node);return node;
@@ -33,6 +33,10 @@ async function inspect(key,rev,review){
   }
   if(!review)return;
   add(detail,"h3","Review "+review.id);
+  if(review.restricted){
+    add(detail,"p","Reviewer details restricted");
+    return;
+  }
   add(detail,"p","Required: "+review.reviewers.join(", ")+" · Approved: "+(review.approvals.join(", ")||"none")+" · Due: "+(review.due||"unscheduled"));
   const open=review.reviewers.includes(user)&&["submitted","under-review","deferred"].includes(review.status);
   async function act(action,data){
@@ -57,6 +61,60 @@ async function inspect(key,rev,review){
   }
   add(detail,"h3","History");json(detail,review.events);
 }
+function renderReadiness(list,detail,view){
+  const {snapshot,stages,blockers,impact,coverage}=view;
+  const completed=stages.filter(s=>s.status==="complete").length;
+  add(list,"strong",completed+" / "+stages.length+" complete");
+  for(const stage of stages){
+    const row=add(list,"p",stage.id+" · "+stage.status);
+    row.className="stage "+stage.status;
+  }
+  add(detail,"small",view.workflow+" · "+snapshot.generated_at);
+  add(detail,"h2","Lifecycle readiness");
+  add(detail,"p",snapshot.project_id+" · "+snapshot.head);
+  const stats=add(detail,"div","");
+  stats.className="readiness-stats";
+  for(const [key,value] of [
+    ["Checks passed",(coverage.passed??"?")+" / "+(coverage.required??"?")],
+    ["Pending approvals",view.approvals.length],["Open comments",view.comments.length],
+    ["Integration accepted",view.integration.accepted??"unknown"],["Production",view.production.status]
+  ]){
+    const metric=add(stats,"div","");add(metric,"small",key);add(metric,"strong",String(value));
+  }
+  function showRef(parent,ref){
+    if(!ref.revision){add(parent,"span",ref.kind+" · "+ref.id);return}
+    button(parent,ref.id+" v"+ref.revision+(ref.review_id?" · "+ref.review_id:""),async()=>{
+      const review=ref.review_id?await api("reviews/"+encodeURIComponent(ref.review_id)):null;
+      if(review && review.artifact!==ref.id)throw Error("Artifact changed. Refresh readiness.");
+      await inspect(ref.id,ref.revision,review);
+    });
+  }
+  add(detail,"h3",blockers.length?"Next actions":"No pending actions");
+  for(const b of blockers){
+    const card=add(detail,"section","");card.className="next-action";
+    add(card,"strong",b.stage+" · "+b.action);
+    add(card,"p",b.gate+" · "+b.actual+" → "+b.expected);
+    add(card,"small",b.role+" · "+(Object.hasOwn(b,"assignee")?(b.assignee??"unassigned"):"restricted"));
+    for(const ref of b.refs)showRef(card,ref);
+  }
+  if(impact.length)add(detail,"h3","Change impact");
+  for(const item of impact){
+    const row=add(detail,"p",item.status+" · ");
+    if(item.previous){showRef(row,item.previous);add(row,"span"," → ")}
+    item.path.forEach((ref,i)=>{if(i)add(row,"span"," → ");showRef(row,ref)});
+  }
+  for(const comment of view.comments){
+    const row=add(detail,"p",comment.id+(comment.blocking?" · blocking":" · advisory"));
+    showRef(row,comment.ref);
+  }
+  for(const defect of view.defects){
+    const row=add(detail,"p",defect.status);
+    for(const ref of defect.refs)showRef(row,ref);
+  }
+  const more=add(detail,"details","");
+  add(more,"summary","Full assessment · "+view.schema);json(more,view);
+}
+
 async function refresh(){
   const list=$("list"), detail=$("detail");
   list.replaceChildren();detail.replaceChildren();$("section").textContent=current;
@@ -64,11 +122,14 @@ async function refresh(){
   if(current==="My reviews"||current==="All reviews"){
     const rows=await api("reviews");
     for(const r of rows.reverse()){
-      if(current==="My reviews"&&(!r.reviewers.includes(user)||!["submitted","under-review","deferred"].includes(r.status)))continue;
+      if(current==="My reviews"&&(r.restricted||!r.reviewers.includes(user)||!["submitted","under-review","deferred"].includes(r.status)))continue;
       button(list,r.artifact+" · v"+r.revision+" · "+r.status,async()=>inspect(r.artifact,r.revision,await api("reviews/"+r.id)));
     }
     add(detail,"h2",list.children.length+" reviews");
     add(detail,"p","Select a review to inspect its document and history.");
+  }else if(current==="Readiness"){
+    const view=await api("lifecycle/readiness");
+    if(current==="Readiness")renderReadiness(list,detail,view);
   }else if(current==="Lifecycle"){
     const flow=await api("lifecycle");
     if(!flow){add(detail,"h2","No active lifecycle");return}
@@ -145,7 +206,7 @@ $("login").onsubmit=e=>{
     const auth=await api("session",{key});csrf=auth.csrf;user=auth.user;
     $("who").textContent=(await api("project")).name+" / "+user;
     $("login").hidden=true;$("main").hidden=$("logout").hidden=false;
-    for(const title of ["Overview","Lifecycle","My reviews","All reviews","Requirements","Architecture","Design","Verification","Trace","Artifacts","Tasks","Audit"]){
+    for(const title of ["Overview","Readiness","Lifecycle","My reviews","All reviews","Requirements","Architecture","Design","Verification","Trace","Artifacts","Tasks","Audit"]){
       button($("nav"),title,()=>{current=title;return refresh()});
     }
     button($("nav"),"Refresh",refresh);await refresh();

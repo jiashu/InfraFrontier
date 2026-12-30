@@ -47,3 +47,7 @@ SDK 用例需安装 `requirements-dsh.txt`，浏览器测试需将 `IF_BROWSER` 
 - v3.7 新增分布式调度。对照物理资源与已有直接工作进程检查计划。
 - v3.8 新增 CI 发现与部署回执。v3.9 新增身份维护与恢复演练。用隔离凭据和预发布设施测试。
 - v4.0 新增[资格检查](qualification.md)。收集缺失证据并记录独立审批。采用细节见[版本历史](../../design/releases.md)。
+
+## 就绪度回归测试
+
+使用 Node.js 18 或更高版本运行界面渲染检查。`python3 -m unittest tests.test_readiness -v`

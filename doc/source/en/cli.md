@@ -259,6 +259,8 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `lifecycle status` | Show frozen profile and progress. |
 | `lifecycle validate` | Verify structure and digest. |
 | `lifecycle gates` | Recompute stage readiness. |
+| `lifecycle readiness` | Inspect stages, blockers and snapshot identity. |
+| `lifecycle readiness export FILE` | Create a read-only HTML report outside the project. |
 | `lifecycle advance STAGE` | Owner records current stage proof. |
 | `lifecycle except STAGE KIND REASON` | Owner records an optional exception. |
 | `lifecycle history` | Inspect transition history. |

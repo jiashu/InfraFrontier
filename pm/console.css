@@ -13,3 +13,10 @@ h1,h2,h3{line-height:1.2}h2{margin-top:0}pre{font:14px/1.65 monospace;white-spac
 input,textarea{display:block;width:100%;margin:10px 0}textarea{min-height:90px}
 #alert{color:#973100}article{overflow-wrap:anywhere}
 @media(max-width:780px){.layout{grid-template-columns:1fr}aside{max-height:280px;overflow:auto}}
+.stage{border-left:4px solid #94a9b4;padding-left:10px;text-transform:capitalize}
+.stage.complete{border-color:#08766d}.stage.blocked{border-color:#bd531e}.stage.ready{border-color:#2672ab}
+.readiness-stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.readiness-stats div,.next-action{padding:14px;background:#edf5f5;border-radius:8px}
+.readiness-stats strong{display:block;font-size:1.2rem}
+.next-action{margin-bottom:12px;background:#fff5e7;border-left:4px solid #bd531e}
+.next-action small{display:block}summary{cursor:pointer}

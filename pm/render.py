@@ -81,3 +81,63 @@ def render(root,s):
         md=report(s,k)
         save(out/(k+".md"),md)
         save(out/(k+".html"),'<!doctype html><meta charset=utf-8><title>InfraFrontier · '+k+'</title><style>body{max-width:900px;margin:4vw auto;padding:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 system-ui;color:#183449}</style><a href="index.html">Dashboard</a><pre>'+escape(md)+'</pre>')
+
+
+def export_readiness(root, view, destination):
+    """Exclusive, script-free report containing only the public projection."""
+    from .model import require
+    target = Path(os.path.abspath(destination))
+    require(not target.resolve().is_relative_to(root.resolve()) and not target.is_symlink(),
+            "Choose a new file outside the project")
+    require(not any(p.is_symlink() and not (str(p) in ("/var", "/tmp") and
+                    p.resolve() == Path("/private") / p.name) for p in target.parents),
+            "Use a regular directory")
+    rows = []
+    anchors = {}
+
+    def link(ref):
+        key = (ref["kind"], ref["id"], ref.get("revision"), ref.get("review_id"))
+        anchor = anchors.setdefault(key, "ref-" + str(len(anchors) + 1))
+        label = " · ".join(str(v) for v in key if v is not None)
+        return f'<a href="#{anchor}">{escape(label)}</a>'
+
+    for item in view["blockers"]:
+        links = " ".join(map(link, item["refs"]))
+        owner = item["role"] + " · " + (item.get("assignee", "restricted") or "unassigned")
+        rows.append(f'<section><b>{escape(item["stage"])} · {escape(item["actual"])}</b>'
+                    f'<p>{escape(item["action"])}</p>{escape(owner)}<p>{links}</p></section>')
+    for item in view["impact"]:
+        rows.append("<p>" + escape(item["status"]) + " · " +
+                    " → ".join(map(link, item["path"])) + "</p>")
+        if "previous" in item:
+            rows.append("<p>Previous · " + link(item["previous"]) + "</p>")
+    for item in view["approvals"] + view["comments"]:
+        link(item["ref"])
+    for item in view["defects"]:
+        for ref in item["refs"]:
+            link(ref)
+    details = "".join(f'<li id="{anchor}">' +
+                      escape(" · ".join(str(v) for v in key if v is not None)) + "</li>"
+                      for key, anchor in anchors.items())
+    stages = "".join(f'<li>{escape(s["id"])} · {escape(s["status"])}</li>' for s in view["stages"])
+    snapshot = view["snapshot"]
+    raw = escape(json.dumps(view, ensure_ascii=False, indent=2))
+    document = f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Lifecycle readiness · InfraFrontier</title>
+<style>body{{font:16px/1.5 system-ui;margin:4vw auto;padding:1rem;max-width:64rem;color:#17364a;overflow-wrap:anywhere}}
+section,pre{{padding:1rem;background:#edf6f5;margin:1rem 0;border-left:4px solid #14776e}}
+pre{{white-space:pre-wrap}}li:target{{background:#ffe7a9}}</style>
+<body><header>InfraFrontier · Offline snapshot · {escape(snapshot["generated_at"])}</header>
+<h1>Lifecycle readiness</h1><p>{escape(snapshot["project_id"])} · {escape(snapshot["head"])}</p>
+<h2>Stages</h2><ol>{stages}</ol><h2>Actions and impact</h2>{''.join(rows) or 'No pending actions'}
+<h2>References</h2><p>Documents and review bodies are not included. Consult the coordinator for current decisions.</p>
+<ul>{details}</ul><details open><summary>Full assessment</summary><pre>{raw}</pre></details></body></html>"""
+    fd = os.open(target, os.O_WRONLY | os.O_EXCL | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as out:
+            out.write(document)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise

@@ -259,6 +259,8 @@
 | `lifecycle status` | 显示配置与进度。 |
 | `lifecycle validate` | 校验结构和摘要。 |
 | `lifecycle gates` | 重新计算阶段就绪状态。 |
+| `lifecycle readiness` | 读取阶段、阻塞项及版本快照。 |
+| `lifecycle readiness export FILE` | 在项目外创建只读 HTML 报告。 |
 | `lifecycle advance STAGE` | 所有者记录当前阶段证明。 |
 | `lifecycle except STAGE KIND REASON` | 所有者记录可选例外。 |
 | `lifecycle history` | 查看推进历史。 |

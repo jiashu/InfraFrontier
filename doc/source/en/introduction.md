@@ -97,6 +97,10 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 
 [Qualification scenarios](scenarios.md) · Run declarative scenarios against pinned plans and distinguish simulated checks from release sign-off.
 
+## v5.0.0 · Lifecycle readiness
+
+Use the [readiness view](lifecycle.md) to find blockers, responsible roles and revisions awaiting review. Human sign-off closed the self-management cycle. Production qualification remains separate.
+
 ## v4.9.4 · Project identity and scale
 
 [Project identity and scale](isolation.md) · Bind new managed copies to project identity and measure concurrent coordinator reads.

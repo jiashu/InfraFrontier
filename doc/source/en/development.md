@@ -47,3 +47,7 @@ Test a private copy first. Retain the old executable, protected state and reposi
 - v3.7 adds distributed dispatch. Compare fleet plans against physical resources and existing direct workers.
 - v3.8 adds CI discovery and deployment receipts. v3.9 adds identity maintenance and recovery drills. Test these with isolated credentials and staging infrastructure.
 - v4.0 adds [qualification](qualification.md). Collect missing evidence and record independent approval. See the [version history](../../design/releases.md) for adoption details.
+
+## Readiness regression tests
+
+Use Node.js 18 or later for console rendering checks. `python3 -m unittest tests.test_readiness -v`

@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contributor guide · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
 <body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html" aria-current="page">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html">Lifecycle orchestration</a><a href="independence.html">Project independence</a><a href="onboarding.html">Isolated onboarding</a><a href="scenarios.html">Qualification scenarios</a><a href="isolation.html">Project identity and scale</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/development.html">简体中文</a></nav>
-<div class="layout"><aside><strong>On this page</strong><a href="#code-map">Code map</a><a href="#add-an-adapter">Add an adapter</a><a href="#extend-verification">Extend verification</a><a href="#test-and-document">Test and document</a><a href="#upgrade-from-v3-4">Upgrade from v3.4</a></aside>
-<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9.4 · 11 / 25</small>
+<div class="layout"><aside><strong>On this page</strong><a href="#code-map">Code map</a><a href="#add-an-adapter">Add an adapter</a><a href="#extend-verification">Extend verification</a><a href="#test-and-document">Test and document</a><a href="#upgrade-from-v3-4">Upgrade from v3.4</a><a href="#readiness-regression-tests">Readiness regression tests</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v5.0.0 · 11 / 25</small>
 <h1>Contributor guide</h1></header>
 <section id="code-map"><h2>Code map</h2><p>Follow one managed task from CLI dispatch through the <a href="architecture.html">architecture</a> and <a href="managed-workflow.html">managed workflow</a>. Keep project mutation inside the coordinator and treat runtime output as input to verification.</p>
 <div class="scroll"><table>
@@ -74,6 +74,7 @@ python3 doc/build.py --check
 <li>v3.8 adds CI discovery and deployment receipts. v3.9 adds identity maintenance and recovery drills. Test these with isolated credentials and staging infrastructure.</li>
 <li>v4.0 adds <a href="qualification.html">qualification</a>. Collect missing evidence and record independent approval. See the <a href="../../design/releases.md">version history</a> for adoption details.</li>
 </ul>
+</section><section id="readiness-regression-tests"><h2>Readiness regression tests</h2><p>Use Node.js 18 or later for console rendering checks. <code>python3 -m unittest tests.test_readiness -v</code></p>
 </section>
 <footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
 <script>
