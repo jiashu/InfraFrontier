@@ -12,6 +12,7 @@
 
 | 选项 | 作用 |
 |---|---|
+| `--port NUMBER` | 本机控制台端口，默认 8765。 |
 | `--root PATH` | 协调器目录，默认当前目录。对 portfolio 指定输出目录。 |
 | `--json` | 输出结构化结果。状态变更通常返回带 result 的快照。工作进程命令返回各自的结果。 |
 | `--owner-key FILE` | 负责人凭据。文件应保存在仓库外。 |
@@ -186,3 +187,9 @@
 | `reviews request-changes REVIEW FILE` | 请求修改并关闭。 |
 | `reviews reject REVIEW REASON` | 拒绝本次修订。 |
 | `reviews defer REVIEW REASON` | 记录暂缓。 |
+
+## 本机评审控制台
+
+| 命令 | 说明 |
+|---|---|
+| `serve [--port NUMBER]` | 启动仅限本机的认证评审服务。 |

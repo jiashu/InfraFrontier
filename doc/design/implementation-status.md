@@ -1,5 +1,9 @@
 # Implementation status
 
+## v4.3 · Local review console
+
+An optional local browser console supports authenticated approval and review history. Existing offline reports remain read-only. See [Local review console](../source/en/console.md).
+
 ## v4.2 · Human review handbook
 
 Independent reviewers can discuss exact snapshots, request changes and approve a revision together. Existing registry records need no migration. See [Human review handbook](../source/en/reviews.md).

@@ -12,6 +12,7 @@ Run from the harness checkout. Examples use a POSIX shell. Uppercase words in ta
 
 | Option | Effect |
 |---|---|
+| `--port NUMBER` | Loopback console port for serve. Defaults to 8765. |
 | `--root PATH` | Coordinator directory, defaulting to the current directory. For portfolio this selects the output directory. |
 | `--json` | Prefer structured output. A state transition usually returns a snapshot with a result field. Worker commands return their own result. |
 | `--owner-key FILE` | Owner capability. Keep the file outside the checkout. |
@@ -186,3 +187,9 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | `reviews request-changes REVIEW FILE` | Close with required changes. |
 | `reviews reject REVIEW REASON` | Reject this revision. |
 | `reviews defer REVIEW REASON` | Record a deferral. |
+
+## Local review console
+
+| Command | Purpose |
+|---|---|
+| `serve [--port NUMBER]` | Start authenticated review on 127.0.0.1. |

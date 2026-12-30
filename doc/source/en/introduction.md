@@ -56,3 +56,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.2 · Human review handbook
 
 [Human review handbook](reviews.md) · Independent reviewers can discuss exact snapshots, request changes and approve a revision together. Existing registry records need no migration.
+
+## v4.3 · Local review console
+
+[Local review console](console.md) · An optional local browser console supports authenticated approval and review history. Existing offline reports remain read-only.

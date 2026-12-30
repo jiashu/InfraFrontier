@@ -10,7 +10,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m pip install -r requirements.txt
+      - run: python3 -m pip install -r requirements-console.txt playwright
       - run: make test
+      - name: Exercise console approvals in Chrome
+        run: IF_BROWSER=google-chrome python3 -m unittest tests.test_console.Console.test_browser
       - name: Exercise offline dashboard controls
         run: |
           command -v google-chrome

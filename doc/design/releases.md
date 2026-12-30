@@ -1,4 +1,8 @@
-# Release history through v4.2
+# Release history through v4.3
+
+## v4.3 · Local review console
+
+An optional local browser console supports authenticated approval and review history. Existing offline reports remain read-only. See [Local review console](../source/en/console.md).
 
 ## v4.2 · Human review handbook
 

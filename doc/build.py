@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 VERSION = (ROOT.parent/"VERSION").read_text().strip()
 LANGS = ("en", "zh-CN")
 NAMES = ("introduction", "quick-start", "architecture", "user-manual", "managed-workflow",
-         "tutorials", "cli", "configuration", "operations", "qualification", "development", "artifacts", "reviews", "troubleshooting")
+         "tutorials", "cli", "configuration", "operations", "qualification", "development", "artifacts", "reviews", "console", "troubleshooting")
 render = mistune.create_markdown(plugins=["table"])
 
 
