@@ -268,3 +268,14 @@ Exit 0 means the requested command succeeded. Exit 1 usually indicates a command
 | Command | Purpose |
 |---|---|
 | `assessment [ARCHIVE DIGEST]` | Read lifecycle evidence for any managed project. |
+
+## Isolated onboarding
+
+| Command | Purpose |
+|---|---|
+| `project inspect REPO` | Inspect committed source |
+| `project init-config REPO FILE` | Create draft |
+| `project validate FILE` | Check inputs |
+| `project preview FILE` | Review fingerprint |
+| `project onboard FILE FINGERPRINT` | Install isolated copy |
+| `project status` | Show installation |

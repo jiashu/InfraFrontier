@@ -70,8 +70,7 @@ def identifier(value):
     return value
 
 
-def bootstrap(root, profile="generic"):
-    from shutil import copyfile
+def templates(profile):
     profile = identifier(profile)
     data = load(HOME/"profiles"/(profile+".yaml"))
     files = {"AGENTS.md": HOME/"templates/AGENTS.md",
@@ -81,6 +80,12 @@ def bootstrap(root, profile="generic"):
         files["docs/templates/"+name+".md"] = HOME/"templates"/(name+".md")
     for src in (HOME/"skills").glob("*/*/SKILL.md"):
         files[f".agents/skills/{src.parent.name}/SKILL.md"] = src
+    return data,files
+
+
+def bootstrap(root, profile="generic"):
+    from shutil import copyfile
+    data,files=templates(profile)
     for name,src in files.items():
         dst = root/name
         require(dst.resolve().is_relative_to(root.resolve()),"Path leaves project")

@@ -1,4 +1,8 @@
-# Release history through v4.9.1
+# Release history through v4.9.2
+
+## v4.9.2 · Isolated onboarding
+
+Review a pinned preview before creating an isolated local copy. See [Isolated onboarding](../source/en/onboarding.md).
 
 ## v4.9.1 · Project independence
 

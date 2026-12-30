@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isolated onboarding · InfraFrontier</title><link rel="stylesheet" href="../reader.css"></head>
+<body id="top"><nav><a class="brand" href="../../index.html">InfraFrontier</a><a href="../../index.html#search">Search</a><a href="introduction.html">Introduction</a><a href="quick-start.html">Quick start</a><a href="architecture.html">System architecture and status</a><a href="user-manual.html">User manual</a><a href="managed-workflow.html">Managed workflow</a><a href="tutorials.html">Practical tutorials</a><a href="cli.html">CLI reference</a><a href="configuration.html">Configuration reference</a><a href="operations.html">Fleet and operations handbook</a><a href="qualification.html">Release qualification</a><a href="development.html">Contributor guide</a><a href="artifacts.html">Engineering artifacts</a><a href="reviews.html">Human review handbook</a><a href="console.html">Local review console</a><a href="requirements.html">Requirements engineering</a><a href="architecture-review.html">Architecture governance</a><a href="design.html">Detailed design</a><a href="traceability.html">Traceability and impact</a><a href="verification.html">Verification engineering</a><a href="lifecycle.html">Lifecycle orchestration</a><a href="independence.html">Project independence</a><a href="onboarding.html" aria-current="page">Isolated onboarding</a><a href="troubleshooting.html">Troubleshooting</a><a href="../../design/InfraFrontier.html?lang=en">Design</a><a class="language" hreflang="zh-CN" href="../zh-CN/onboarding.html">简体中文</a></nav>
+<div class="layout"><aside><strong>On this page</strong><a href="#prepare-a-local-repository">Prepare a local repository</a><a href="#configuration">Configuration</a><a href="#custody-and-recovery">Custody and recovery</a></aside>
+<main><header><small>USER DOCUMENTATION &nbsp; / &nbsp; v4.9.2 · 22 / 23</small>
+<h1>Isolated onboarding</h1></header>
+<section id="prepare-a-local-repository"><h2>Prepare a local repository</h2><p>Keep the configuration outside the repository. Inspection reports the committed revision, dirty state, and profile suggestions based on directory names. Only committed content enters the copy. Review trusted repositories and input files before installation.</p>
+<pre><code class="language-sh">./infrafrontier project inspect ../sample
+./infrafrontier project init-config ../sample project.yaml
+./infrafrontier project validate project.yaml
+./infrafrontier project preview project.yaml
+./infrafrontier project onboard project.yaml &quot;$FINGERPRINT&quot;
+./infrafrontier --root managed/sample project status
+</code></pre>
+<p>Set <code>FINGERPRINT</code> to the reviewed preview fingerprint. Review the SHA, preserved files, conflicts, templates, destination and input digests. Changes require another preview. The default destination uses the source directory name.</p>
+</section><section id="configuration"><h2>Configuration</h2><pre><code class="language-yaml">version: 1
+project: {id: sample, name: Sample, repository: ../sample, revision: HEAD, profile: generic}
+workspace: {mode: isolated, destination: managed/sample}
+engineering: {baseline: engineering/baseline.yaml, policy: engineering/policy.yaml, workflow: feature}
+execution: {runtime: native, configuration: private/runtimes.yaml}
+verification: {plans: [checks/unit.yaml]}
+resources: {agents: 4, reviewers: 2}
+</code></pre>
+<p>Paths resolve from the configuration. Only version, project and workspace sections are required. Use a full policy derived from <code>policies/default.yaml</code>. A supplied baseline must pass the managed import and initializes the selected lifecycle. Omit it for a prepared repository awaiting manual baseline import. Counts describe intended staffing. They do not enroll users. Check plans are copied for separate review and never executed during onboarding.</p>
+</section><section id="custody-and-recovery"><h2>Custody and recovery</h2><p>The detached checkout has local coordinator Git settings and no push remote. Existing guidance and templates are preserved. Reserved directories, submodules and unsafe path collisions block installation. Store runtime configuration outside the source with mode 0600. Use environment references for secrets. Runtime selection without configuration only records intent.</p>
+<p>Keep <code>managed/sample.private/owner.key</code> and input copies private. Overview shows the onboarding snapshot for managed copies. For current task state use <code>status</code>. A handled failure removes newly created copies. After interruption inspect both directories and retry into a fresh destination.</p>
+</section>
+<footer><a href="#top">Back to top</a> · <a href="../../index.html">Documentation home</a></footer></main></div>
+<script>
+const alt=document.querySelector(".language"),base=alt.getAttribute("href");
+function sync(){alt.href=base+location.hash}
+window.addEventListener("hashchange",sync);sync()
+</script></body></html>

@@ -88,3 +88,7 @@ The [architecture](architecture.md) explains the boundaries between workers, the
 ## v4.9.1 · Project independence
 
 [Project independence](independence.md) · Core validation runs without optional case studies. The platform release requires human-reviewed self-management and generic tests.
+
+## v4.9.2 · Isolated onboarding
+
+[Isolated onboarding](onboarding.md) · Review a pinned preview before creating an isolated local copy.

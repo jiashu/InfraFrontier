@@ -68,7 +68,8 @@ class Coordinator:
     def read(self,p,route,name):
         match route.split("/"):
             case ["project"]:
-                return dict(name=p["name"],user=name,base=p["base"],tasks={k:dict(
+                from .onboard import status
+                return dict(onboarding=status(self.root),name=p["name"],user=name,base=p["base"],tasks={k:dict(
                     state=t["state"],deps=t["deps"],worker=t.get("worker"),checks=t["checks"],
                     evidence=t.get("evidence",{})) for k,t in p["tasks"].items()},
                     integration=(p.get("integration") or {}).get("revision"),

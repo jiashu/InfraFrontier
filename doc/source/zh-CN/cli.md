@@ -268,3 +268,14 @@
 | 命令 | 说明 |
 |---|---|
 | `assessment [ARCHIVE DIGEST]` | 查看任意托管项目的生命周期证据。 |
+
+## 隔离接入
+
+| 命令 | 说明 |
+|---|---|
+| `project inspect REPO` | 检查已提交源码 |
+| `project init-config REPO FILE` | 生成草案 |
+| `project validate FILE` | 校验输入 |
+| `project preview FILE` | 审核指纹 |
+| `project onboard FILE FINGERPRINT` | 安装隔离副本 |
+| `project status` | 显示接入记录 |
